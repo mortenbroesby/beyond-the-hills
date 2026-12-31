@@ -3961,7 +3961,7 @@ namespace Hills
                 case 14:
                     GuestAction("Back");
                     GuestAction("Walk");
-                    GuestAction("Outside");
+                    GuestAction("Exit");
                     Advance(.25f);
                     Shot("Garden");
                     break;
@@ -3970,7 +3970,7 @@ namespace Hills
                     GuestAction("Room");
                     if(!town.SleepUntilMorning(visit,18) || !town.EatSnack() || !Save()) throw new Exception("Morning");
                     GuestAction("Walk");
-                    GuestAction("Outside");
+                    GuestAction("Exit");
                     StartValley(saved);
                     Advance(.25f);
                     Shot("Harvest");
@@ -3986,7 +3986,7 @@ namespace Hills
                     if(town.Snacks!=2 || town.BakeFromGarden(town.Sites[0])) throw new Exception("Bake once");
                     GuestAction("Back");
                     GuestAction("Walk");
-                    GuestAction("Outside");
+                    GuestAction("Exit");
                     Advance(.25f);
                     Shot("Collected");
                     break;
@@ -4042,7 +4042,7 @@ namespace Hills
                     break;
                 case 11:
                     GuestAction("Walk");
-                    GuestAction("Outside");
+                    GuestAction("Exit");
                     StartValley(saved);
                     if(town.Sites[0].Cabin!=CabinStyle.Fjord || town.Workers[town.Player].Count(Good.Plank)!=1)
                         throw new Exception("Cabin recovery");
@@ -4054,7 +4054,7 @@ namespace Hills
                     break;
                 case 12:
                     GuestAction("Walk");
-                    GuestAction("Outside");
+                    GuestAction("Exit");
                     Advance(.3f);
                     CheckDock();
                     Shot("Home");

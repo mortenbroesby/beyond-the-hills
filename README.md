@@ -879,9 +879,11 @@ The sawmill works outdoors. Select it and choose **Walk to sawmill**. At the [lo
 
 The blacksmith, woodcutter, quarry, hauling post, forester’s lodge and fishery also work outdoors. Tap **Workplace** for orders or staffing. To go underground, equip the pickaxe and choose **Go to mine** in Pack. Walking to the quarry keeps Runa above ground.
 
-Step into the village hall, windmill, bakery, farm granary, school, warehouse, village tavern and every home, including Runa’s cabin. Walk through the doorway as Runa or choose **Inside** in Village view. Use the touch stick, WASD or arrow keys to walk. Turn with **Q** and **E**.
+Step into the village hall, windmill, bakery, farm granary, school, warehouse, village tavern and every home, including Runa’s cabin. As Runa, approach the door and press **Enter**. In Village view choose **Inside**. Use the touch stick, WASD or arrow keys to walk. Turn with **Q** and **E**.
 
-In River Meadow, Runa keeps her field kit as she [walks in](captures/WalkingHud/Entering.png). The village darkens and softens around the [open hall](captures/QuietThreshold/Hall.png) and comes back into focus as she leaves. Choose **Logs** in the hall or **Supplies** in the [windmill](captures/WalkingHud/Mill.png). To place a chest, choose **Actions** then **Build**. Runa’s own cabin has fixed storage. Walk back through the doorway or choose **Outside**.
+In River Meadow, Runa keeps her field kit as she [enters](captures/DeliberateDoors/Entering.jpg). The village darkens and softens around the [open hall](captures/QuietThreshold/Hall.png) and comes back into focus as she leaves. Choose **Logs** in the hall or **Supplies** in the [windmill](captures/WalkingHud/Mill.png). To place a chest, choose **Actions** then **Build**. Runa’s own cabin has fixed storage. Press **Exit** in the same part of the dock. Walking or tapping the threshold keeps you inside.
+
+The hall’s [two racks](captures/DeliberateDoors/StockedHall.jpg) show up to 16 shared logs. Choose **Logs** to compare shared stock with Runa’s pack and the woodcutters’ supplies. If the racks are [empty](captures/DeliberateDoors/EmptyRacks.jpg), bring a log in Runa’s pack and press **Store log** to see the [first log](captures/DeliberateDoors/FirstLog.jpg).
 
 In a home, choose **Room** to use the bed, open a chest or select **Floor** in a loft house. **Walk** puts you back on your feet. In Runa’s cabin, furnishing adds the bench. Switch between Pine and Fjord weave to change the textiles. In Village view, **Inside** shows the full floor and **Close** returns to the map.
 

@@ -1,6 +1,7 @@
 #if VALLEY_PROOF
 using System;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
@@ -397,8 +398,10 @@ namespace Hills
                         stickInput=Vector2.down;
                         Advance(.05f);
                     }
-                    if(panel!=Panel.Room || !steering || visit.Feet!=visit.Door)
-                        throw new Exception($"Walk into hall at {walker.FootX},{walker.FootZ} gate {town.HomeX},{town.HomeZ} {panel}");
+                    if(panel!=Panel.Map) throw new Exception("Movement entered the hall");
+                    steering=false;
+                    GuestAction("Enter Village hall");
+                    if(!WalkingHud || visit.Feet!=visit.Door) throw new Exception("Explicit hall entry");
                     Shot("WalkIn");
                     break;
                 case 28:
@@ -414,9 +417,12 @@ namespace Hills
                     AdvanceRoom(1);
                     stickInput=Vector2.down;
                     Advance(.05f);
-                    if(panel!=Panel.Map || visit!=null || !steering || !world.View.enabled)
-                        throw new Exception("Walk out of hall");
+                    if(!WalkingHud || visit.Feet!=visit.Door) throw new Exception("Movement left the hall");
                     steering=false;
+                    RoomTap(world.RoomPixel(visit.Door));
+                    if(!WalkingHud) throw new Exception("Floor tap left the hall");
+                    GuestAction("Exit");
+                    if(panel!=Panel.Map || visit!=null || !world.View.enabled) throw new Exception("Explicit hall exit");
                     Shot("WalkOut");
                     break;
                 case 29:
@@ -425,42 +431,58 @@ namespace Hills
                     EnterRoom(town.Sites[0]);
                     GuestAction("Logs");
                     if(!usingRack || town.CanTransfer(Good.Log,true,visit)) throw new Exception("Empty hall rack");
+                    world.StepSill(.3f,false);
+                    AdvanceRoom(0);
+                    world.CheckHallLogs(0);
                     Shot("EmptyRacks");
                     break;
                 case 30:
+                    var firstPack=town.Workers[town.Controlled];
+                    if(!firstPack.Add(Good.Log)) throw new Exception("First log in pack");
+                    GuestAction("Store log");
+                    AdvanceRoom(0);
+                    world.CheckHallLogs(1);
+                    Shot("FirstLog");
+                    break;
+                case 31:
                     GuestAction("Done");
                     Back();
                     var pack=town.Workers[town.Controlled];
-                    for(int i=0;i<16;i++)
+                    for(int i=1;i<16;i++)
                         if(!pack.Add(Good.Log) || !town.Transfer(Good.Log,false))
                             throw new Exception("Supply hall from outside");
                     EnterRoom(town.Sites[0]);
+                    world.StepSill(.3f,false);
                     RoomTap(world.HallRackPixel(0));
+                    AdvanceRoom(0);
+                    world.CheckHallLogs(16);
                     if(!usingRack || town.Available(Good.Log)!=16) throw new Exception("Inspect left log rack");
                     GuestAction("Take log");
                     if(town.Available(Good.Log)!=15 || pack.Count(Good.Log)!=1) throw new Exception("Take shared log");
                     AdvanceRoom(0);
+                    world.CheckHallLogs(15);
                     Shot("HallLogs");
                     break;
-                case 31:
+                case 32:
                     GuestAction("Done");
                     RoomTap(world.HallRackPixel(1));
                     if(!usingRack) throw new Exception("Inspect right log rack");
                     GuestAction("Store log");
                     if(town.Available(Good.Log)!=16) throw new Exception("Return shared log");
-                    GuestAction("Done");
                     world.TurnRoom(1);
                     AdvanceRoom(0);
+                    world.CheckHallLogs(16);
                     Shot("StockedHall");
                     break;
-                case 32:
+                case 33:
+                    GuestAction("Done");
                     Back();
                     StartSettlementProof();
                     world.Size=zoom=PersonalZoom;
                     Advance(.1f);
                     Shot("ThresholdOutside");
                     break;
-                case 33:
+                case 34:
                     var feet=world.Feet(town.Workers[town.Controlled]);
                     Vector2 before=world.View.WorldToScreenPoint(world.Ground(feet.x,feet.y));
                     EnterRoom(town.Sites[0]);
@@ -470,21 +492,23 @@ namespace Hills
                     world.StepSill(.3f,false);
                     Shot("ThresholdInside");
                     break;
-                case 34:
+                case 35:
                     Magnify(.5f);
                     Advance(.2f,1);
                     if(Mathf.Abs(world.RoomViewSize-2*PersonalZoom)>.001f)
                         throw new Exception("Zoom out in hall");
                     Shot("ThresholdWide");
                     break;
-                case 35:
+                case 36:
                     stickInput=Vector2.down;
                     Advance(.05f);
+                    if(!WalkingHud) throw new Exception("Wide threshold left by movement");
+                    GuestAction("Exit");
                     if(panel!=Panel.Map || Mathf.Abs(world.Size-2*PersonalZoom)>.001f)
-                        throw new Exception("Keep indoor zoom on walking out");
+                        throw new Exception("Keep indoor zoom on exit");
                     Shot("ThresholdExit");
                     break;
-                case 36:
+                case 37:
                     StartWalkingProof();
                     var hero=town.Workers[town.Controlled];
                     hero.X=town.Sites[0].GateX;
@@ -497,24 +521,31 @@ namespace Hills
                     doorStick=StickCentre;
                     Shot("Lane");
                     break;
-                case 37:
+                case 38:
                     steering=true;
                     stickOrigin=StickCentre;
                     thumb=Vector2.up*32;
                     stickInput=Vector2.down;
                     Advance(.05f);
                     RefreshScreen();
-                    if(!WalkingHud || !world.LiveValleyVisible || !steering || StickCentre!=doorStick || thumb!=Vector2.up*32)
-                        throw new Exception("Held stick moved at the threshold");
+                    if(panel!=Panel.Map || StickCentre!=doorStick) throw new Exception("Held stick crossed threshold");
+                    steering=false;
+                    thumb=Vector2.zero;
+                    var enterArea=hitLayer.Q<ScreenAction>("Enter Village hall").key.Item1;
+                    GuestAction("Enter Village hall");
+                    if(hitLayer.Q<ScreenAction>("Exit").key.Item1!=enterArea)
+                        throw new Exception("Door action moved on entry");
+                    if(!WalkingHud || !world.LiveValleyVisible || StickCentre!=doorStick)
+                        throw new Exception("Explicit entry shifted controls");
                     Shot("Entering");
                     break;
-                case >=38 and <=43:
-                    world.StepSill(1f/25,false);
-                    if(step==39 && (world.DoorOpening<=0 || world.DoorOpening>=1))
+                case >=39 and <=44:
+                    world.StepSill(.05f,false);
+                    if(step==40 && (world.DoorOpening<=0 || world.DoorOpening>=1))
                         throw new Exception("Expected partial reveal");
-                    Shot("Reveal"+(step-37));
+                    Shot("Reveal"+(step-38));
                     break;
-                case 44:
+                case 45:
                     if(world.DoorOpening!=1 || !world.DoorwayScreened || world.HallCornerError>2)
                         throw new Exception($"Open hall, clear the doorway and align the sill ({world.HallCornerError}px)");
                     steering=false;
@@ -524,24 +555,27 @@ namespace Hills
                     if(!WalkingHud || world.View.enabled) throw new Exception("Return from pack");
                     Shot("Resting");
                     break;
-                case 45:
+                case 46:
                     GuestAction("Logs");
                     if(!usingRack) throw new Exception("Indoor storage");
+                    AdvanceRoom(0);
                     Shot("Storage");
                     break;
-                case 46:
+                case 47:
                     GuestAction("Done");
-                    GuestAction("Outside");
+                    AdvanceRoom(0);
+                    if(Mathf.Abs(world.RoomViewSize-zoom)>.001f) throw new Exception("Restore walking zoom");
+                    GuestAction("Exit");
                     RefreshScreen();
                     if(panel!=Panel.Map || visit!=null || !world.View.enabled || world.LiveValleyVisible || StickCentre!=doorStick)
                         throw new Exception("Outside controls");
                     Shot("Leaving");
                     break;
-                case >=47 and <=52:
+                case >=48 and <=53:
                     world.StepSill(.05f,false);
-                    Shot("Restore"+(step-46));
+                    Shot("Restore"+(step-47));
                     break;
-                case 53:
+                case 54:
                     if(world.DoorOpening!=0 || world.DoorwayScreened) throw new Exception("Restore shell and neighbours");
                     EnterRoom(town.Sites[0]);
                     world.StepSill(.11f,false);
@@ -601,7 +635,7 @@ namespace Hills
                         throw new Exception("Leave for village view");
                     Shot("VillageReturn");
                     break;
-                case 54:
+                case 55:
                     StartWalkingProof();
                     var hall=town.Sites[0];
                     var neighbour=town.Workers[town.Controlled];
@@ -619,7 +653,7 @@ namespace Hills
                         throw new Exception("Side visit moved the hall or missed the door");
                     Shot("SideVisit");
                     break;
-                case 55:
+                case 56:
                     StartWalkingProof();
                     var visitor=town.Workers[town.Controlled];
                     visitor.X=town.Sites[0].GateX;
@@ -639,13 +673,13 @@ namespace Hills
                         throw new Exception($"Climb hall steps at {world.HallFootHeight}");
                     Shot("Climb");
                     break;
-                case 56:
+                case 57:
                     AdvanceRoom(1);
                     if(!world.AtRoomCell(visit.Feet) || Mathf.Abs(world.HallFootHeight-.24f)>.001f)
                         throw new Exception("Meet the raised boards");
                     Shot("Landing");
                     break;
-                case 57:
+                case 58:
                     if(!visit.Step(visit.Door)) throw new Exception("Walk down hall steps");
                     AdvanceRoom(1);
                     if(!world.AtRoomCell(visit.Door) || Mathf.Abs(world.HallFootHeight)>.001f)
@@ -663,12 +697,12 @@ namespace Hills
                         throw new Exception("Reach the raised chest");
                     Shot("BesideChest");
                     break;
-                case 58:
+                case 59:
                     world.RotateRoom(180);
                     AdvanceRoom(0);
                     Shot("InnerDoor");
                     break;
-                case 59:
+                case 60:
                     Back();
                     if(!runningBoot || panel!=Panel.Map) throw new Exception("Restore outdoor pace");
                     break;

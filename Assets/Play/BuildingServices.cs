@@ -7,7 +7,7 @@ namespace Hills
         // Keep the existing storage addresses and job rules. Only a modeled building
         // has a room camera, steering and a surface for picking a placement cell.
         bool ManagingBuilding => visit!=null && !BuildingModel.Cutaway(visit);
-        string LeaveBuilding => roomServices ? "Walk" : ManagingBuilding || villageRoom ? "Close" : "Outside";
+        string LeaveBuilding => roomServices ? "Walk" : ManagingBuilding || villageRoom ? "Close" : "Exit";
         int furniturePage;
 
         void BeginFurnishing(Furnishing piece)

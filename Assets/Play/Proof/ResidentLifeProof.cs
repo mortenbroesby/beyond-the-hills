@@ -309,7 +309,7 @@ namespace Hills
                     break;
                 case 6:
                     Back();
-                    GuestAction("Outside");
+                    GuestAction("Exit");
                     StartValley(saved);
                     if(town.Workers.FindAll(w=>w.Toasted).Count!=2) throw new Exception("Remember festival");
                     Open(Panel.Daily);

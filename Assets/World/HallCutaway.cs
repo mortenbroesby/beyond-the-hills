@@ -32,6 +32,18 @@ namespace Hills
                 return Vector2.Distance(hallView.WorldToScreenPoint(corner),inside.WorldToScreenPoint(sill));
             }
         }
+        internal void CheckHallLogs(int expected)
+        {
+            foreach(var rack in hallCradles)
+            {
+                var point=inside.WorldToViewportPoint(rack.bounds.center);
+                if(point.x<0 || point.x>1 || point.y<0 || point.y>1)
+                    throw new System.Exception($"Rack outside inspection {point}");
+            }
+            int active=0;
+            foreach(var log in hallLogs) if(log && log.gameObject.activeInHierarchy) active++;
+            if(active!=expected || opening!=1) throw new System.Exception($"Visible hall logs {active}/{expected} reveal {opening}");
+        }
         internal Vector3 IndoorFeet => roomWalker.localPosition/roomWalker.localScale.y;
         internal void CheckIndoorStep(Vector3 start,float seconds)
         {
@@ -94,11 +106,12 @@ namespace Hills
                 {
                     var rack=hallCradles[i]=Draw("Log rack",frame,equipment,interior);
                     rack.transform.localRotation=Quaternion.Euler(0,90,0);
+                    rack.transform.localScale=new Vector3(1.12f,1.26f,1.26f);
                     rack.transform.localPosition=new Vector3((i==0 ? -1 : 1)*(HalfWidth-.36f),0,1.12f-HalfDepth);
                 }
                 for(int i=0;i<hallLogs.Length;i++)
                 {
-                    var part=hallLogs[i]=Draw("Log",log,equipment,hallCradles[i%2].transform).transform;
+                    var part=hallLogs[i]=Draw("Log",log,equipment,hallCradles[1-i%2].transform).transform;
                     part.localPosition=new Vector3(.016f*Sin(i*3.7f),.283f+.158f*(i/4),i%4<2 ? -.082f : .082f);
                     part.localRotation=Quaternion.Euler(37*i,0,0);
                     part.gameObject.SetActive(false);
@@ -244,7 +257,7 @@ namespace Hills
             var centre=roomOrigin+facing*focus*CutawayUnit;
             const float distance=105;
             hallView.transform.SetPositionAndRotation(centre-rotation*Vector3.forward*distance,rotation);
-            hallView.orthographicSize=Size;
+            hallView.orthographicSize=inside.orthographicSize*CutawayUnit;
             FitBackdrop(softValley);
             hallView.depth=inside.depth-1;
             hallView.enabled=true;
@@ -282,7 +295,7 @@ namespace Hills
             }
         }
 
-        void FrameCutaway(RoomVisit room)
+        void FrameCutaway(RoomVisit room,bool inspectingRack)
         {
             if(!BuildingModel.Cutaway(room)) { CloseHall(); return; }
             if(!hallView)
@@ -327,6 +340,17 @@ namespace Hills
                     y=Lerp(y,Clamp(Vector3.Dot(position,camera.up)*CutawayUnit,-Size*.36f,Size*.36f),ease);
                 }
                 var focus=roomWalker.localPosition-(camera.right*x+camera.up*y)/CutawayUnit;
+                if(hall && inspectingRack)
+                {
+                    // Keep both ends of the stack above the transfer drawer, even in portrait.
+                    // Size remains the player's walking zoom.
+                    float reach=HalfWidth+1;
+                    inside.orthographicSize=Max(reach/inside.aspect,reach);
+                    focus=hallCradles[0].transform.localPosition;
+                    focus.x=0;
+                    focus.y=.5f;
+                    focus-=camera.up*(inside.orthographicSize*.1f);
+                }
                 camera.localPosition=focus-camera.forward*12;
                 LiveApproach(room,focus,facing);
                 return;

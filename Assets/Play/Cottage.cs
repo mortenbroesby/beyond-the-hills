@@ -67,12 +67,8 @@ namespace Hills
             Deselect();
             Open(Panel.Room);
             furniturePage=0;
-            if(ManagingBuilding)
-            {
-                steering=dragging=false;
-                stickInput=Vector2.zero;
-                return;
-            }
+            ResetDoorInput();
+            if(ManagingBuilding) return;
             world.ShowRoom(village ? null : town.Workers[town.Controlled],room,reduced);
             world.RoomFrame(visit,-1,false,0,reduced);
         }
@@ -81,26 +77,6 @@ namespace Hills
         Vector2 stickOrigin;
         int stickFinger=-1;
 
-        void WalkIntoCutaway(Vector2 drive)
-        {
-            if(!Personal) return;
-            var worker=town.Workers[town.Controlled];
-            foreach(var site in town.Sites)
-            {
-                if(!BuildingModel.HasInterior(site.Kind) || !site.Complete) continue;
-                var gate=town.VisitorGate(site);
-                var offset=new Vector2(worker.FootX-gate.X,worker.FootZ-gate.Z);
-                if(offset.sqrMagnitude>1) continue;
-                var inward=new Vector2(site.X-site.GateX,site.Z-site.GateZ).normalized;
-                if(Vector2.Dot(drive,inward)<.7f*drive.magnitude ||
-                   Mathf.Abs(offset.x*inward.y-offset.y*inward.x)>.46f ||
-                   Vector2.Dot(offset,inward)<-.28f || !town.AtDoor(site)) continue;
-                bool held=steering;
-                EnterRoom(site);
-                steering=held;
-                return;
-            }
-        }
         bool WalkingInCutaway => !villageRoom && visit!=null && BuildingModel.Cutaway(visit);
 
         void InputInterior(bool interact,Vector2 direction)
@@ -189,7 +165,6 @@ namespace Hills
             if(villageRoom)
             {
                 selectedFurniture=visit.Anchor(cell);
-                if(visit.IsDoor(cell)) Back();
                 return;
             }
             usingRack=false;
@@ -204,8 +179,7 @@ namespace Hills
                 return;
             }
             selectedFurniture=-1;
-            if(visit.IsDoor(cell) && visit.Feet==cell && world.AtRoomCell(cell)) Back();
-            else if(!town.GuidingHero || visit.IsDoor(cell)) roomGoal=cell;
+            if(!town.GuidingHero || visit.IsDoor(cell)) roomGoal=cell;
         }
 
         void ApproachRack()
@@ -241,7 +215,9 @@ namespace Hills
         {
             int stock=town.Available(Good.Log),held=town.Workers[town.Controlled].Count(Good.Log);
             HudPanel(x,y-48,364,109,47);
-            Label(x,y-39,364,30,$"Shared logs · {stock}     Pack · {held}",16,true,Cream);
+            int sheds=0;
+            foreach(var site in town.Sites) if(site.Kind==Kind.Woodcutter) sheds+=site.Logs;
+            Label(x,y-39,364,30,$"Shared {stock}   ·   Pack {held}   ·   Woodcutters {sheds}",15,true,Cream);
             if(Button(x+8,y+8,112,"Store log",false,still && town.CanTransfer(Good.Log,false,visit),16))
                 town.Transfer(Good.Log,false,hall:visit);
             if(Button(x+126,y+8,112,"Take log",false,still && town.CanTransfer(Good.Log,true,visit),16))
@@ -333,14 +309,6 @@ namespace Hills
             selectedFurniture=-1;
             usingRack=false;
             if(!world.AtRoomCell(visit.Feet)) return;
-            if(visit.IsDoor(visit.Feet) && BuildingModel.Cutaway(visit) &&
-               -direction.y>=.7f*direction.magnitude)
-            {
-                bool held=steering;
-                Back();
-                steering=held;
-                return;
-            }
             int x=Mathf.Abs(direction.x)>.38f*direction.magnitude ? System.Math.Sign(direction.x) : 0;
             int y=Mathf.Abs(direction.y)>.38f*direction.magnitude ? -System.Math.Sign(direction.y)*visit.Width : 0;
             int start=visit.Feet;
@@ -373,7 +341,7 @@ namespace Hills
             bool plan=s.RoomOrder!=Furnishing.None && s.RoomCell/visit.Cells==visit.Level;
             if(plan) world.PreviewPiece(s.RoomCell%visit.Cells,s.RoomOrder,true);
             else world.PreviewPiece(previewCell,placing,canPlacePiece);
-            world.RoomFrame(visit,roomGoal,plan || placing!=Furnishing.None,dt,reduced);
+            world.RoomFrame(visit,roomGoal,plan || placing!=Furnishing.None,dt,reduced,usingRack);
         }
 
         void FestivalHud(float x,Site inn)

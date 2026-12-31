@@ -13,8 +13,17 @@ namespace Hills
             else Map();
         }
 
+        void ResetDoorInput()
+        {
+            steering=dragging=false;
+            stickInput=thumb=Vector2.zero;
+            stickFinger=-1;
+            ResetPace();
+        }
+
         void WalkOutside()
         {
+            ResetDoorInput();
             world.LeaveSill(!reduced && Personal && WalkingHud);
             visit=null;
         }

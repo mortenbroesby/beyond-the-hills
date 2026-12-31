@@ -310,7 +310,7 @@ namespace Hills
             layout=null;
         }
 
-        public void RoomFrame(RoomVisit room,int goal,bool arranging,float dt,bool reduced)
+        public void RoomFrame(RoomVisit room,int goal,bool arranging,float dt,bool reduced,bool inspectingRack=false)
         {
             // Reserve the header and the action strip even on a short landscape phone.
             float span=Sqrt(HalfWidth*HalfWidth+HalfDepth*HalfDepth);
@@ -332,7 +332,7 @@ namespace Hills
                 stride=Repeat(stride+motion.magnitude/(units*WalkingStride),1);
                 roomWalker.localPosition=next;
             }
-            FrameCutaway(room);
+            FrameCutaway(room,inspectingRack);
             roomWeight=MoveTowards(roomWeight,step.sqrMagnitude>.0001f ? 1 : 0,dt*9);
             roomRig?.Pose(stride,reduced ? 0 : SmoothStep(0,1,roomWeight),Good.None,0);
             OutfitTraveller(roomRig,roomWalker,ref roomBag);

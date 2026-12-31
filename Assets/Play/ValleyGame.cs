@@ -783,8 +783,6 @@ namespace Hills
             if(town.BrokenBoulders.Count>broken)
                 Notice($"+{Town.BoulderYield} stone · {town.Workers[town.Player].Count(Good.Stone)} in pack");
             AdvanceSession(seconds);
-            if(seconds>0 && !busy && input.Drive!=Vector2.zero && panel==Panel.Map)
-                WalkIntoCutaway(input.Drive);
             bool steeringRuna=panel==Panel.Map && input.Drive!=Vector2.zero && town.GuidingHero;
             bool trackStep=world.TrackSteering(steeringRuna ? input.Drive : Vector2.zero);
             UpdatePresentation(dt,elapsed ?? dt,input.FollowResident,trackStep,seconds);

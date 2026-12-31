@@ -159,7 +159,7 @@ namespace Hills
             {
                 bool hall=BuildingModel.VillageHall(visit);
                 float slot=(width-5)/2;
-                if(NearbyAction(left,y,slot,hall ? "Hall" : visit.House.IsHome ? "Home" : RoomName(visit.House),"Outside","Outside",mark:MarkArt.Door))
+                if(NearbyAction(left,y,slot,hall ? "Hall" : visit.House.IsHome ? "Home" : RoomName(visit.House),"Exit","Exit",mark:MarkArt.Door))
                 { Back(); return true; }
                 if(!hall && !visit.HasRack)
                 {
@@ -172,7 +172,7 @@ namespace Hills
                     return true;
                 }
                 string title=hall ? "Logs" : "Supplies";
-                if(NearbyAction(left+slot+5,y,slot,"Rack",title,title,mark:hall ? MarkArt.Logs : visit.House.Kind==Kind.Bakery ? MarkArt.Bread : MarkArt.Wheat))
+                if(NearbyAction(left+slot+5,y,slot,"Rack",hall ? $"Logs {town.Available(Good.Log)}" : title,title,mark:hall ? MarkArt.Logs : visit.House.Kind==Kind.Bakery ? MarkArt.Bread : MarkArt.Wheat))
                 {
                     if(hall) InspectHallLogs();
                     else ApproachRack();
@@ -182,8 +182,8 @@ namespace Hills
             if(nearby!=null)
             {
                 string name=RoomName(nearby);
-                float span=count>0 ? (width-5)/2 : width;
                 bool room=BuildingModel.HasInterior(nearby.Kind);
+                float span=count>0 || room ? (width-5)/2 : width;
                 string verb=room ? "Enter" : "Manage";
                 if(NearbyAction(left,y,span,name=="Village hall" ? "Hall" : name,verb,verb+" "+name,mark:room ? MarkArt.Door : MarkArt.Tools))
                 { EnterRoom(nearby); return true; }
