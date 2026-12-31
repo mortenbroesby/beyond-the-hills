@@ -664,6 +664,37 @@ namespace Hills
         }
 
         bool drivingRuna, brakingRuna;
+        AudioClip turfStep;
+#if VALLEY_PROOF
+        internal int BootContacts { get; private set; }
+#endif
+
+        void BootContact(Walker actor,float speed)
+        {
+            float gain=WorkGain(actor);
+            if(gain<=0) return;
+            if(!turfStep)
+            {
+                // Short damped heel and a soft brush of grass.
+                const int rate=22050;
+                var samples=new float[rate/9];
+                var random=new System.Random(807);
+                float soft=0;
+                for(int i=0;i<samples.Length;i++)
+                {
+                    float t=(float)i/rate;
+                    float noise=(float)random.NextDouble()*2-1;
+                    soft=Lerp(soft,noise,.12f);
+                    samples[i]=Min(1,t*400)*Exp(-52*t)*(.32f*Sin(2*PI*105*t)+soft+.12f*noise);
+                }
+                turfStep=Keep(AudioClip.Create("Runa on grass",samples.Length,1,rate,false));
+                turfStep.SetData(samples,0);
+            }
+#if VALLEY_PROOF
+            BootContacts++;
+#endif
+            workSounds.PlayOneShot(turfStep,gain*Lerp(.16f,.32f,speed/3.67f));
+        }
 
         internal bool TrackSteering(bool driving)
         {
@@ -980,6 +1011,8 @@ namespace Hills
                 }
                 bool returning=w.Task==Work.Out && w.Cargo==Good.Log && w.CarriesSeed;
                 var stride=pos-actor.Previous;
+                float gaitTime=direct ? delta/SimulationClock.ClockRate : delta;
+                float pace=gaitTime>0 ? stride.magnitude/gaitTime : 0;
                 var partner=town.GreetingPartner(w);
                 bool resting=!w.Adventurer && w.Steps==0 && !dance && w.Cargo==Good.None &&
                     (w.Task is Work.Idle or Work.Standby || w.Task is Work.Visit or Work.Square or Work.Recreation or Work.Bonfire && w.Timer>0);
@@ -994,23 +1027,27 @@ namespace Hills
                     if(transfer.Rejoining || returning) actor.Heading=new Vector3(stride.x,0,-stride.y).normalized;
                     else if(w.HasPreviousFoot && intent.sqrMagnitude>.0001f) actor.Heading=intent.normalized;
                     bool stroll=w.Task==Work.Visit || w.Task==Work.StrollHome;
-                    float advance=w.Adventurer || reduced || dance
+                    float advance=direct
+                        ? Min(stride.magnitude/Lerp(1.65f,2.1f,InverseLerp(2,3.6f,pace)),gaitTime*2)
+                        : w.Adventurer || reduced || dance
                         ? WalkCycle(stride.magnitude,delta,stroll,returning || town.RunningPace(w))
                         : VillagerCycle(stride.magnitude,delta,actor.Model.Stature);
+                    if(direct && drivingRuna && advance>0 && FloorToInt(2*actor.Cycle)!=FloorToInt(2*(actor.Cycle+advance)))
+                        BootContact(actor,pace);
                     actor.Cycle=Repeat(actor.Cycle+advance,1);
-                    actor.Weight=MoveTowards(actor.Weight,1,delta*5);
+                    actor.Weight=MoveTowards(actor.Weight,1,gaitTime*5);
                 }
                 else
                 {
                     // Finish the swing into a planted stance rather than
                     // freezing a raised boot as soon as the route ends.
-                    actor.Weight=MoveTowards(actor.Weight,0,delta*4.5f);
+                    actor.Weight=MoveTowards(actor.Weight,0,gaitTime*4.5f);
                     if(actor.Weight==0) actor.Cycle=0;
                     else actor.Cycle=Repeat(actor.Cycle+delta*actor.Weight*.8f,1);
                 }
                 float run=town.RunningPace(w) && !reduced && delta>0 ?
-                    InverseLerp(.125f,.19f,stride.magnitude/(20*delta)) : 0;
-                actor.Run=MoveTowards(actor.Run,run,delta*9);
+                    InverseLerp(2.5f,3.8f,pace) : 0;
+                actor.Run=MoveTowards(actor.Run,run,gaitTime*9);
                 bool foodCart=town.UsesFoodCart(w);
                 bool pushing=w.CartLog || foodCart;
                 if(w.CartLog) actor.WheelAngle=Repeat(actor.WheelAngle+stride.magnitude*Rad2Deg/.18f,360);

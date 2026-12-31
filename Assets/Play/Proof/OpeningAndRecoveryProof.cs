@@ -3446,13 +3446,14 @@ namespace Hills
         ProofAction CheckRunaStride(int step)
         {
             if(step<=2) return CheckMeadow(step);
+            if(step==10) runningBoot=true;
             zoom=world.Size=1.65f;
             int.TryParse(Environment.GetEnvironmentVariable("VALLEY_STRIDE_VIEW"),out int bearing);
             if(step>3 && bearing!=0) world.RotateMap(-bearing);
             for(int i=0;i<3;i++)
             {
                 steering=step<29;
-                if(steering) SteerStick(Vector2.right*(step<10 ? 36 : 60),1f/60);
+                if(steering) SteerStick(Vector2.left*(step<10 ? 36 : 60),1f/60);
                 AdvanceFrame(1f/60);
             }
             if(bearing!=0) world.RotateMap(bearing);
@@ -3474,26 +3475,47 @@ namespace Hills
                 float travelled=Vector2.Distance(here,new Vector2(runa.X,runa.Z));
                 if(Mathf.Abs(travelled-expected)>.002f) throw new Exception($"Travel {step} covered {travelled}");
             }
+            void Tap(float at)
+            {
+                BootTouch(Vector2.zero,true,false,at);
+                BootTouch(Vector2.zero,false,true,at+.05f);
+            }
             void Pull(float radius,int frames)
             {
                 steering=true;
                 for(int frame=0;frame<frames;frame++)
                 {
                     SteerStick(Vector2.right*radius,1f/60);
-                    Advance(1f/60);
+                    AdvanceFrame(1f/60);
                 }
             }
             switch(step)
             {
                 case 3:
                     zoom=world.Size=2.4f;
-                    Pull(60,15);
-                    if(Mathf.Abs(stickPace-Town.WalkInput)>.001f) throw new Exception("Walk before running");
-                    Pull(60,35);
-                    if(stickPace!=1) throw new Exception("Sustained stretch should run");
+                    nature=true;
+                    // Head inland. The river blocks the longer restored stride to the right.
+                    Pull(-60,40);
+                    if(stickPace!=Town.WalkInput) throw new Exception("Walking must remain the default");
+                    Tap(1);
+                    Tap(1.5f);
+                    if(runningBoot) throw new Exception("Slow taps toggled pace");
+                    BootTouch(Vector2.zero,true,false,1.6f);
+                    if(BootTouch(Vector2.right*12,false,false,1.65f)) throw new Exception("Drag treated as tap");
+                    BootTouch(Vector2.zero,false,true,1.7f);
+                    Tap(1.75f);
+                    if(runningBoot) throw new Exception("Drag armed a tap");
+                    CancelBoot();
+                    Tap(1.9f);
+                    if(runningBoot) throw new Exception("Cancelled tap retained");
+                    Tap(2.1f);
+                    if(!runningBoot) throw new Exception("Double tap did not toggle");
+                    Pull(-60,18);
+                    if(world.BootContacts<1) throw new Exception("No boot contact during travel");
+                    if(stickPace!=1) throw new Exception("Run at full throw");
                     here=new Vector2(runa.X,runa.Z);
-                    SteerStick(Vector2.right*60,1f/60);
-                    CheckDistance(5,1.1f);
+                    SteerStick(Vector2.left*60,1f/60);
+                    CheckDistance(1,.22f*SimulationClock.TickSeconds/.06f);
                     Shot("Run");
                     return ProofAction.Hold;
                 case 4:
@@ -3502,8 +3524,9 @@ namespace Hills
                     Advance(.001f);
                     if(stickPace!=0) throw new Exception("Release retained pace");
                     var stopped=world.Feet(runa);
+                    int contacts=world.BootContacts;
                     for(int frame=0;frame<32;frame++) Advance(1f/60);
-                    if(Vector2.Distance(stopped,world.Feet(runa))>.001f ||
+                    if(contacts!=world.BootContacts || Vector2.Distance(stopped,world.Feet(runa))>.001f ||
                         Vector2.Distance(world.Centre,stopped+Headroom)>.01f)
                         throw new Exception("Stop and keep Runa framed");
                     dragging=true;
@@ -3512,12 +3535,12 @@ namespace Hills
                     dragging=false;
                     Advance(.05f);
                     if(world.Centre!=new Vector2(2,1)) throw new Exception("Follow fought a pan");
-                    KeyboardStep(Vector2.left,false);
-                    CheckDistance(5,1.1f);
+                    KeyboardStep(Vector2.right,false);
+                    CheckDistance(1,.22f*SimulationClock.TickSeconds/.06f);
                     break;
                 case 5:
-                    KeyboardStep(Vector2.left,true);
-                    CheckDistance(9,1);
+                    KeyboardStep(Vector2.right,true);
+                    CheckDistance(1,SimulationClock.TickSeconds/.54f);
                     break;
                 case 6:
                     CheckDistance(5,0);
@@ -3525,15 +3548,24 @@ namespace Hills
                     Shot("Rest");
                     break;
                 case 7:
-                    Pull(-46,60);
+                    if(!runningBoot) throw new Exception("Release forgot pace");
+                    Tap(4);
+                    Tap(4.2f);
+                    if(runningBoot) throw new Exception("Return to walking");
+                    nature=false;
+                    int silent=world.BootContacts;
+                    Pull(-60,45);
+                    if(silent!=world.BootContacts) throw new Exception("Muted boot contact");
                     if(stickPace!=Town.WalkInput) throw new Exception("Ordinary drag broke into a run");
                     Shot("Walk");
                     return ProofAction.Hold;
                 case 8:
-                    Pull(-65,50);
-                    Pull(-40,8);
+                    Tap(5);
+                    Tap(5.2f);
+                    Pull(-65,24);
+                    Pull(-34,9);
                     if(stickPace!=Town.WalkInput) throw new Exception("Ease back to a walk");
-                    Pull(-60,50);
+                    Pull(-60,15);
                     Pull(60,1);
                     if(stickPace<=0 || stickPace>=Town.WalkInput) throw new Exception("Reverse from rest");
                     SteerStick(Vector2.zero,1f/60);

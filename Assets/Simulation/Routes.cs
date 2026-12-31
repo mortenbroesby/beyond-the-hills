@@ -250,10 +250,19 @@ namespace Hills
         // separately so a diagonal push can slide along a wall or riverbank.
         void WalkFree(Worker w,float dx,float dz)
         {
+            // Direct steering keeps the old 60 ms stride even on a slower valley clock.
+            // Test walls and discoveries at least as often per tile as before.
+            float scale=RunningPace(w) ? SimulationClock.TickSeconds/.06f : 1;
+            int parts=(int)MathF.Ceiling(scale);
+            for(int i=0;i<parts;i++) Sweep(w,dx,dz,scale/parts);
+        }
+
+        void Sweep(Worker w,float dx,float dz,float fraction)
+        {
             int x=Parent(Fine(w.X)), z=Parent(Fine(w.Z));
             float length=MathF.Sqrt(dx*dx+dz*dz);
             float ticks=RunningPace(w) ? RunTicks : WalkTicks+Land.Climb(x,z,x+(int)MathF.Round(dx/length),z+(int)MathF.Round(dz/length));
-            float divisor=ticks*Math.Max(1,length);
+            float divisor=ticks*Math.Max(1,length)/fraction;
             float nextX=w.X+dx/divisor, nextZ=w.Z+dz/divisor;
             // Slide along the outside of a wall before crossing a cell boundary.
             void Slide(GridFootprint body)
