@@ -144,7 +144,7 @@ namespace Hills
                             if(Key(0,"Collect flour",room)) town.CollectFlour();
                         }
                         else if(town.Mill==MillStage.Partner &&
-                            Key(0,town.GrindingTicks>0 ? "Grinding…" : "Grind 1 grain · 8 seconds",
+                            Key(0,town.GrindingTicks>0 ? "Grinding…" : $"Grind 1 grain · {TripTime(Town.BatchTicks)}",
                                 town.GrindingTicks==0 && pack.Count(Good.Grain)>0) && town.StartGrinding())
                         {
                             CloseTrail();

@@ -3089,7 +3089,7 @@ namespace Hills
                     Journal();
                     nature=true;
                     reduced=false;
-                    Press("Grind 1 grain · 8 seconds");
+                    Press("Grind 1 grain · 14.4s");
                     Frame(town.MillX,town.MillZ);
                     Run(20);
                     if(town.GrindingTicks<=1 || !Save() || world.MillSounds==0)
@@ -3213,7 +3213,7 @@ namespace Hills
                     break;
                 case 42:
                 case 45:
-                    Press("Grind 1 grain · 8 seconds");
+                    Press("Grind 1 grain · 14.4s");
                     if(!Save()) throw new Exception("Save recurring batch");
                     StartValley(saved);
                     if(!town.MillRounds || town.GrindingTicks<=1) throw new Exception("Missing batch");
@@ -3328,7 +3328,7 @@ namespace Hills
                 Debug.Log($"VALLEY {name} stance drift {worst:F4} tile");
                 if(worst>.02f || ValleyWorld.VillagerCycle(0,.05f,rig.Stature)!=0 ||
                     ValleyWorld.VillagerCycle(.2f,0,rig.Stature)!=0 ||
-                    ValleyWorld.VillagerCycle(1,.05f,rig.Stature)>.151f)
+                    ValleyWorld.VillagerCycle(1,.05f,rig.Stature)>.136f)
                     throw new Exception("Villager foot contact or cadence");
             }
         }

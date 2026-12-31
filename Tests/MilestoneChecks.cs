@@ -11,8 +11,8 @@ static class MilestoneChecks
     {
         var t=Town.NewValley(7,mode:Difficulty.Easy);
         if(!GrowthChecks.PlaceSquare(t)) throw new Exception("Found square");
-        foreach(var (beds,skill,seconds) in new[]{(12,Study.Milling,48),(16,Study.Joinery,48),
-            (24,Study.Handcarts,48),(32,Study.Hospitality,48)})
+        foreach(var (beds,skill,seconds) in new[]{(12,Study.Milling,72),(16,Study.Joinery,72),
+            (24,Study.Handcarts,72),(32,Study.Hospitality,72)})
         {
             if(!t.SetBedGoal(beds) || t.GrowthStudy()!=skill ||
                 SimulationClock.NormalSeconds(t.RemainingStudy(skill))!=seconds || t.Scholar>=0)

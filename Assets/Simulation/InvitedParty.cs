@@ -154,7 +154,18 @@ namespace Hills
             if(PartyArrived) ReceiveSettlers();
         }
 
-        public float RemainingApproach => ApproachCells*Math.Max(0,1-(InvitationTick-1+(float)Fraction)/RoadTicks);
+        public float RemainingApproach
+        {
+            get
+            {
+                // Coast at a steady walk, then brake uniformly through the final quarter.
+                // Integrate speed so wheels and escort feet share the same stopping point.
+                const float brake=.25f;
+                float left=Math.Max(0,1-(InvitationTick-1+(float)Fraction)/RoadTicks);
+                float distance=left<brake ? left*left/(2*brake) : left-brake/2;
+                return ApproachCells*distance/(1-brake/2);
+            }
+        }
 
         public bool ValidInvitation()
         {

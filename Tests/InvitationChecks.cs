@@ -28,8 +28,11 @@ static class InvitationChecks
             t.Tick(1);
             t=BreadRouteChecks.Copy(t);
             Check(t.ValidOpening() && t.InvitationSent && !t.PartyArrived && !t.PackCamp(),"Recover reserved site");
-            t.Tick(2);
-            Check(t.UnloadingCart && t.CampGrain==3,"Unload before crediting supplies");
+            t.Tick(1.5f);
+            Check(t.RemainingApproach*t.ApproachCells>0 && Math.Abs(t.RemainingApproach)<Math.Abs(t.ApproachCells)/6f,
+                "Cart eases through the last half second of its approach");
+            t.Tick(.5f);
+            Check(t.UnloadingCart && t.RemainingApproach==0 && t.CampGrain==3,"Unload before crediting supplies");
             t.Tick(1);
             Check(t.Hillside && t.Rise(-9,-14)>=11 && t.FoundedVillage && t.Workers.Count==3 && t.Available(Good.Grain)==5 &&
                 t.GuidingHero && t.Steward==-1 && t.Sites[0].Facing==facing &&

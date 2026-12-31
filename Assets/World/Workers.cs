@@ -742,9 +742,9 @@ namespace Hills
 
         // In VillageMotion the planted ankle sweeps 0.208 tile backwards
         // between samples 4 and 12 of 32. Match that speed at each stature.
-        // Bound catch-up during crowd corrections and explicit fast-forward.
+        // Bound catch-up to 1.5 cycles per real second at 1×.
         internal static float VillagerCycle(float distance,float seconds,float stature) =>
-            Min(distance/(.83f*stature),seconds*3);
+            Min(distance/(.83f*stature),seconds*2.7f);
 
         internal static float WalkCycle(float distance,float seconds,bool stroll,bool running=false) =>
             Min(distance/1.5f,seconds*(running ? 1.87f : stroll ? .8f : .95f));

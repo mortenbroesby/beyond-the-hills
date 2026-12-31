@@ -370,7 +370,7 @@ The two outcomes are exclusive. Collecting seeds uses the mixed garden seed stoc
 
 Append a ninth lead without moving prior destinations. Place the existing fisher hut, drying rack and fishers at a dry, walkable approach beside a known fishing spot once reached. Protect the yard through the same bridge exclusion used for village construction and save validation. Keep the skiff channel clear.
 
-Give Runa the same physical custody as a skiff catch. A solo fish goes to her camp supply, a village fish travels home in her hands. The alternative saves 20 simulation ticks (1.2 seconds at 1×) on Runa's ordinary shore casts, including at full skill. Leave ordinary hut work, fishing skill, reeling, species and delivery unchanged. Record the day and one choice. Let the player inspect, leave, decide and follow the journal back next season. Compare all bearings and both openings.
+Give Runa the same physical custody as a skiff catch. A solo fish goes to her camp supply, a village fish travels home in her hands. The alternative saves 20 simulation ticks (1.8 seconds at 1×) on Runa's ordinary shore casts, including at full skill. Leave ordinary hut work, fishing skill, reeling, species and delivery unchanged. Record the day and one choice. Let the player inspect, leave, decide and follow the journal back next season. Compare all bearings and both openings.
 
 In the first portrait pass, firs in front of the hut hid the roof and both fishers at two intermediate bearings. Keep the sightline around this particular yard clear of tall decorative trees. Retain the bank plants, small shrubs, working woodland and trees planted by the player. Keep both fishers grounded at the terrain height under their feet.
 
