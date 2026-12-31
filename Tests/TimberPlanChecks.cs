@@ -4,6 +4,48 @@ using Hills;
 
 static class TimberPlanChecks
 {
+    static void Winters()
+    {
+        var autumn=Town.RiverMeadow(9,Difficulty.Normal,true);
+        TwoWinters.Prepare(autumn);
+        foreach(bool trade in new[]{false,true})
+        foreach(bool recover in new[]{false,true})
+        {
+            var t=BreadRouteChecks.Copy(autumn);
+            void Reload()
+            {
+                if(!recover) return;
+                t=BreadRouteChecks.Copy(t);
+                Check(SettlementCheckpoint.Accepts(t,false),"winter reload day "+t.Day);
+            }
+            for(int day=42;day<=56;day++)
+            {
+                if(day==45 && trade)
+                {
+                    Check(t.MoveTo(t.PostX,Town.PostZ+1)=="","winter visit");
+                    for(int i=0;i<1000 && t.HasTarget;i++) t.Tick(.05f);
+                    for(int sold=0;sold<2;sold++)
+                    {
+                        TwoWinters.Post(t,sold,false);
+                        Check(!t.Trade(Good.Bread,true) && t.Trade(Good.Log,false),"winter sale");
+                        Reload();
+                    }
+                    TwoWinters.Post(t,2,false);
+                    Check(t.Trade(Good.Bread,true),"buy bread");
+                    Reload();
+                    Check(!t.Trade(Good.Bread,true),"spent purse");
+                    TwoWinters.Post(t,2,true);
+                }
+                TwoWinters.ToSupper(t);
+                if(day==56) Reload();
+                TwoWinters.Supper(t,day,trade && day>=45);
+                t.Tick(Town.DaySeconds-t.DayTick/20f,busy:true);
+                Check(t.SalesLeft==4 && t.TradePrice(Good.Log,false)==(t.OrderGood==Good.Log ? 2 : 1),"new bid");
+            }
+            TwoWinters.Thaw(t,trade);
+        }
+        Console.WriteLine("Passed two winters through thaw with and without recovery.");
+    }
     static void Check(bool ok,string detail)
     {
         if(!ok) throw new Exception("Timber comparison "+detail);
@@ -11,6 +53,7 @@ static class TimberPlanChecks
 
     public static void Run()
     {
+        Winters();
         var t=Town.RiverMeadow(9,Difficulty.Normal,true);
         var options=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
         string before=JsonSerializer.Serialize(t,options);

@@ -293,17 +293,27 @@ namespace Hills
                 Box(new Rect(x,top+34,width,6),Walnut,2);
                 if(have>0) Box(new Rect(x,top+34,width*Min(have,need)/need,6),Gold,2);
             }
-            Meter(0,plan.Suppers==0 ? "Last supper served" : $"Food · {plan.Fed} of {plan.Suppers} {(plan.Suppers==1 ? "supper" : "suppers")}",
-                plan.Fed,plan.Suppers);
-            string fires=!town.HeatingTrial ? "Winter heating off" : plan.Nights==0 && town.CurrentSeason!=Season.Winter ? "Heat · Fires start in winter" : plan.Nights==0 ? "No more fires before spring" :
-                town.HeatDemand==0 ? "Heat · No occupied homes" :
-                $"Heat · {plan.Warm} of {plan.Nights} winter {(plan.Nights==1 ? "night" : "nights")}";
-            Meter(1,fires,plan.Warm,plan.LogsMissing>0 || plan.Warm>0 ? plan.Nights : 0);
+            bool final=plan.Suppers==0;
+            if(final)
+            {
+                Meter(0,$"Last supper · {town.LastSupper} of {town.LastDiners} fed",town.LastSupper,town.LastDiners);
+                Meter(1,town.LastHeatNeed>0 ? $"Logs burned · {town.LastHeatUsed} of {town.LastHeatNeed}" :
+                    "No fuel needed at supper",town.LastHeatUsed,town.LastHeatNeed);
+            }
+            else
+            {
+                Meter(0,$"Food · {plan.Fed} of {plan.Suppers} {(plan.Suppers==1 ? "supper" : "suppers")}",
+                    plan.Fed,plan.Suppers);
+                string fires=!town.HeatingTrial ? "Winter heating off" : plan.Nights==0 && town.CurrentSeason!=Season.Winter ? "Heat · Fires start in winter" : plan.Nights==0 ? "No more fires before spring" :
+                    town.HeatDemand==0 ? "Heat · No occupied homes" :
+                    $"Heat · {plan.Warm} of {plan.Nights} winter {(plan.Nights==1 ? "night" : "nights")}";
+                Meter(1,fires,plan.Warm,plan.LogsMissing>0 || plan.Warm>0 ? plan.Nights : 0);
+            }
             Meter(2,$"Shelter · {town.Beds} beds for {town.Villagers}",town.Beds,town.Villagers);
             Label(x,y+234,width,28,plan.GrainEstimate>0 ? $"Harvest estimate · {plan.GrainEstimate} grain if tended" :
                 "No standing farm crop",15);
             string gap=SupplyGap(plan);
-            Label(x,y+262,width,30,gap!="" ? "Still needed · "+gap :
+            Label(x,y+262,width,30,final ? "Winter ends at dawn." : gap!="" ? "Still needed · "+gap :
                 town.Beds<town.Villagers ? "Build a home with enough beds." : "Current needs covered.",16,true,Gold);
             float third=(width-8)/3;
             float timberWidth=town.HallReady ? third+12 : 0;
