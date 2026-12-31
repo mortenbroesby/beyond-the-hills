@@ -113,7 +113,7 @@ static class InnGuestChecks
         t=CommunityChecks.Arrived(-4);
         Check(t.SettleHere(false),"Start a village");
         t.Berries=t.Fish=4; // Skip to evening with three free neighbours.
-        t.Tick(18);
+        t.Tick(20);
         t.Workers.Insert(t.Adults,new Worker { Face=1,Name="Liv",X=t.HomeX,Z=t.HomeZ });
         t.Controlled++;
         t.Player++;
@@ -147,7 +147,7 @@ static class InnGuestChecks
         }
         var village=CommunityChecks.Arrived(-4);
         Check(village.SettleHere(false),"Found the village before meeting Erik");
-        village.Tick(18,busy:true);
+        village.Tick(20,busy:true);
         var erik=village.Workers[1];
         for(int i=0;i<600 && !village.CanGreet(erik);i++) village.Tick(.05f,busy:true);
         Check(village.Greet(erik) && village.ConversationWith(erik).Contains("offcut") &&

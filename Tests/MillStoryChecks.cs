@@ -93,7 +93,7 @@ static class MillStoryChecks
         Check(t.PitchCamp(-4,0),"Make a home");
         t.Tick(6);
         Check(t.SettleHere(false),"Start the hall");
-        t.Tick(18,busy:true); // Stay at the hall for the pack transfer.
+        t.Tick(20,busy:true); // Stay at the hall for the pack transfer.
         t=Restore(t);
         Check(t.MillNews && t.Transfer(Good.Flour,false) && t.Transfer(Good.Grain,true),"Stock and pack");
         Walk(t,t.MillX,t.MillZ+1);
