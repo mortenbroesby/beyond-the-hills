@@ -77,7 +77,7 @@ namespace Hills
             var kind=room.House.Kind;
             SetModel(apparatus,new BuildingModel().RoomEquipment(room));
             DisplaySamples(kind==Kind.Hall);
-            SetModel(drive,new BuildingModel().MovingPart(kind,true));
+            SetModel(drive,kind==Kind.Windmill ? new BuildingModel().MovingPart(kind,true) : null);
             bool mill=kind==Kind.Windmill;
             apparatus.localScale=mill ? new Vector3(.58f,.78f,.82f) : Vector3.one;
             apparatus.localPosition=mill ? Vector3.right*.04f : Vector3.zero;
@@ -104,7 +104,7 @@ namespace Hills
         {
             PoseWorker(actor,person,station,reach);
             if(person==null) return;
-            actor.Body.localScale=BuildingModel.Cutaway(layout) && layout.House.Kind==Kind.Windmill ? roomWalker.localScale : Vector3.one*1.16f;
+            actor.Body.localScale=roomWalker.localScale;
             actor.Body.localPosition=new Vector3(side*.55f,.038f,0);
             actor.Body.localRotation=Quaternion.LookRotation(Vector3.left*side);
         }
@@ -136,7 +136,7 @@ namespace Hills
         void ShowWork(Site site)
         {
             if(site.Kind==Kind.Hall) DisplaySamples(true);
-            var work=site.Kind==Kind.Windmill ? Workbench(site)?.Work : null;
+            var work=site.Kind is Kind.Windmill or Kind.Bakery ? Workbench(site)?.Work : null;
             ShowRoomStock(site,work?.Step ?? BatchStep.Waiting);
             Worker first=town.InsideAtWork(site);
             if(first!=operatorAtBench.Person || activityStatus!=first?.Status)

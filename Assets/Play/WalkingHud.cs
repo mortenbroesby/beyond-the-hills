@@ -4,7 +4,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        bool WalkingHud => panel==Panel.Room && WalkingInCutaway;
+        bool WalkingHud => panel==Panel.Room && WalkingInCutaway && !roomServices;
         bool MapControls => panel==Panel.Map || WalkingHud;
 
         void ReturnToWalk()
@@ -53,12 +53,13 @@ namespace Hills
                 else RackHud(x,y,still);
                 return;
             }
-            FurnitureActions(x,y,still,false,false,CanAddChest);
+            FurnitureActions(x,y,still,visit.House.IsHome,selectedFurniture>=0 && visit.ItemAt(selectedFurniture)==Furnishing.Bed,still && CanAddChest);
         }
 
         bool CanAddChest => visit.House.RoomOrder==Furnishing.None && visit.Count<RoomVisit.Limit;
         void StartChestPlan()
         {
+            if(visit.House.PersonalHome) { roomServices=true; return; }
             CancelPlacement();
             placing=Furnishing.Store;
         }

@@ -3793,20 +3793,24 @@ namespace Hills
                     break;
                 case 14:
                     GuestAction("Back");
-                    GuestAction("Close");
+                    GuestAction("Walk");
+                    GuestAction("Outside");
                     Advance(.25f);
                     Shot("Garden");
                     break;
                 case 15:
                     GuestAction("Visit cabin");
+                    GuestAction("Room");
                     if(!town.SleepUntilMorning(visit,18) || !town.EatSnack() || !Save()) throw new Exception("Morning");
-                    GuestAction("Close");
+                    GuestAction("Walk");
+                    GuestAction("Outside");
                     StartValley(saved);
                     Advance(.25f);
                     Shot("Harvest");
                     break;
                 case 16:
                     GuestAction("Visit cabin");
+                    GuestAction("Room");
                     GuestAction("Garden");
                     Shot("Breakfast");
                     break;
@@ -3814,7 +3818,8 @@ namespace Hills
                     GuestAction("Bake oatcake");
                     if(town.Snacks!=2 || town.BakeFromGarden(town.Sites[0])) throw new Exception("Bake once");
                     GuestAction("Back");
-                    GuestAction("Close");
+                    GuestAction("Walk");
+                    GuestAction("Outside");
                     Advance(.25f);
                     Shot("Collected");
                     break;
@@ -3854,6 +3859,7 @@ namespace Hills
                     GuestAction("Actions");
                     GuestAction("Build");
                     GuestAction("Visit cabin");
+                    GuestAction("Room");
                     Advance(.5f);
                     if(panel!=Panel.Room) throw new Exception("Cabin door");
                     Shot("Hearth");
@@ -3868,17 +3874,20 @@ namespace Hills
                     Shot("Furnished");
                     break;
                 case 11:
-                    GuestAction("Close");
+                    GuestAction("Walk");
+                    GuestAction("Outside");
                     StartValley(saved);
                     if(town.Sites[0].Cabin!=CabinStyle.Fjord || town.Workers[town.Player].Count(Good.Plank)!=1)
                         throw new Exception("Cabin recovery");
                     GuestAction("Visit cabin");
+                    GuestAction("Room");
                     if(panel!=Panel.Room) throw new Exception("Enter from the doorstep");
                     Advance(.5f);
                     Shot("Returned");
                     break;
                 case 12:
-                    GuestAction("Close");
+                    GuestAction("Walk");
+                    GuestAction("Outside");
                     Advance(.3f);
                     CheckDock();
                     Shot("Home");

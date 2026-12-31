@@ -159,10 +159,20 @@ namespace Hills
             {
                 bool hall=BuildingModel.VillageHall(visit);
                 float slot=(width-5)/2;
-                if(NearbyAction(left,y,slot,hall ? "Hall" : "Mill","Outside","Outside",mark:MarkArt.Door))
+                if(NearbyAction(left,y,slot,hall ? "Hall" : visit.House.IsHome ? "Home" : RoomName(visit.House),"Outside","Outside",mark:MarkArt.Door))
                 { Back(); return true; }
+                if(!hall && !visit.HasRack)
+                {
+                    if(NearbyAction(left+slot+5,y,slot,"Furniture","Room","Room",mark:MarkArt.Home))
+                    {
+                        roomServices=true;
+                        steering=false;
+                        stickInput=Vector2.zero;
+                    }
+                    return true;
+                }
                 string title=hall ? "Logs" : "Supplies";
-                if(NearbyAction(left+slot+5,y,slot,hall ? "Rack" : "Mill",title,title,mark:hall ? MarkArt.Logs : MarkArt.Wheat))
+                if(NearbyAction(left+slot+5,y,slot,"Rack",title,title,mark:hall ? MarkArt.Logs : visit.House.Kind==Kind.Bakery ? MarkArt.Bread : MarkArt.Wheat))
                 {
                     if(hall) InspectHallLogs();
                     else ApproachRack();

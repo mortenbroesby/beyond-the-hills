@@ -285,6 +285,9 @@ namespace Hills
                     SelectSite(5,true);
                     PressOrder(MapCommand.Enter);
                     if(!town.GuidingHero || panel!=Panel.Room) throw new Exception("Enter as Runa");
+                    world.StepSill(.3f,false);
+                    AdvanceRoom(0);
+                    GuestAction("Room");
                     Shot("Host");
                     break;
                 case 3:
@@ -306,6 +309,7 @@ namespace Hills
                     break;
                 case 6:
                     Back();
+                    GuestAction("Outside");
                     StartValley(saved);
                     if(town.Workers.FindAll(w=>w.Toasted).Count!=2) throw new Exception("Remember festival");
                     Open(Panel.Daily);
@@ -1352,7 +1356,8 @@ namespace Hills
                     if(world.ChildFigure(child.Face)) throw new Exception("Outside at night");
                     GuideRuna();
                     OpenRoom(new RoomVisit(home));
-                    if(!world.View.enabled || world.ChildFigure(child.Face)) throw new Exception("Outdoor management at night");
+                    world.StepSill(.3f,false);
+                    if(world.View.enabled || !world.ChildFigure(child.Face)) throw new Exception("Child missing at home");
                     break;
                 case 7: Shot("ManageHome"); break;
                 case 8:

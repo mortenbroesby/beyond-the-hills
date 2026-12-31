@@ -13,7 +13,7 @@ namespace Hills
 
         static string RoomName(Site s) => s.Kind==Kind.Hall ? "Village hall" : BuildingName(s.Kind);
         int roomGoal;
-        bool usingRack;
+        bool usingRack,roomServices;
         float rackFeedbackUntil;
 
         void EnterRoom(Site house)
@@ -52,6 +52,7 @@ namespace Hills
         void OpenRoom(RoomVisit room,bool village=false)
         {
             if(room==null || !room.House.Enterable) return;
+            roomServices=false;
             villageRoom=village;
             seenRoomRevision=room.House.RoomRevision;
             if(!village) town.Hold();
@@ -87,7 +88,8 @@ namespace Hills
             foreach(var site in town.Sites)
             {
                 if(!BuildingModel.HasInterior(site.Kind) || !site.Complete) continue;
-                var offset=new Vector2(worker.FootX-site.GateX,worker.FootZ-site.GateZ);
+                var gate=town.VisitorGate(site);
+                var offset=new Vector2(worker.FootX-gate.X,worker.FootZ-gate.Z);
                 if(offset.sqrMagnitude>1) continue;
                 var inward=new Vector2(site.X-site.GateX,site.Z-site.GateZ).normalized;
                 if(Vector2.Dot(drive,inward)<.7f*drive.magnitude ||
@@ -116,7 +118,7 @@ namespace Hills
                 MineAction();
                 if(redDoor!=null) return;
             }
-            if(cave || (!villageRoom && !confirmSleep && placing==Furnishing.None))
+            if(cave || (!roomServices && !villageRoom && !confirmSleep && placing==Furnishing.None))
             {
                 KeyboardWalk(direction);
                 // Keep steering independent of the action button.
@@ -195,6 +197,7 @@ namespace Hills
             if(visit.HasRack && visit.WorkArea(cell)) { ApproachRack(); return; }
             if(!visit.Open(cell))
             {
+                if(visit.House.PersonalHome && visit.Anchor(cell)>=0) roomServices=true;
                 if(visit.WorkArea(cell)) roomHint=$"Fixed work area · {visit.Width} × {visit.Rows} room";
                 selectedFurniture=visit.Anchor(cell);
                 roomGoal=-1;
@@ -330,7 +333,7 @@ namespace Hills
             selectedFurniture=-1;
             usingRack=false;
             if(!world.AtRoomCell(visit.Feet)) return;
-            if(visit.Feet==visit.Door && BuildingModel.Cutaway(visit) &&
+            if(visit.IsDoor(visit.Feet) && BuildingModel.Cutaway(visit) &&
                -direction.y>=.7f*direction.magnitude)
             {
                 bool held=steering;
@@ -511,6 +514,7 @@ namespace Hills
                 else if(town.DressCabin(house,CabinStyle.Pine))
                 {
                     world.Refresh(0,true);
+                    world.FitRoom();
                     roomHint="Pine weave · Rack and workbench";
                 }
                 Save();
@@ -530,6 +534,7 @@ namespace Hills
                 town.DressCabin(house,pine ? CabinStyle.Fjord : CabinStyle.Pine))
             {
                 world.Refresh(0,true);
+                world.FitRoom();
                 roomHint=pine ? "Fjord weave" : "Pine weave";
                 Save();
             }
@@ -555,7 +560,15 @@ namespace Hills
             if(house.Levels>1 && Button(x+248,16,55,"Floor",true,
                 still && placing==Furnishing.None && !confirmSleep,14))
                 SwitchRoomLevel((visit.Level+1)%house.Levels);
-            if(ManagingBuilding) FurnitureChoices(x,H-(house.PersonalHome && !town.SoloJourney && !house.CabinFurnished ? 136 : 190));
+            if((ManagingBuilding || roomServices || villageRoom && house.IsHome) && visit.Count>0 &&
+                selectedFurniture<0 && placing==Furnishing.None && !usingRack && !gardenPage && !confirmSleep &&
+                visit.Ruin==null && !visit.Merchant && (!villageRoom || house.RoomOrder==Furnishing.None))
+            {
+                bool beside=W>=760;
+                if(beside) x+=186;
+                FurnitureChoices(beside ? x-372 : x,beside ? H-72 :
+                    H-(house.PersonalHome && !town.SoloJourney && !house.CabinFurnished ? 136 : 190));
+            }
             bool cottage=house.IsHome;
             bool canFurnish=house.RoomOrder==Furnishing.None && still && visit.Count<RoomVisit.Limit;
             bool bed=selectedFurniture>=0 && visit.ItemAt(selectedFurniture)==Furnishing.Bed;

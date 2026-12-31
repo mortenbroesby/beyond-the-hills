@@ -5,7 +5,9 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
-        internal static bool HasInterior(Kind kind) => kind is Kind.Hall or Kind.Windmill;
+        internal static bool HasInterior(Kind kind) => kind is Kind.Hall or Kind.Windmill or
+            Kind.Cottage or Kind.FamilyCottage or Kind.Longhouse or Kind.LoftHouse or
+            Kind.Bakery or Kind.Farm or Kind.School or Kind.Tavern or Kind.Warehouse;
 
         internal static bool Cutaway(RoomVisit room) =>
             !room.Merchant && room.Ruin==null && HasInterior(room.House.Kind);

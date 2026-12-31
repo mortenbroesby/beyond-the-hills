@@ -628,7 +628,7 @@ namespace Hills
             bool Key(int row,int column,string name) => Button(x+4+column*164,y+row*54,156,name,size:16,h:49);
             if(WalkingHud)
             {
-                if(Key(0,0,"Build chest")) { orders=false; StartChestPlan(); }
+                if(Key(0,0,visit.House.PersonalHome ? "Cabin" : "Build chest")) { orders=false; StartChestPlan(); }
                 if(Key(0,1,"Outside")) { orders=false; Back(); }
                 return;
             }
