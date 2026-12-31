@@ -217,3 +217,9 @@ A founded Meadow SHALL trade with Snowstead by agreement and keep both settlemen
 - **WHEN** an exchange has completed and the player travels elsewhere
 - **THEN** the leading trade shapes subsequent dawn production within storage limits, and on return the player can check both places' stocks
 - **AND** a named grower can migrate through a connected, provisioned square without displacing guests or joining without consent
+
+#### Scenario: Reverse the leading trade
+
+- **WHEN** the growers sell the last lot of their secondary product
+- **THEN** they replenish one unit each dawn until the store fills, so a later agreement can change their specialty
+- **AND** equal delivery counts favour the most recent shipment

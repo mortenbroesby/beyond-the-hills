@@ -909,3 +909,5 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 - [ ] Exchange 1 Negotiate both terms and authorise a measured trip. Verify interrupted travel, custody, cancellation, production, stock limits and exact daily accounts through restore.
 - [ ] Exchange 2 Connect the growers to migration at the square. Verify invitation, contribution, household, visitor priority and recovery.
 - [ ] Exchange 3 Show offers, agreement, travel, migrant and both balances. Walk out and back in the packaged player and compare specialisations on desktop and phone layouts.
+
+- [ ] Exchange 1a Test a depleted secondary supply, a stall through dawn, a tie and a change of speciality.
