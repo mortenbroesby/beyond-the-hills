@@ -7,7 +7,30 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        readonly Dictionary<(Kind,int,bool,bool),Mesh> trialYards=new();
+        readonly Dictionary<(Kind,int,bool),Mesh> trialYards=new();
+        readonly Dictionary<(int,bool,int),Mesh> washing=new();
+
+        void HangWashing(Transform frame,Site site,(int colour,bool shared) style)
+        {
+            // The address stays fixed when the household changes or the weather clears.
+            int layout=((site.X-site.Z)%3+3)%3;
+            var key=(style.colour,style.shared,layout);
+            if(!washing.TryGetValue(key,out var cloth))
+            {
+                cloth=Keep(new BuildingModel().TrialWashing(style.colour-1,style.shared,layout));
+                CheckYardBounds(cloth,site.Kind);
+                washing.Add(key,cloth);
+            }
+            var part=Draw("Washing",cloth,solidSurface,frame);
+            frame.GetComponent<MeshRenderer>().GetPropertyBlock(props);
+            part.SetPropertyBlock(props);
+        }
+
+        internal Mesh HangingCloth(int index)
+        {
+            var part=houses[index].Find("Structure/Washing");
+            return part && part.gameObject.activeInHierarchy ? part.GetComponent<MeshFilter>().sharedMesh : null;
+        }
 
         static void CheckYardBounds(Mesh mesh,Kind kind)
         {
@@ -54,14 +77,21 @@ namespace Hills
                     Mathf.Abs(feet.x-BuildingModel.FeedPivot.x)>.09f || Mathf.Abs(feet.z+.806f)>.09f)
                     throw new Exception("Sawyer out of reach "+feet);
             }
+            if(site.Kind==Kind.FamilyCottage)
+            {
+                bool dry=show && !town.MoonUp && town.WeatherToday==Weather.Clear;
+                var towels=frame.Find("Washing");
+                if(towels) towels.gameObject.SetActive(dry);
+                else if(dry) HangWashing(frame,site,style);
+            }
             if(child) child.gameObject.SetActive(show);
             if(!show) return null;
-            var key=(site.Kind,style.colour,style.shared,banked);
+            var key=(site.Kind,style.colour,banked);
             if(!trialYards.TryGetValue(key,out var mesh))
             {
                 var model=new BuildingModel();
                 mesh=Keep(saw ? model.ChipTray() :
-                    model.YardFittings(site.Kind==Kind.FamilyCottage,style.colour-1,style.shared,banked));
+                    model.YardFittings(site.Kind==Kind.FamilyCottage,style.colour-1,banked));
                 CheckYardBounds(mesh,site.Kind);
                 trialYards.Add(key,mesh);
             }
@@ -78,7 +108,64 @@ namespace Hills
 
     public sealed partial class ValleyGame
     {
-        Mesh returnedYard;
+        readonly Dictionary<int,(Mesh frame,Mesh cloth)> dryHomes=new();
+
+        ProofAction CheckWashDay(int step)
+        {
+            if(step==1)
+            {
+                temporary=true;
+                lightOptions=ValleyLight.All;
+                StartValley(null,Town.ElectricVillage());
+                paused=true;
+                return ProofAction.Hold;
+            }
+            if(step==50) return ProofAction.Finish;
+            int shot=step-2,scene=shot/8,angle=shot%8*45;
+            var (name,day,hour,weather)=scene switch
+            {
+                0=>("Dry",33,12,Weather.Clear),
+                1=>("Rain",4,12,Weather.Rain),
+                2=>("Snow",50,12,Weather.Snow),
+                3=>("Lit",33,23,Weather.Clear),
+                4=>("Blackout",33,23,Weather.Clear),
+                _=>("Return",33,12,Weather.Clear)
+            };
+            StreetClock(day,hour,weather);
+            town.SetBlackout(scene==4);
+            if(scene is 3 or 4 && town.LampLit(-2,4)!=(scene==3)) throw new Exception("Wash street power");
+            world.RotateMap(angle-world.Yaw);
+            world.Focus(-4,2);
+            world.Size=zoom=Screen.width<Screen.height ? 8.25f : 5;
+            for(int mode=0;mode<2;mode++)
+            {
+                reduced=mode!=0;
+                world.Refresh(0,reduced,0);
+                world.UpdateAtmosphere(0,reduced,false);
+                world.CheckStreetWeather(reduced);
+                for(int i=0;i<town.Sites.Count;i++)
+                {
+                    if(town.Sites[i].Kind!=Kind.FamilyCottage) continue;
+                    var frame=world.RefreshTrialYard(i);
+                    var cloth=world.HangingCloth(i);
+                    if(!frame || (cloth!=null)!=(scene is 0 or 5)) throw new Exception("Drying in "+name);
+                    if(shot==0 && !reduced)
+                    {
+                        foreach(var neighbour in dryHomes.Values)
+                            if(neighbour.cloth.bounds==cloth.bounds) throw new Exception("Repeated washing");
+                        dryHomes.Add(i,(frame,cloth));
+                    }
+                    var first=dryHomes[i];
+                    if(frame!=first.frame || cloth && cloth!=first.cloth) throw new Exception("Changed household");
+                }
+                if(dryHomes.Count!=3 || world.Yaw!=angle) throw new Exception("Changed wash street");
+                if(!reduced || angle==45)
+                    LandscapeView((reduced ? "Still" : "")+name+angle+".jpg",Screen.width,Screen.height);
+            }
+            return ProofAction.Hold;
+        }
+
+        Mesh returnedYard,returnedWash;
 
         ProofAction CheckYards(int step)
         {
@@ -171,7 +258,14 @@ namespace Hills
                 if(!saw)
                 {
                     if(shot==8) returnedYard=mesh;
-                    if((mesh==returnedYard)!=(shot<20 || shot==23)) throw new Exception("Yard identity");
+                    if((mesh==returnedYard)!=(shot<20 || shot>=22)) throw new Exception("Yard identity");
+                    if(family)
+                    {
+                        var cloth=world.HangingCloth(index);
+                        if(shot==8) returnedWash=cloth;
+                        if((cloth!=null)!=(shot!=20) || shot==22 && cloth.vertexCount*2!=returnedWash.vertexCount ||
+                            shot==23 && cloth!=returnedWash) throw new Exception("Household washing "+shot);
+                    }
                 }
             }
             LandscapeView(name+angle+".jpg",Screen.width,Screen.height);

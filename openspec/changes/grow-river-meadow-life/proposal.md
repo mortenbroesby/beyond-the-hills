@@ -310,3 +310,7 @@ Following the [existing street comparison](../../../captures/Street/README.md), 
 ### The occupied street through a season
 
 For 4.2.2 under decisions 11, 21, 22, 26 and 28, compare the [yard trial](../../../captures/Yards/README.md) at street scale before adoption. The original street views show little of the discovery edge. Check dawn mist in a wider frame as well as the existing lane, night lighting, weather and frame intervals. Keep both owner choices open.
+
+### Washing on a dry day
+
+The [street comparison](../../../captures/Street/Yards/README.md) shows a repeated pair of towels still hanging at night. In the proof player, vary the arrangement between homes and bring the washing in when the weather turns or daylight ends. This refines 4.2.1 and 4.2.2 under decisions 11, 21, 22, 26 and 28. Keep the owner’s adoption decision open.

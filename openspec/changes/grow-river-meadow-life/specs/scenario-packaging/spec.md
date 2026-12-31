@@ -114,3 +114,17 @@ The proof player SHALL compare the existing street with its household trial at t
 - **WHEN** viewing sunrise from all eight bearings with normal and reduced motion
 - **THEN** a wider view includes the explored bank, discovery haze and dark distance
 - **AND** the same discovery mask and dawn light remain when the mist clock stops
+
+### Requirement: Compare household washing through weather changes
+
+The proof player SHALL use the household, location, daylight and weather for trial washing without changing ordinary play or inventory.
+
+#### Scenario: Neighbours dry clothes outdoors
+- **WHEN** three occupied family homes share a dry day
+- **THEN** their trial wash lines have distinct arrangements within the covered walls
+- **AND** a shared home shows a second towel and vacancy removes the household fittings
+
+#### Scenario: Bring in the washing
+- **WHEN** the same lane experiences rain, snow or darkness with or without power
+- **THEN** the cloth and pegs disappear while fixed fittings remain
+- **AND** clear daylight restores the original arrangement in normal and reduced motion
