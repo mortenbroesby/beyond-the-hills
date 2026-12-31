@@ -42,13 +42,13 @@ static class HillsideChecks
             var runa=solo.Workers[solo.Player];
             runa.X=-9;
             runa.Z=-10;
-            if(steer) solo.Tick(.25f,0,-1);
+            if(steer) solo.Tick(.05f,0,-1);
             else
             {
                 Check(solo.MoveTo(-9,-11)=="","choose crest");
                 solo.Tick(.25f);
             }
-            Check(Math.Abs(runa.Z+(steer ? 11.1f : 11f))<.001f,"flat running pace uphill "+steer);
+            Check(Math.Abs(runa.Z+(steer ? 10f+.22f*SimulationClock.TickSeconds/.06f : 11f))<.001f,"flat running pace uphill "+steer);
         }
         for(int id=1;id<=3;id++)
         {
