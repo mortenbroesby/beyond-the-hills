@@ -172,3 +172,19 @@ The village SHALL retain the assigned work, timber and equipment through grid ch
 #### Scenario: Inspect the same batch
 - **WHEN** a player checks a staffed drive during a cut
 - **THEN** the panel uses the motor speed of this batch and shows the operator even after the motor has been removed between jobs
+
+### Requirement: Earn a district reputation
+
+A founded River Meadow SHALL remember qualifying post exports and celebrate its leading district in public.
+
+#### Scenario: Grow five futures
+
+- **WHEN** a player completes and runs a fisher hut, farm, sawmill, warehouse or quarry and sells two smoked fish, grain, planks, stone or copper respectively at the post
+- **THEN** the matching district leads, the goods leave once for the quoted price and a pair can attend its named public break
+- **AND** purchases, refused sales and missing, unfinished or paused workplaces earn no credit
+
+#### Scenario: Keep a reputation through a change of trade
+
+- **WHEN** another district ties and then surpasses the leader across a same-build restore
+- **THEN** only the higher total changes leadership and an existing event keeps its host
+- **AND** unavailable hands, supper and the first celebration defer a pending invitation without duplicate daily events or gifts
