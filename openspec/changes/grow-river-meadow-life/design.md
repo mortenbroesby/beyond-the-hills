@@ -497,3 +497,5 @@ Use the existing household palette and one or two towels according to occupancy.
 ### Check daylight after a quiet night
 
 In the quiet village route, advance through the daily boundary and then to day two’s seasonal sunrise using the settlement clock. Save and restore before starting another job. For both quiet routes require day two, daylight and the morning phase after reload. Keep the existing solo sleep, available supplies, household checks and delivery outcomes. Count the extra wait toward both half-hour limits. Record the observed clock and distinguish the earlier night capture from the new daylight view.
+
+In Snowstead, compare a full 15-second turnip at 50% winter growth after the log gift with 60% after learning straw. At 5/9 valley seconds per second these take 54 and 45 seconds respectively. Use the garden's displayed forecast calculation after restoring both forks from both openings. Keep explicit expected seconds so a clock or crop regression is visible.

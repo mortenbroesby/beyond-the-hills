@@ -208,4 +208,7 @@ Runa SHALL be able to visit the winter village in either opening and difficulty 
 #### Scenario: Approaching from a cottage
 - **WHEN** Runa walks to either end of the open frontage
 - **THEN** she can speak with the growers there as well as at the tavern
-- **AND** a full Normal winter turnip forecast with straw reads 45 seconds at 1×
+
+#### Scenario: Compare winter forecasts after restore
+- **WHEN** either opening restores a Normal winter checkpoint after choosing logs or straw
+- **THEN** a full turnip takes 54 seconds at 1× after choosing logs and 45 seconds after learning straw
