@@ -248,3 +248,7 @@ Complete the winter village in story 5.2. Give Runa a reason to consider the fir
 
 ### M6.1 · Compare the village timber
 Under decisions 16–20 and 22–24 the same stores should explain several different futures. Today the building budget, bridge, winter fires and selling price are visible in separate places. Bring their consequences together before the player spends. Keep Runa’s pack and purse separate, retain the trading post visit and the normal site checks.
+
+### Two winters · 6.1.2
+
+Show what the timber bid costs at supper. Compare keeping the fuel with selling two logs and buying the missing loaf. Use the existing calendar, trade and heating rules.

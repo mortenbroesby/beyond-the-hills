@@ -812,3 +812,8 @@ The action sits along the right side of the control bar and choices inside the j
 Inspect the bound village book and footer at 390×844, 844×390 and 1280×720. In `dock`, compare the lower-left phone joystick base before and after founding through rest, drag and release. These were Mac windows. No hardware phone or Web run. Contrasting full winters remain in 6.1.2.
 
 **Timber 3a.** The workshop fixture moved the starting crossing and switched Easy to Normal. Run `winter` with the original Easy opening and verify the mode and crossing after restoring a cold night. All three Mac sizes showed zero of two logs burned with no penalty, the personal loaf and log gifts, full readiness and the final supper served. Desktop `seasons`, `firewood` and `timber-plan` passed again.
+
+### Two winters · 6.1.2
+
+- [ ] Winter 1 Compare all fourteen suppers and spring from one autumn checkpoint with and without recovery. Check heat, portions, bids, coins and quota.
+- [ ] Winter 2 Replay both decisions in the packaged player. Check the post, readiness, missed meals, cold work and thaw, then record the matched results.

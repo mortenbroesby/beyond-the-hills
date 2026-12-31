@@ -115,3 +115,18 @@ A player SHALL be able to compare a cottage, sawmill expansion, bridge, winter f
 - **WHEN** the Readiness journey starts on Easy and restores after supper with no logs
 - **THEN** the original Easy crossing remains, the report records unmet demand and cold does not penalise work
 - **AND** delivering food and fuel before the last supper still warms the homes once
+
+### Requirement: Account for the winter trade through thaw
+
+The village SHALL charge the same stock exactly once for a sale, bread purchase and supper, including across same-build recovery.
+
+#### Scenario: Heat or bread
+- **WHEN** a village one loaf short retains all fuel through winter
+- **THEN** all fourteen fires are supplied and the last supper records the unserved diners
+- **WHEN** the same village sells two logs on day 45 and buys the missing loaf
+- **THEN** all diners are fed and the last fires fall short by exactly two logs
+
+#### Scenario: Reload between transactions
+- **WHEN** play resumes after each sale, purchase or final supper
+- **THEN** the outstanding bonus, ordinary price, sales remaining, purse, stores and meal results agree with uninterrupted play
+- **AND** spring ends the cold penalty without refunding spent stock
