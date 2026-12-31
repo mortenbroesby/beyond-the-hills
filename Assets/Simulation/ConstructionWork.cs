@@ -143,10 +143,10 @@ namespace Hills
         }
 
         // The bill still controls deliveries. Even a one-plank home needs
-        // time for its walls and roof, while the opening hall keeps its pace.
-        static int LabourUnits(Kind kind) => kind switch
+        // time for its walls and roof, as does the founding hall.
+        static int LabourUnits(Kind kind,bool founded) => kind switch
         {
-            Kind.Hall => 1,
+            Kind.Hall => founded ? 3 : 1, // The cart party builds from scratch.
             Kind.Cottage => 4,
             Kind.FamilyCottage => 5,
             Kind.Sawmill => 4,
@@ -154,15 +154,15 @@ namespace Hills
         };
 
         const int HandTicks=360;
-        public static int MaximumDuration(Kind kind) => LabourUnits(kind)*HandTicks;
+        public static int MaximumDuration(Kind kind,bool founded) => LabourUnits(kind,founded)*HandTicks;
 
-        public static int Duration(Site site,Worker worker) => Duration(site.Kind,worker,worker.BorrowedHammer);
+        public static int Duration(Site site,Worker worker,bool founded=false) => Duration(site.Kind,worker,worker.BorrowedHammer,founded);
 
-        internal static int Duration(Kind kind,Worker worker,bool borrowed)
+        internal static int Duration(Kind kind,Worker worker,bool borrowed,bool founded=false)
         {
             int ticks=worker.Gear==Gear.Hammer ? (worker.IronTool ? 60 : 80) :
                 borrowed ? 120 : HandTicks;
-            return LabourUnits(kind)*worker.WorkTicks(Gear.Hammer,ticks);
+            return LabourUnits(kind,founded)*worker.WorkTicks(Gear.Hammer,ticks);
         }
 
         public static void Start(Site site,Worker worker,int duration,bool framing=false)

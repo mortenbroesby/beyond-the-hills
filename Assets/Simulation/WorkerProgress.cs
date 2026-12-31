@@ -117,7 +117,7 @@ namespace Hills
             {
                 if(s.Clearing) { ClearPlant(s,w); return; }
                 if(ConstructionWork.Deliver(s,w))
-                    ConstructionWork.Start(s,w,VillageWork(w,ConstructionWork.Duration(s,w)),Learned(Study.TimberFraming));
+                    ConstructionWork.Start(s,w,VillageWork(w,ConstructionWork.Duration(s,w,FoundedVillage)),Learned(Study.TimberFraming));
                 return;
             }
             StartBatch(w,s);

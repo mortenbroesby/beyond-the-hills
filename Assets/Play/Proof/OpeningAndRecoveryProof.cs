@@ -1457,7 +1457,7 @@ namespace Hills
                 case 15:
                     StartValley(saved);
                     town.SetPlanning(false);
-                    Advance(18);
+                    Advance(20);
                     if(!town.HallReady || town.MoveTo(town.InnX,town.InnZ+1)!="") throw new Exception("Leave for the inn");
                     for(int i=0;i<25 && town.HasTarget;i++) Advance(1);
                     town.SleepAtInn();
@@ -2111,7 +2111,7 @@ namespace Hills
                     Press("Call the cart");
                     Advance(4);
                     GuestAction("I’ll build");
-                    Advance(18);
+                    Advance(20);
                     if(!town.HallReady || !Save()) throw new Exception("Village after the inn");
                     StartValley(saved);
                     if(town.GuidingHero && town.VillageJob) throw new Exception("Automatic job after founding");
@@ -3654,7 +3654,7 @@ namespace Hills
                 case 19:
                     StartValley(saved);
                     town.SetPlanning(false);
-                    Advance(18);
+                    Advance(20);
                     if(!town.HallReady || !town.SmithFriend) throw new Exception("Friendship after founding");
                     if(!town.AtHall)
                     {
@@ -4691,7 +4691,7 @@ namespace Hills
                 case 15:
                     StartValley(saved);
                     if(!town.SetPlanning(false)) throw new Exception("Reclaim planning");
-                    Advance(18);
+                    Advance(20);
                     if(!town.HallReady || town.Available(Good.Plank)!=4 || town.Available(Good.Stone)!=3 || !town.GuidingHero)
                         throw new Exception("Hall completion");
                     if(!town.Place(Kind.Woodcutter,-9,0) || !town.Place(Kind.Sawmill,3,0))

@@ -180,10 +180,10 @@ static class PassChecks
             var ridge=trial.SecretAt(Secret.Lookout);
             Check(trial.TravelTime(ridge.X,ridge.Z+1,trial.PassEnd().x,trial.PassEnd().z)>0,"trail on seed "+seed);
         }
-        Check(SimulationClock.NormalSeconds(Town.SkiffTicks)==18 &&
-            SimulationClock.NormalSeconds(Town.SkiffTicks*2-100)==27 &&
-            SimulationClock.NormalSeconds(Town.MerchantJourney)==36 &&
-            SimulationClock.NormalSeconds(Town.RelayJourney)==18,"normal speed");
+        Check(SimulationClock.NormalSeconds(Town.SkiffTicks)==35 &&
+            SimulationClock.NormalSeconds(Town.SkiffTicks*2-100)==53 &&
+            SimulationClock.NormalSeconds(Town.MerchantJourney)==70 &&
+            SimulationClock.NormalSeconds(Town.RelayJourney)==35,"normal speed");
         foreach(bool village in new[]{false,true})
         foreach(bool hills in new[]{false,true})
         {

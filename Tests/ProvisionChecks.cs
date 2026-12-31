@@ -37,6 +37,8 @@ static class ProvisionChecks
             Check(camp.OrderVillage(-5,0,0),"order a hall");
             camp.Tick(9,busy:true);
             Check(camp.FoundedVillage && camp.Fish+camp.Berries==0,"build before deliveries");
+            for(int i=0;i<800 && !camp.HallReady;i++) camp.Tick(.05f,busy:true);
+            Check(camp.HallReady,"finish the hall before measuring provisioning");
             camp.Tick(28,busy:true);
             Check(camp.Fish>0 && camp.Berries>0 && !camp.HelpingVillage,"provision independently of Runa");
         }

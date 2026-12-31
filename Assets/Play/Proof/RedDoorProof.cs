@@ -17,7 +17,7 @@ namespace Hills
                 case 15:
                     StartValley(saved);
                     town.SetPlanning(false);
-                    Advance(18);
+                    Advance(20);
                     if(!town.HallReady || !town.GuidingHero) throw new Exception("Found and guide");
                     if(town.Workers[town.Player].Task==Work.Fishing) town.StopFishing();
                     if(!town.CanGuideRunaToLandmark || !Save()) throw new Exception("Leave for the mine "+town.Workers[town.Player].Status);

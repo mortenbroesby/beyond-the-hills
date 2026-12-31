@@ -18,7 +18,7 @@ Leave **three clear tiles** between the edges of the village hall and sawmill pl
 
 [Compare the same delivery and build at the previous 1× speed](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Work/BeforeAfter.mp4) (original left, revised right). The builder braces a board and [strikes the peg](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Work/Hammer.png). A fisher [supports the fresh trout](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Work/Trout.png) on the way to the hall.
 
-At 1× speed the [waterwheel](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/WaterPower.png) takes 5.4 seconds to cut a log and the foot treadle takes 7.2 before worker bonuses. Both use the same recipe. A nearby treadle can deliver the first plank sooner. [Rotate the door](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/ShortHaul.png) and compare the distance to the hall or a stocked log rack. The hall takes precedence when public logs are available for work. Racks respect hauling priority and reservations. **No logs ready** means the mill would need to wait for supply.
+At 1× speed the [waterwheel](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/WaterPower.png) takes 10.5 seconds to cut a log and the foot treadle takes 14 before worker bonuses. Both use the same recipe. A nearby treadle can deliver the first plank sooner. [Rotate the door](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/ShortHaul.png) and compare the distance to the hall or a stocked log rack. The hall takes precedence when public logs are available for work. Racks respect hauling priority and reservations. **No logs ready** means the mill would need to wait for supply.
 
 A woodcutter shows the distance from its door to the mature tree it would target for cutting. The shed chooses by distance from the plot centre, skipping claimed trees and the far bank before a bridge. Only the forester’s lodge sends a worker to plant. Distances count horizontal and vertical grid steps. Actual walks can cross diagonally or detour around obstacles. Selecting a plot reserves nothing.
 
@@ -161,7 +161,7 @@ As Runa, share grilled fish with Signe at the trading post. Read her letter and 
 1. Deliver the letter to Nils. Follow the bank south and lift the wheel hub from the bank. Walking there leaves it untouched.
 2. Cut a fir or visit a stocked woodcutter to take one log. Fit the wheel at the mill. Keep a second log if you want to pitch camp afterwards.
 3. Pick up Nils’s first sack of flour and visit Signe to tell her the news. Either can wait.
-4. With a completed hall, agree to mill grain at Nils’s door. At the hall, store your flour and pack one grain. Bring it to the mill and choose **Grind 1 grain**. After 14.4 seconds at 1× the sack is ready. It stays there until you have room for it. Bring it to the hall for your bakers.
+4. With a completed hall, agree to mill grain at Nils’s door. At the hall, store your flour and pack one grain. Bring it to the mill and choose **Grind 1 grain**. After 28 seconds at 1× the sack is ready. It stays there until you have room for it. Bring it to the hall for your bakers.
 
 **Mill rounds.** After the gift and agreement, open **Journal → River lamp → Mill story** and choose [Plan mill rounds in journal](captures/MillRounds/Offer.jpg). Open the journal for the next stop. Urgent village requests come first. The mill story remains available through River lamp.
 
@@ -190,7 +190,7 @@ For a lighter effect, try **Ambient shadows** and **Sun and clouds** together. [
 
 After founding, tap the clock in either view for pause, speed and **Daily report → Seasons**. The [outlook](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Seasons/WinterOutlook.png) shows the next season, today's and tomorrow's weather, daylight hours and how many full village suppers you have left. It counts shared food and the packed first supper, up to 14+. It assumes no new deliveries, harvests or spending.
 
-By default a season lasts 14 village days, about 101 minutes at 1×. Winter begins on day 43 and spring returns on day 57. When starting in Village, [**7 · Short**](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageChoices/FirstYear.jpg) gives you seven days per season for the first year only.
+By default a season lasts 14 village days, about 196 minutes at 1×. Winter begins on day 43 and spring returns on day 57. When starting in Village, [**7 · Short**](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageChoices/FirstYear.jpg) gives you seven days per season for the first year only.
 
 Winter crops start at 75% of normal speed on Easy and 50% on Normal and Hard. In River Meadow the [Snowstead lesson](#snowstead) adds ten percentage points. They survive the cold. Bring in fish or bake bread before the first snow. Reduced motion hides falling rain and snow.
 
@@ -274,9 +274,9 @@ Tap **Priority** on a project to cycle through five levels. For example, put a c
 
 Tap the camp on the map and choose **Build hall**, then tap **Crew 1/3** to request two builders. Tap again for three, or once more to return to one. For other projects, inspect an unfinished site. The limit includes the builder bringing the last load. Helpers join after the materials arrive. Each additional builder leaves another job waiting if everyone is busy.
 
-Two shared hammers travel with builders and come back when they return. A personal hammer leaves both loans free. At 1× before bonuses, a lone builder needs 129.6 seconds by hand to put up a turf cottage, 43.2 with a loan, 28.8 with a personal hammer or 21.6 with an iron hammer. Two builders with borrowed hammers can halve the time spent building together. Travel, pickup and delivery take extra time.
+Two shared hammers travel with builders and come back when they return. A personal hammer leaves both loans free. At 1× before bonuses, a lone builder needs 252 seconds by hand to put up a turf cottage, 84 with a loan, 56 with a personal hammer or 42 with an iron hammer. Two builders with borrowed hammers can halve the time spent building together. Travel, pickup and delivery take extra time.
 
-With one borrowed hammer, the founding hall takes 10.8 seconds, a sawmill takes 43.2 and a family cottage takes 54. Other village buildings take 21.6 seconds per plank. A warehouse needs four planks and two stone, then 86.4 seconds of work once the last load arrives.
+With one borrowed hammer, a hall founded from the cart takes 63 seconds, a sawmill takes 84 and a family cottage takes 105. Other village buildings take 42 seconds per plank. A warehouse needs four planks and two stone, then 168 seconds of work once the last load arrives.
 
 Open **Overview** for the Village Ledger. The supper card shows how many diners are covered. Tap the card or **View food supply** to check reserves. **Homes** opens the family report, **Work** opens the Register and **Power** shows the networks. **Construction** shows an unfinished site, its materials and an incoming delivery when available. Choose **View site** to locate it or **Projects** to see all orders.
 
@@ -431,7 +431,7 @@ A soft band of fog marks the edge of explored land. Beyond the fog the valley st
 
 After founding the hall, open **Build → Village → House of Learning** or **More → Research**. Choose a site for the [school](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LearningHouse.png). It costs one plank. On Normal and Hard, the woodcutter and sawmill have first claim on your starter planks.
 
-Select the school and open **Book of Knowledge**. Use **+ Scholar** to assign up to three free villagers. The tower lights up when someone arrives. Each working scholar adds one point every ten simulation ticks. At 1×, 80 points take about 72 seconds with one scholar or 24 seconds with three, plus walking. **− Release** frees one villager. Pausing, taking direct control or losing the school preserves points and partial work.
+Select the school and open **Book of Knowledge**. Use **+ Scholar** to assign up to three free villagers. The tower lights up when someone arrives. Each working scholar adds one point every ten simulation ticks. At 1×, 80 points take about 140 seconds with one scholar or 47 seconds with three, plus walking. **− Release** frees one villager. Pausing, taking direct control or losing the school preserves points and partial work.
 
 | Plan | Knowledge Points | What changes |
 | --- | --- | --- |
@@ -479,7 +479,7 @@ The craft applies to new batches across the village. It stays active until you s
 
 After choosing a river craft, open **Village → More → Explore and trade → Trading post → Offers**. Short of stone for a new building? [Offer two spare planks for one stone](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RegionalOffers.png). A quarry village can trade two stone for one plank instead. Both routes require two stored suppers, spare goods after building and timber commitments, and room for the import.
 
-The [merchant](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RegionalPromise.png) takes 36 seconds by the old road or 18 via [Rowan Pass](#rowan-pass) at 1×. Your villagers can still use the goods. If supplies fall short, the merchant [waits at the hall](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RegionalWait.png) until the exchange is safe. Cancel any time before pickup. Check the [receipt](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RegionalReceipt.png) or Goods after delivery. Both offers reopen at dawn after a successful exchange. Runa can keep carrying her own parcels.
+The [merchant](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RegionalPromise.png) takes 70 seconds by the old road or 35 via [Rowan Pass](#rowan-pass) at 1×. Your villagers can still use the goods. If supplies fall short, the merchant [waits at the hall](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RegionalWait.png) until the exchange is safe. Cancel any time before pickup. Check the [receipt](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RegionalReceipt.png) or Goods after delivery. Both offers reopen at dawn after a successful exchange. Runa can keep carrying her own parcels.
 
 ### Rowan Pass
 
@@ -496,7 +496,7 @@ If you switch to the village, your neighbour keeps walking. Take control of Runa
 **Developer scenario.** Try the opening in a temporary autumn village. The [board](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/OpeningChoice.png) shows one missing stone and the reason Quarry #7 stopped. Choose one route.
 
 - **View orders → Auto target** resumes quarry work. Keep both spare planks and wait for stone to reach the hall.
-- **Review offers → Offer 2 planks for 1 stone** leaves the quarry target alone. Close the trading post to start the 36-second wait at 1×.
+- **Review offers → Offer 2 planks for 1 stone** leaves the quarry target alone. Close the trading post to start the 70-second wait at 1×.
 
 After delivery, return to **Overview → Construction → Projects → Great Stave Hall**. Check the [remaining materials](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/OpeningPayment.png) before choosing **Open the hall**. Switch to Runa to ring the bell at the entrance. **Settings → Exit trial** lets you try the other route. Trial checkpoints disappear on exit or refresh.
 
@@ -527,7 +527,7 @@ A sawmill is needed for Joinery and a carpenter for Hospitality. Forestry and Ha
 [Inspect the forager](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/InspectForager.png) to see their progress. They keep working while you watch or walk away as Runa.
 
 The hut holds the harvest. A hauler collects [waiting baskets](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HutPickup.png) from the hut when the Hauling Post is staffed. Otherwise a free neighbour collects them. Each basket feeds one person once delivered to the hall.
-- **Forester’s lodge** — Choose **Plant trees**, select a silhouette and tap or drag inside the 12-tile door range. **Pan** moves the map. **Paint** resumes the brush. Pale trees show the plan before you confirm. Confirm each species separately to mix trees. **Release** stops planting there without felling existing trees. A forester spends one shared seed on arrival and replants after harvest. Select birch (41s, one log), fir (81s, two), pine (144s, four) or oak (243s, eight) at 1× speed. Larger trunks take more strikes. The cutter carries one log and haulers collect the remaining sections individually. Wild and hand-planted firs still yield one.
+- **Forester’s lodge** — Choose **Plant trees**, select a silhouette and tap or drag inside the 12-tile door range. **Pan** moves the map. **Paint** resumes the brush. Pale trees show the plan before you confirm. Confirm each species separately to mix trees. **Release** stops planting there without felling existing trees. A forester spends one shared seed on arrival and replants after harvest. Select birch (79s, one log), fir (158s, two), pine (280s, four) or oak (473s, eight) at 1× speed. Larger trunks take more strikes. The cutter carries one log and haulers collect the remaining sections individually. Wild and hand-planted firs still yield one.
 
 ### Build a crossing
 
@@ -573,7 +573,7 @@ A new valley rolls the positions, first three clues’ order and supplies. A par
 Follow **Straw in the snow** from the journal in any season. Walk along [the cottages](captures/Snowstead/Door.jpg) and choose [**Meet the growers**](captures/Snowstead/Choice.jpg). You can leave both offers open.
 
 - **Take 2 logs** puts the timber in Runa’s pack. Make room for both logs first.
-- **Learn to cover beds** raises garden and farm growth every winter. Normal goes from 50% to 60% of ordinary growth and Easy from 75% to 85%. On Normal, turnips planted in midwinter take 45 seconds instead of 54 at 1×. Heating can stay off.
+- **Learn to cover beds** raises garden and farm growth every winter. Normal goes from 50% to 60% of ordinary growth and Easy from 75% to 85%. On Normal, turnips planted in midwinter take 88 seconds instead of 105 at 1×. Heating can stay off.
 
 [Return in winter](captures/Snowstead/Snow315.jpg) and check [what the growers remember](captures/Snowstead/StrawTrail.jpg). You can take only one gift per valley.
 
@@ -600,7 +600,7 @@ The broken and repaired spans keep buildings at least two tiles from both ramps 
 Follow **The silver herring** to the [fishing hut at Reedbank](captures/Reedbank/Hut.jpg). Choose [**Meet the Netters**](captures/Reedbank/Choice.jpg). Walking there leaves both offers open.
 
 - Take a fish for supper. Alone, you can cook it at camp. With a village, Runa [carries the fish home](captures/Reedbank/Fish.jpg) before anyone can eat it.
-- Learn the Netters’ knot. At 1× speed, Runa spends 1.8 seconds less on each ordinary [shore cast](captures/Reedbank/Cast.jpg), even with full fishing skill. The lesson leaves hut workers and the long cast challenge unchanged.
+- Learn the Netters’ knot. At 1× speed, Runa spends 3.5 seconds less on each ordinary [shore cast](captures/Reedbank/Cast.jpg), even with full fishing skill. The lesson leaves hut workers and the long cast challenge unchanged.
 
 You can leave and return. After you choose, [the journal](captures/Reedbank/KnotTrail.jpg) remembers the season and the offer you took. The hut keeps the same two-tile bridge clearance as village buildings.
 
@@ -737,7 +737,7 @@ Growth shows the price of a suggested plan and the points saved. Choose what fit
 | 24 | Handcarts · 80 points | Haulers can carry two logs when available. Choose **Hall first** at the hauling post to stock the hall. Watch the sawmill supply. |
 | 32 | Hospitality · 80 points | Furnish a tavern and invite two free neighbours to share one spare loaf. Guests get a work bonus until supper. Runa can lead a toast. |
 
-**Developer scenario.** Try expansion on River Meadow. Choose **Try expansion**. The temporary village has [20 people and no clear cottage site](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/CottageSpace.png). Choose **Preview bridge**. **Cancel** returns to Growth. **Build bridge** spends one plank. Leave the suggested location selected and let time run for about 90 seconds at 1×. Reopen **Meals and homes → Families → Growth** to check for [two more beds](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/AcrossHomes.png). Invitations still need your approval. Exit the trial to return to your usual checkpoint.
+**Developer scenario.** Try expansion on River Meadow. Choose **Try expansion**. The temporary village has [20 people and no clear cottage site](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/CottageSpace.png). Choose **Preview bridge**. **Cancel** returns to Growth. **Build bridge** spends one plank. Leave the suggested location selected and let time run for about three minutes at 1×. Reopen **Meals and homes → Families → Growth** to check for [two more beds](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/AcrossHomes.png). Invitations still need your approval. Exit the trial to return to your usual checkpoint.
 
 A [crossing](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/CottageBridge.png) lets the mayor look for homes across the river. Each cottage still needs discovered, level ground and clear access. If the far bank is already open or there is no suitable crossing, explore for more ground.
 
@@ -749,7 +749,7 @@ Watch the bread report as you grow. In one Easy valley, a single bakery fed 31 b
 
 Look for [a child playing with a pinwheel](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Families/AtPlay.png) beside their own door from 07:00 until 20:00. They grow a little after each fed night at home.
 
-**Developer scenario.** Try a household just before dawn. Choose **Try families**. Read the [forecast](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/TrialDawn.png), then tap × twice to return to the map and let the clock run for about 27 seconds at normal speed. [Erik joins](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/TrialArrival.png) and Gunnar waits for an invitation. Choose **Settings → Exit trial** and try again with **Stop family trial** before closing the panel. Trial checkpoints disappear on exit or refresh. Choose **Regular game** for your usual save.
+**Developer scenario.** Try a household just before dawn. Choose **Try families**. Read the [forecast](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/TrialDawn.png), then tap × twice to return to the map and let the clock run for about 52.5 seconds at normal speed. [Erik joins](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/TrialArrival.png) and Gunnar waits for an invitation. Choose **Settings → Exit trial** and try again with **Stop family trial** before closing the panel. Trial checkpoints disappear on exit or refresh. Choose **Regular game** for your usual save.
 
 Place the square under **Build → Village**. Choose [**Meals and homes → Families → Allow births**](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageChoices/BirthsOn.png). This switches on automatic growth for the valley. Build a family cottage, longhouse or loft house for at least two adults and leave a bed free. Leave room and stored food for a child and any waiting guest. Keep two full suppers for that larger village at [two consecutive dawns](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/FamilyDawn.png). A missed supper resets the count. The packed opening meal does not count towards those stores.
 
@@ -777,7 +777,7 @@ After the second repair, return to the boat with another log. [Load it](captures
 
 If you plan to collect the log yourself, walking can be quicker. In a [timed trip from Bend to the sawmill](openspec/changes/grow-river-meadow-life/tasks.md#harbour-4--a-matched-timber-delivery), Runa reached Willows 6.9 seconds ahead of the skiff at the previous 1× speed. Sending the log gave her a free pack slot on the walk.
 
-For a round trip, come back to the bank where you sent the boat. A round trip takes 36 seconds at 1×. A one-way crossing takes 18. The load waits for you there.
+For a round trip, come back to the bank where you sent the boat. A round trip takes 70 seconds at 1×. A one-way crossing takes 35. The load waits for you there.
 
 - With the boat empty, choose **Send fishing**. [One fish comes back](captures/RiverOrders/Fish.jpg). Choose **Take 1 fish** for your camp or **Carry fish home** in a village. The hall gets supper when Runa arrives.
 - On day 3, visit between 07:00 and 19:00 with a log. Load it and choose [Trade for planks](captures/RiverOrders/Offer.jpg). This buys Yrsa’s pair of planks as soon as the boat leaves. She marks the lot sold at the cart too. The boat [brings both back](captures/RiverOrders/Boards.jpg) even after closing. Make room for two before collecting. On later market days, check the wagon in the journal to see what Yrsa brought.
@@ -794,7 +794,7 @@ In Village, tap a valid fisher hut site and choose **Pin site to compare**. Move
 
 After learning **Fish smoking**, select a **Fisher hut → Fish smoking** or open **Book of Knowledge → Fish smoking → View recipe**. The second route works with a personal catch even without a hut. [Smoke one batch](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/SmokeFish.png) spends two delivered fish and one log in the hall. A log on the rack or in a personal pack cannot fuel the fire. Use **Goods → Trading post** to buy a log if needed. The hall uses fresh fish first, followed by smoked portions, berries, roots and bread. Packed supper leaves the portions for another day.
 
-- **Resident** · Choose **Actions → Tools → Fish once** for one cast near an explored bank, or **sickle → Fish** to keep fishing. Watch the [rod and float](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from 14.4 seconds to as little as 9 at 1×. The resident carries the fish home and stays under your control.
+- **Resident** · Choose **Actions → Tools → Fish once** for one cast near an explored bank, or **sickle → Fish** to keep fishing. Watch the [rod and float](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from 28 seconds to as little as 17.5 at 1×. The resident carries the fish home and stays under your control.
 - **Village** · Complete [Workshop practice](#village-knowledge), then choose **Build → Food → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/NamedFisher.png) remembers the most experienced available fisherman. Once supper is covered they can help elsewhere. Select the hut and tap **Change fisherman**, browse with the arrows and tap **Assign** to replace them. One neighbour can hold only one hut appointment. **Suspend** frees the worker.
 - **Inspect the fisherman** · [View the cast](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/InspectFisher.png) without interrupting the catch. Tap **Runa** to go fishing yourself.
 
@@ -851,19 +851,19 @@ Each crop costs one seed. Wheat and barley share grain seed with village farms. 
 
 | Crop | Seed | Time at 1× | Delivery |
 | --- | --- | --- | --- |
-| Turnip | Mixed | 27s | One supper portion |
-| Herbs | Mixed | 45s | One remedy for a hungry villager |
-| Carrot | Mixed | 54s | Two supper portions |
-| Wheat | Grain | 54s | One grain for the mill |
-| Flax | Mixed | 81s | One blanket for a villager without a bed |
-| Barley | Grain | 108s | One grain for the mill |
-| Potato | Mixed | 135s | Four supper portions |
+| Turnip | Mixed | 52.5s | One supper portion |
+| Herbs | Mixed | 87.5s | One remedy for a hungry villager |
+| Carrot | Mixed | 105s | Two supper portions |
+| Wheat | Grain | 105s | One grain for the mill |
+| Flax | Mixed | 157.5s | One blanket for a villager without a bed |
+| Barley | Grain | 210s | One grain for the mill |
+| Potato | Mixed | 262.5s | Four supper portions |
 
 At dawn a matching remedy or blanket postpones one warning or departure. It leaves the need for food or housing in place. These are trial values. Gardeners and farm crews share seed stocks. Field growth also depends on river soil and winter. See the [root crop checks](openspec/changes/grow-root-crops/tasks.md).
 
 **Grow a pair.** Switch between crops, fir, harvest and gathering from the planting bar. [**Plant + next**](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/FieldNext.png) previews an adjacent bed after planting one seed. Confirm the second bed or cancel for free. Tap a crop to inspect it. Once the ears turn gold, [**Harvest**](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/FieldRipe.png) starts a single delivery.
 
-A day lasts 7 minutes 12 seconds at 1×. Supper is 5 minutes 6 seconds after dawn. Timers show durations at 1×. Open the [day report](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. On Easy and Normal the settlers bring a packed first supper. It never enters the bread store. For every unpacked meal the hall serves fresh fish, smoked portions, berries and roots, then one loaf per two remaining diners, giving priority to villagers who missed a meal. A full meal clears hunger. Work continues during shortages.
+A day lasts 14 minutes at 1×. Supper is 9 minutes 55 seconds after dawn. Timers show durations at 1×. Open the [day report](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Week.png) to check the supper countdown, available bread, beds and each resident’s mood. On Easy and Normal the settlers bring a packed first supper. It never enters the bread store. For every unpacked meal the hall serves fresh fish, smoked portions, berries and roots, then one loaf per two remaining diners, giving priority to villagers who missed a meal. A full meal clears hunger. Work continues during shortages.
 
 During quiet hours, watch for [villagers heading out from the hall](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CasualWalk.gif). Look for a bend at the knee just after landing and a heel lifting as the other foot steps forward. Porters lean into their loads. At most two are out for a visit at once. They stroll both ways and pause for three or seven simulation seconds. They compare trips to nearby workshops and cottages, favour their own homes and plan enough time to walk back for supper. A new road can change their choice mid-trip. Watch the People panel for a brief visit or a longer rest. Jobs get first pick and two people stay available when a visit starts. You can inspect a visitor without stopping their walk.
 
@@ -921,7 +921,7 @@ Tap **Comfort** to see how much work time each neighbour saves. A furnished cott
 
 **Developer scenario.** Try one plank in a temporary valley. The woodcutter and sawmill start paused. Choose a table, wait for delivery, then check **Clock → Suppers → Comfort**. Or try two more beds and visit the square. Extra beds leave room for newcomers. They still need food. Reload the trial link to start again. Your ordinary valley stays separate.
 
-Tap a neighbour’s [percentage](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/WorkList.png) in either view. [Marta’s example](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/WorkTime.png) shows how a bed, supper, variety and smoked fish cut the work for a new furniture set from 10.8 to 8.1 seconds at 1×. Walking still takes just as long. Opening the Great Stave Hall adds five points, or ten on the day the bell rings.
+Tap a neighbour’s [percentage](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/WorkList.png) in either view. [Marta’s example](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/WorkTime.png) shows how a bed, supper, variety and smoked fish cut the work for a new furniture set from 21 to 15.75 seconds at 1×. Walking still takes just as long. Opening the Great Stave Hall adds five points, or ten on the day the bell rings.
 
 In Village, follow the suggestion to check essentials or explore an improvement. If you have a carpenter and a plain home, the [workshop](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/HomeOrder.png) opens with that home selected. Confirm the order there. Runa can read the same breakdown.
 
@@ -951,7 +951,7 @@ Tap **Runa** at the top to return to her. Use the stick, WASD or arrow keys to w
 
 Most [building yards](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scale.png) span three walking steps on each side, or **6 × 6** garden squares. A warehouse needs four steps on each side. Rotate the plan to move its extra row and column. The front row stays open for roads and deliveries. Each square is half a step wide. Keep planted ground clear of building yards and roads. Choose **Sow**, tap open ground and confirm with **Plant**. Wait for Runa to arrive before giving another order. **Clear** removes one item.
 
-Grain turns golden after 54 seconds at 1×. Harvested grain goes home automatically. After **Fell fir**, choose **To hall** or **Pack**. Pulling back preserves deliveries. Use **sickle → Garden** to have Runa gather wild seed, sow and harvest. Use **sickle → Auto harvest** for hand-planted crops. Farm workers also rotate between trips.
+Grain turns golden after 105 seconds at 1×. Harvested grain goes home automatically. After **Fell fir**, choose **To hall** or **Pack**. Pulling back preserves deliveries. Use **sickle → Garden** to have Runa gather wild seed, sow and harvest. Use **sickle → Auto harvest** for hand-planted crops. Farm workers also rotate between trips.
 
 ### Demolish a building
 
@@ -965,13 +965,13 @@ All paid planks and stones, public contents and workshop stock wait [by the gate
 
 ### Find seeds and grow a grove
 
-You start with four grain seeds and three fir seeds. Check [Hall stores](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/PackStores.png) in your pack or [Goods](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Seeds.png) to see the shared supply. **Plant** and **Plant fir** each spend one matching seed when you arrive. Changing your mind on the way costs nothing. Grain needs one garden square, a fir needs a full walking step. A young fir takes 81 seconds at 1× to mature.
+You start with four grain seeds and three fir seeds. Check [Hall stores](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/PackStores.png) in your pack or [Goods](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Seeds.png) to see the shared supply. **Plant** and **Plant fir** each spend one matching seed when you arrive. Changing your mind on the way costs nothing. Grain needs one garden square, a fir needs a full walking step. A young fir takes 157.5 seconds at 1× to mature.
 
 Tap **Actions → Tools → Gather** to preview a known patch. Confirm **Gather** to approach it. Your villager must reach the patch to collect it. Each of the seven starting patches pays once. After the last one is picked, a new patch can grow at dawn on reachable clear ground. It stays there until someone gathers it. Longer trips yield more grain seeds. Each patch gives one fir seed on either bank.
 
 Choose **[Fell fir](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Chopping.png)** and pan down from the hall to the three managed firs. Tap a **Fell** marker and confirm. Without an axe, felling takes three strikes. On the [last strike](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/FirCut.gif) the trunk tips over and wood chips scatter. Reduced motion skips the fall and chips. Deliver the log to return a seed. Harvesting grain also returns a seed with the load. Unmarked background trees are scenery.
 
-A planted fir grows through [four stages](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/FirGrowth.gif). The seedling becomes a sapling after 27 seconds at 1×, a young fir at 54 seconds and a mature fir at 81 seconds. Only mature firs can be cut.
+A planted fir grows through [four stages](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/FirGrowth.gif). The seedling becomes a sapling after 52.5 seconds at 1×, a young fir at 105 seconds and a mature fir at 157.5 seconds. Only mature firs can be cut.
 
 ### Follow a log
 
@@ -985,7 +985,7 @@ As a [Resident](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3
 
 In Village, open a completed woodcutter or forester’s lodge and tap [**Staff**](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/ForesterStaff.png). Use the arrows to choose a neighbour, tap **Assign**, then **Done**. **Automatic** returns the job to the available crew. Replacing someone leaves the current trip intact. A named cutter can help elsewhere when the rack fills and returns when space opens. Suspending the workplace releases the appointment.
 
-For a standing orchard, select **Apple** (108s at 1×). Automatic cutters leave it alone unless you mark it for cutting. For acorns or pine resin, plant **Oak** or **Pine** and use **Protect** on those cells. Leave the planting order active so the forester can collect from the mature trees. Outside winter, apples and acorns join berries as foraged supper portions. Pine yields resin year-round. The hall holds six resin. A charcoal kiln automatically uses one when starting an ordered batch for a 25% shorter burn. Each tree yields at most once per day. Picking costs no seeds.
+For a standing orchard, select **Apple** (210s at 1×). Automatic cutters leave it alone unless you mark it for cutting. For acorns or pine resin, plant **Oak** or **Pine** and use **Protect** on those cells. Leave the planting order active so the forester can collect from the mature trees. Outside winter, apples and acorns join berries as foraged supper portions. Pine yields resin year-round. The hall holds six resin. A charcoal kiln automatically uses one when starting an ordered batch for a 25% shorter burn. Each tree yields at most once per day. Picking costs no seeds.
 
 Choose **Cut areas** at a woodcutter to mark land for every shed and for Runa’s automatic work. The panel separates available stores, racks, logs used today, cuttable timber and growing yield. Next maturity estimates assume 1× speed and exclude hauling. Confirming **Cut** limits harvesting to those areas. **Protect** prevents even a personal cut and removes that cell from the cutting plan. Use **Unprotect** to lift protection. **All areas** lets cutters work anywhere again while still respecting protection. A planting plan can overlap cutting or protection. Existing marks appear smaller than the pending selection. Reset clears the preview. Cancel leaves all confirmed orders alone.
 
@@ -1035,7 +1035,7 @@ An axe or pickaxe costs one plank and one stone. A hammer costs two planks. The 
 
 **Your first copper pickaxe.** Equip a basic pickaxe before choosing **Map → Walk to gem mine** and entering at the arch. Look for copper on level one and gold on level four. Choose **Mine copper** with room for two ore. Moving cancels the swing. Each pays out once. You can also choose copper in the quarry, sharing the remaining seam with iron, or [buy ore for four coins each](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CopperTrade.png) under **Trading post → Ores**. Purchases go to village stores.
 
-At the hall, open **Pack → Craft → Copper ingot**. Unload any packed copper. [Choose a batch](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CopperSmelt.png) and smelt two copper ore and one hall log per ingot. Equip a basic pickaxe and choose [Copper pick](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CopperUpgrade.png) to spend one ingot. Mining takes 4.05 seconds before practice bonuses. Exchange the pickaxe with a worker at the hall to shorten their quarry processing time by 25%. Travel takes the same time. You can go straight to iron, or reforge the copper pickaxe using one iron and recover the copper.
+At the hall, open **Pack → Craft → Copper ingot**. Unload any packed copper. [Choose a batch](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CopperSmelt.png) and smelt two copper ore and one hall log per ingot. Equip a basic pickaxe and choose [Copper pick](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CopperUpgrade.png) to spend one ingot. Mining takes 7.875 seconds before practice bonuses. Exchange the pickaxe with a worker at the hall to shorten their quarry processing time by 25%. Travel takes the same time. You can go straight to iron, or reforge the copper pickaxe using one iron and recover the copper.
 
 **Choose a fitting.** Any grade of working tool can take one fitting. Choose the equipped tool in **Pack**, then open **Craft** at the hall. Unload the ore on its ingot page. Choose a batch, smelt it and return to the recipe list to fit the tool.
 
@@ -1108,7 +1108,7 @@ For a compact first circuit, draw **four wire** from one ingot. Start with **six
 
 The motor can halve ordinary hand cutting time. The faster existing drive wins, so Millwrights do not draw power for work they can do just as quickly. Losing wind or a connection during a cut leaves the operator working at ordinary speed. The drive panel names the sawyer. A motor doubles treadle speed or runs at 1.5 times the waterwheel’s speed. Check [Marta on the motor](captures/Sawyer/Motor.jpg) and [her return to the treadle](captures/Sawyer/Fallback.jpg). The grain windmill is independent.
 
-Each sawmill holds one log on the saw and up to four more on the rack. Finished planks wait on the opposite side. Select **Motor · Grid → Install feeder** to automate the same building. Finish the current job and clear the output first. A feeder needs 2 gears, 1 brass ingot and 1 wire. With 10 power it makes two planks per log in 40 powered ticks (3.6 seconds at 1×). If the grid fails, the panel shows [how far the cut got](captures/Sawyer/Held.jpg). Restore power to finish the same log. Haulers still deliver logs and collect planks. Clear the output before another cut. Use **Feeder · Grid → Recover feeder** to return to staffed work.
+Each sawmill holds one log on the saw and up to four more on the rack. Finished planks wait on the opposite side. Select **Motor · Grid → Install feeder** to automate the same building. Finish the current job and clear the output first. A feeder needs 2 gears, 1 brass ingot and 1 wire. With 10 power it makes two planks per log in 40 powered ticks (7 seconds at 1×). If the grid fails, the panel shows [how far the cut got](captures/Sawyer/Held.jpg). Restore power to finish the same log. Haulers still deliver logs and collect planks. Clear the output before another cut. Use **Feeder · Grid → Recover feeder** to return to staffed work.
 
 Recover an idle motor before demolishing the mill. Select a tower with the turbine tool to recover it and its components. [Electrical roadmap](openspec/changes/electrify-village-workshops/tasks.md).
 
@@ -1153,7 +1153,7 @@ A boiler supplies up to 20 power at once and each log gives 20 power-hours. Sele
 - **Waterwheel** supplies 20 power even in calm weather. Compare **Stop wheel** and **Start wheel** with the Networks tab. The riverside sawmill devotes its shaft to generation while sawing is suspended. Resume sawing there to switch uses.
 - **Evening lights** draw 1 power per pole lamp and 2 per family cottage after sunset. Try **Test blackout** at night and close the panel. This cuts supply across the trial, including batteries and backup. Reopen District and choose **Restore power**.
 - **Grain mill and bakery** use 10 power each while processing. Workers process twice as fast with a motor and keep working by hand without it. Hauling and batch sizes stay the same.
-- **Cold store** uses 6 power to protect four fish in the warehouse. A full buffer lasts two game hours without power (36 seconds at normal speed). Restore power before it runs out to recharge it. **Send fish to village** transfers the remaining catch once and stops cooling. Only this sample can spoil.
+- **Cold store** uses 6 power to protect four fish in the warehouse. A full buffer lasts two game hours without power (70 seconds at normal speed). Restore power before it runs out to recharge it. **Send fish to village** transfers the remaining catch once and stops cooling. Only this sample can spoil.
 
 Try these other experiments in the temporary village.
 
@@ -1169,9 +1169,9 @@ One pole, one turbine, one motor, a feeder, a workshop, a generator and a single
 For a guided trip, choose **Actions → Tools → View and help → Tutorials → [Iron tools](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/IronLesson.png)**. The prompts follow your supplies and equipment. Hide them with **×** or choose another lesson from Tutorials.
 
 1. Equip a pickaxe. Once a quarry is running, pack a log and choose **Go to mine**. Your character walks to the quarry. The village clock keeps running in the [mine](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Mine.png).
-2. A first haul takes 5.4 seconds at 1×. The three levels yield one, two or three ore per haul and hold six, twelve and eighteen ore respectively. All quarries share these deposits. Each descent consumes one packed log as a brace. When space or ore runs short, [chip one ore](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Chip.png) for the same time as a full swing. For example, chip the last ore when a deposit has too little for a full haul.
+2. A first haul takes 10.5 seconds at 1×. The three levels yield one, two or three ore per haul and hold six, twelve and eighteen ore respectively. All quarries share these deposits. Each descent consumes one packed log as a brace. When space or ore runs short, [chip one ore](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Chip.png) for the same time as a full swing. For example, chip the last ore when a deposit has too little for a full haul.
 3. Choose **Surface** to leave for free. Leaving mid-swing cancels that swing. In **Pack**, open **Hall stores** on phones and choose **Walk to the hall**. On arrival, open **Craft → Iron ingot**. Unload ore and smelt two ore with one hall log into one iron.
-4. Choose **Iron tool** and spend one iron to upgrade the equipped tool. Before training bonuses, a pickaxe now mines in 2.7 seconds at 1×, an axe fells in one strike instead of two, and an upgraded hammer cuts work on a turf cottage from 28.8 seconds to 21.6. Deliveries still take time.
+4. Choose **Iron tool** and spend one iron to upgrade the equipped tool. Before training bonuses, a pickaxe now mines in 5.25 seconds at 1×, an axe fells in one strike instead of two, and an upgraded hammer cuts work on a turf cottage from 56 seconds to 42. Deliveries still take time.
 
 ### Settings and saves
 

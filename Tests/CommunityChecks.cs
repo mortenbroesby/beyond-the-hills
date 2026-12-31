@@ -52,7 +52,7 @@ static class CommunityChecks
         t.PersonalFish=1;
         Check(t.SettleHere(false) && !t.GrillHallFish() && t.MoveTo(t.PostX,Town.PostZ+1)=="",
             "No meal before the hearth is ready");
-        t.Tick(18);
+        t.Tick(20);
         Check(t.HallReady && !t.GrillHallFish() && !t.ShareSupper() && t.Fish==1 &&
             t.MoveTo(t.HomeX,t.HomeZ)=="","No remote withdrawal or automatic sharing");
         t.Tick(12);
@@ -96,7 +96,7 @@ static class CommunityChecks
         t=Restore(t);
         Check(!t.HallReady && t.Available(Good.Plank)==4 && t.EatPorridge() && t.EatFish() &&
             !t.EatFish() && t.MealsEaten==3,"Resume the real order and keep personal servings");
-        t.Tick(16);
+        t.Tick(20);
         Check(t.HallReady && t.Available(Good.Plank)==4 && t.Place(Kind.Woodcutter,-17,0) &&
             t.Place(Kind.Sawmill,-5,0),"Build both timber workshops near home");
         t.Tick(180);
@@ -113,7 +113,7 @@ static class CommunityChecks
         Check(!t.ValidOpening(),"Reject an active village with an unfinished delivery");
         t=Arrived(-8,0,49);
         Check(t.SettleHere(true) && t.Steward==0 && t.GuidingHero && t.MoveTo(-2,1)=="","Entrust Marta");
-        t.Tick(15);
+        t.Tick(20);
         Check(t.HallReady && t.SetPlanning(false) && !t.Planning && t.GuidingHero,"Reclaim planning after a walk");
         Console.WriteLine("Passed relocated village, real workers, meal and stock handoff, delegation and recovery.");
     }

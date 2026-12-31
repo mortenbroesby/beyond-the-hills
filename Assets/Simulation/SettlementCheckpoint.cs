@@ -137,7 +137,7 @@ namespace Hills
                 if(construction && w.Task==Work.Processing)
                 {
                     if(w.Timer<1 || w.Timer>w.BuildTicks ||
-                        w.BuildTicks>ConstructionWork.MaximumDuration(t.Sites[w.SiteIndex].Kind)) return false;
+                        w.BuildTicks>ConstructionWork.MaximumDuration(t.Sites[w.SiteIndex].Kind,t.FoundedVillage)) return false;
                 }
                 else if(w.BuildTicks!=0) return false;
                 faces|=1L<<w.Face;

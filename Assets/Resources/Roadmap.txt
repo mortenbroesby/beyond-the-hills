@@ -66,7 +66,7 @@ The hall holds the supplies for construction. A worker has to fetch the material
 ### When more hands help
 A project can have up to three builders. The carrier who brings the last load counts towards that number. Extra hands join once the materials arrive. Sending more people won’t bring a missing plank into existence.
 
-Two hammers are available to borrow. A builder with a personal hammer leaves both loans free for neighbours. At 1×, a turf cottage takes about 43 seconds of work with one borrowed hammer. Two neighbours hammering together can halve that time. They still have to walk there, and their other jobs may have to wait.
+Two hammers are available to borrow. A builder with a personal hammer leaves both loans free for neighbours. At 1×, a turf cottage takes 84 seconds of work with one borrowed hammer. Two neighbours hammering together can halve that time. They still have to walk there, and their other jobs may have to wait.
 
 ### When production stops
 The camp holds four of each good. The hall starts with six blue chests and 144 stack slots. Open a chest to store or retrieve items. Workers spend the same supplies. Add another 24 slots for a plank. A well-stocked workshop waits at two stacks unless you prioritise it.
@@ -132,7 +132,7 @@ On a fishing trip you start yourself, try Long cast as the float crosses the ban
 
 Play as Runa to join an automatic cast. At the bank, tap Reel when the red float crosses the green band. Each pass gives you one try. She’ll finish and deliver the fish even if you miss. Take over stops her automatic help.
 
-A fish feeds one person. At 1× a first cast takes 14.4 seconds. Practice brings that down to nine. After Workshop practice, a fisher hut near an explored bank can send an experienced villager out while you’re busy elsewhere.
+A fish feeds one person. At 1× a first cast takes 28 seconds. Practice brings that down to 17.5. After Workshop practice, a fisher hut near an explored bank can send an experienced villager out while you’re busy elsewhere.
 
 The hut counts both stored fish and work already underway. Once there’s enough for the village, it stops sending people out. A quiet fishing hut can be a sign that the plan worked.
 

@@ -102,7 +102,7 @@ namespace Hills
                     Check(town.CurrentSeason==Season.Winter && Save(),"winter checkpoint");
                     StartValley(saved);
                     int seconds=GrowSeconds(Crop.Turnip,1);
-                    Check(seconds==(step==10 ? 54 : 45),$"turnip estimate {seconds}s after {town.SnowGift}");
+                    Check(seconds==(step==10 ? 105 : 88),$"turnip estimate {seconds}s after {town.SnowGift}");
                     Debug.Log($"SNOWSTEAD {town.SnowGift} winter turnip {seconds}s");
                     FollowRumourCard(Secret.Snowstead);
                     Shot(step==10 ? "LogsTrail" : "StrawTrail");

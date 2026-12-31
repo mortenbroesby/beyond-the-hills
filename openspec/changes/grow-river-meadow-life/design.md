@@ -340,7 +340,7 @@ Use the surveyed trail twelve tiles beyond the ruined watchtower. Reach its far 
 
 Check the connection from the far end through the tower approach to the finished hall gate at dispatch. On a continuous route the new trip takes 200 ticks instead of 400. If access is blocked use the old route. Preserve the route chosen and remaining time through reload and role changes. Keep both regional offers, craft prerequisite, supper and project protections, daily limit and cancellation. The player can inspect the difference at the tower and in Offers. The ordinary merchant stays available if the pass is left alone. No combat or new terrain art.
 
-At the [approved slower pace](../ease-valley-time/design.md), 400 ticks take 36 seconds at 1×. Preserve this pace when adjusting construction or replay expectations. Use SimulationClock.NormalSeconds for the skiff and merchant forecasts and countdowns. Correct prior timing notes and repeat the player captures. Keep the actual tick counts intact.
+At the [approved slower pace](../ease-valley-time/design.md), 400 ticks take 70 seconds at 1×. Preserve this pace when adjusting construction or replay expectations. Use SimulationClock.NormalSeconds for the skiff and merchant forecasts and countdowns. Correct prior timing notes and repeat the player captures. Keep the actual tick counts intact.
 
 ### A local action at the pass
 
@@ -370,7 +370,7 @@ The two outcomes are exclusive. Collecting seeds uses the mixed garden seed stoc
 
 Append a ninth lead without moving prior destinations. Place the existing fisher hut, drying rack and fishers at a dry, walkable approach beside a known fishing spot once reached. Protect the yard through the same bridge exclusion used for village construction and save validation. Keep the skiff channel clear.
 
-Give Runa the same physical custody as a skiff catch. A solo fish goes to her camp supply, a village fish travels home in her hands. The alternative saves 20 simulation ticks (1.8 seconds at 1×) on Runa's ordinary shore casts, including at full skill. Leave ordinary hut work, fishing skill, reeling, species and delivery unchanged. Record the day and one choice. Let the player inspect, leave, decide and follow the journal back next season. Compare all bearings and both openings.
+Give Runa the same physical custody as a skiff catch. A solo fish goes to her camp supply, a village fish travels home in her hands. The alternative saves 20 simulation ticks (3.5 seconds at 1×) on Runa's ordinary shore casts, including at full skill. Leave ordinary hut work, fishing skill, reeling, species and delivery unchanged. Record the day and one choice. Let the player inspect, leave, decide and follow the journal back next season. Compare all bearings and both openings.
 
 In the first portrait pass, firs in front of the hut hid the roof and both fishers at two intermediate bearings. Keep the sightline around this particular yard clear of tall decorative trees. Retain the bank plants, small shrubs, working woodland and trees planted by the player. Keep both fishers grounded at the terrain height under their feet.
 
@@ -498,6 +498,6 @@ Use the existing household palette and one or two towels according to occupancy.
 
 In the quiet village route, advance through the daily boundary and then to day two’s seasonal sunrise using the settlement clock. Save and restore before starting another job. For both quiet routes require day two, daylight and the morning phase after reload. Keep the existing solo sleep, available supplies, household checks and delivery outcomes. Count the extra wait toward both half-hour limits. Record the observed clock and distinguish the earlier night capture from the new daylight view.
 
-In Snowstead, compare a full 15-second turnip at 50% winter growth after the log gift with 60% after learning straw. At 5/9 valley seconds per second these take 54 and 45 seconds respectively. Use the garden's displayed forecast calculation after restoring both forks from both openings. Keep explicit expected seconds so a clock or crop regression is visible.
+In Snowstead, compare a full 15-second turnip at 50% winter growth after the log gift with 60% after learning straw. At 2/7 valley seconds per second the timers show 105 and 88 seconds respectively. Use the garden's displayed forecast calculation after restoring both forks from both openings. Keep explicit expected seconds so a clock or crop regression is visible.
 
 The settled sunrise replay reached Runa carrying an automatic catch. Exercise Fish once while the delivery is still in progress. Verify the refusal preserves the catch, let her walk home, check the deposit and then ask again. Count both trips. Do not clear the load, teleport her or assume a second cast can interrupt a delivery.
