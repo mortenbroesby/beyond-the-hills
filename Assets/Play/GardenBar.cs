@@ -514,7 +514,7 @@ namespace Hills
                 bool pass=place.Kind==Secret.Lookout && town.AtPass;
                 if(!pass && !town.AtSecret(place.Kind)) continue;
                 bool salvage=place.Kind==Secret.Chest && town.OpenMeadow && !town.ToolSalvaged;
-                bool revisit=town.OpenMeadow && (place.Kind is Secret.Rune or Secret.HerbWood);
+                bool revisit=town.OpenMeadow && (place.Kind is Secret.Rune or Secret.HerbWood or Secret.Netters);
                 if(!pass && !salvage && !revisit && place.Kind!=Secret.Ruins && town.ClaimedSecret(place.Kind)) continue;
                 if(available && WorkKey(x)) return;
                 if((place.Kind==Secret.Lookout || revisit) && available)
@@ -525,7 +525,8 @@ namespace Hills
                 Card(x,y,232,96);
                 Label(x+5,y+5,222,31,pass ? "Rowan Pass" : Mystery(place.Kind),17,true,Gold);
                 if(Button(x+9,y+42,214,pass ? "Inspect pass" : place.Kind==Secret.Cabin ? "Inspect door" :
-                    place.Kind==Secret.Ruins ? "Inspect ruins" : place.Kind==Secret.Chest ? "Inspect treasure" : place.Kind==Secret.Rune ? "Read carving" : place.Kind==Secret.HerbWood ? "Inspect herbs" : "Explore",true)) ReadRumour(i);
+                    place.Kind==Secret.Ruins ? "Inspect ruins" : place.Kind==Secret.Chest ? "Inspect treasure" : place.Kind==Secret.Rune ? "Read carving" : place.Kind==Secret.HerbWood ? "Inspect herbs" :
+                    place.Kind==Secret.Netters ? "Meet the Netters" : "Explore",true)) ReadRumour(i);
                 return;
             }
             if(available && WorkKey(x)) return;

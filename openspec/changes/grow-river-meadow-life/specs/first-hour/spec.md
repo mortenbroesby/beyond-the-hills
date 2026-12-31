@@ -113,3 +113,29 @@ Both River Meadow openings SHALL offer a reachable medicinal woodland, independe
 - **WHEN** the player founds a village, changes roles or reloads and returns in another season
 - **THEN** the clearing and journal remember the same choice and season with no second or alternate reward
 - **AND** invalid outcomes, dates or an unseen claimed site fail checkpoint validation
+
+### Requirement: Visit the Reedbank fishing community
+
+Both River Meadow openings SHALL offer a visit to the Netters without changing the prior eight leads.
+
+#### Scenario: Room beside the river
+- **WHEN** a bridge is planned or restored beside the fishing hut
+- **THEN** the complete yard retains two clear tiles, including before discovery
+- **AND** a legal neighbouring crossing remains possible and Runa can walk to the hut and fish
+
+#### Scenario: Supper or a knot
+- **WHEN** Runa inspects the nets and leaves
+- **THEN** both choices remain available on a later visit and neither can be taken remotely
+- **WHEN** Runa accepts the fish
+- **THEN** one fish joins her solo supplies or travels in her hands to the hall, surviving recovery on the road
+- **WHEN** she learns the knot instead
+- **THEN** her ordinary shore casts take 20 fewer ticks (1.2 seconds at 1×) at the same skill and still yield one catch with ordinary practice and delivery
+
+#### Scenario: Returning to the Netters
+- **WHEN** Runa returns after founding, a season change or same-build recovery
+- **THEN** the journal and hut remember the choice and its season without a second reward
+- **AND** invalid choices, unseen claims and inconsistent dates fail validation
+
+#### Scenario: Meeting the fishers from a rotating camera
+- **WHEN** the player rotates around the unmodified Reedbank approach
+- **THEN** the hut remains identifiable across the four reference and four intermediate bearings without clearing any harvestable trees

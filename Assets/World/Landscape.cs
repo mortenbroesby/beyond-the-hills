@@ -288,6 +288,12 @@ namespace Hills
                 }
                 return;
             }
+            // The higher western slope projects fir crowns over the Netters' roof.
+            if(town.OpenMeadow && Abs(row-Town.NettersZ)<=6)
+            {
+                float dx=(col-town.NettersX)/10f,dz=(row-Town.NettersZ)/6f;
+                if(dx*dx+dz*dz<=1) return;
+            }
             float width=(2+Roll())*Width*(1.46f+.32f*Roll());
             float mix=Lerp(.18f+.53f*thicket,.93f,habitat.r);
             int species=Roll()<Lerp(mix,.08f,habitat.g+.76f*habitat.b) ? 5 : 4;

@@ -80,7 +80,8 @@ namespace Hills
                 BuildingStop && approach.Overlaps(Yard(BuildX,BuildZ)) ||
                 SquareOpen && approach.Overlaps(Yard(SquareX,SquareZ)) ||
                 BonfireOpen && approach.Overlaps(Yard(BonfireX,BonfireZ)) ||
-                OpenMeadow && (approach.Overlaps(Yard(MillX,MillZ)) ||
+                OpenMeadow && (approach.Overlaps(Yard(NettersX,NettersZ,Kind.Fishery)) ||
+                    approach.Overlaps(Yard(MillX,MillZ)) ||
                     !PartRecovered && approach.Overlaps(Yard(PartX,PartZ))) ||
                 Sites.Exists(s=>approach.Overlaps(Yard(s.X,s.Z,s.Kind,s.Facing))) ||
                 Dismantling.Exists(s=>approach.Overlaps(Yard(s.X,s.Z,s.Kind,s.Facing))) ||
