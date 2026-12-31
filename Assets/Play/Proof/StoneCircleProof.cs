@@ -8,6 +8,25 @@ namespace Hills
     {
         string circleFork;
 
+        void FollowRumourCard(Secret kind)
+        {
+            GuestAction("Journal");
+            GuestAction("River lamp");
+            GuestAction("Explore rumours");
+            for(int i=0;i<town.LeadCount && CurrentClue.Kind!=kind;i++) GuestAction("›");
+            if(CurrentClue.Kind!=kind) throw new Exception("Missing clue "+kind);
+        }
+
+        void ArriveAtRumour()
+        {
+            for(int i=0;i<2400 && town.HasTarget;i++) Advance(.05f);
+            if(town.HasTarget) throw new Exception("Did not arrive");
+            world.Size=zoom=narrow ? 4.7f : 3.2f;
+            world.Focus(town.Workers[town.Player].X,town.Workers[town.Player].Z);
+            world.Refresh(0,true);
+            toast="";
+        }
+
         ProofAction CheckCircle(int step,bool solo)
         {
             hints=false;
@@ -20,47 +39,30 @@ namespace Hills
             {
                 if(!ok) throw new Exception($"Circle {step} {detail} day {town.Day}, {town.Workers[town.Player].Task}");
             }
-            void Journal()
-            {
-                GuestAction("Journal");
-                GuestAction("River lamp");
-                GuestAction("Explore rumours");
-                for(int i=0;i<town.LeadCount && CurrentClue.Kind!=Secret.Rune;i++) GuestAction("›");
-                Check(CurrentClue.Kind==Secret.Rune,"clue");
-            }
-            void Arrive()
-            {
-                for(int i=0;i<2400 && town.HasTarget;i++) Advance(.05f);
-                Check(!town.HasTarget,"arrival");
-                world.Size=zoom=narrow ? 4.7f : 3.2f;
-                world.Focus(town.Workers[town.Player].X,town.Workers[town.Player].Z);
-                world.Refresh(0,true);
-                toast="";
-            }
             void Leave()
             {
                 Map();
                 Check(town.MoveTo(solo ? 0 : town.HomeX,solo ? 1 : town.HomeZ)=="","leave");
-                Arrive();
+                ArriveAtRumour();
                 Check(!town.AtRune && town.CircleReading()==null,"reading stays here");
             }
             void Return()
             {
-                Journal();
+                FollowRumourCard(Secret.Rune);
                 GuestAction("Walk there");
-                Arrive();
+                ArriveAtRumour();
                 Check(town.AtRune && town.CircleReading()!=null,"return");
             }
             int Stones() => town.Workers[town.Player].Count(Good.Stone);
             switch(step)
             {
                 case 5:
-                    Journal();
+                    FollowRumourCard(Secret.Rune);
                     Shot("Clue");
                     break;
                 case 6:
                     GuestAction(town.Known(town.RuneX,town.RuneZ) ? "Walk there" : "Follow the rumour");
-                    Arrive();
+                    ArriveAtRumour();
                     Check(town.AtRune && town.RuneDay==0,"arrival only");
                     Shot("Ring");
                     break;
@@ -95,13 +97,13 @@ namespace Hills
                     town.Tick(town.DaysToChange*Town.DaySeconds,busy:true);
                     Check(town.CurrentSeason==Season.Summer && Save(),"summer checkpoint");
                     StartValley(saved);
-                    Journal();
+                    FollowRumourCard(Secret.Rune);
                     Shot(step==10 ? "StoneTrail" : "MistTrail");
                     break;
                 case 11:
                 case 14:
                     GuestAction("Walk there");
-                    Arrive();
+                    ArriveAtRumour();
                     GuestAction("Read carving");
                     Check(town.RuneSeason==Season.Spring && town.CircleReading()!=null &&
                         !town.ChooseRune(RuneGift.Cache) && !town.ChooseRune(RuneGift.Sight) &&

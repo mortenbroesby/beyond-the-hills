@@ -416,6 +416,22 @@ namespace Hills
             }
         }
 
+        readonly MeshFilter[] woodHerbs=new MeshFilter[9];
+
+        void ShowHerbWood(Transform root,Clue clue)
+        {
+            Fir(clue.X-.65f,clue.Z-.69f,FirSize(3)).SetParent(root,true);
+            Fir(clue.X+.72f,clue.Z-.48f,FirSize(2)).SetParent(root,true);
+            for(int i=0;i<woodHerbs.Length;i++)
+            {
+                float dx=(i%3-1)*.49f+.08f*Sin(i*3),dz=(i/3-1)*.38f+.21f+.07f*Cos(i*4);
+                var plant=Draw("Violets",PlantMesh(Crop.Herbs,2),plantSurface,root);
+                plant.transform.position=Ground(clue.X+dx,clue.Z+dz);
+                plant.transform.localRotation=Quaternion.Euler(0,137*i,0);
+                woodHerbs[i]=plant.GetComponent<MeshFilter>();
+            }
+        }
+
         void ShowSecrets(bool reduced)
         {
             if(town.OpenMeadow)
@@ -482,19 +498,25 @@ namespace Hills
                     {
                         bool rune=clue.Kind==Secret.Rune;
                         var root=Root(clue.Kind.ToString(),clue.X,clue.Z);
-                        if(town.OpenMeadow) Draw("Landmark",Keep(new BuildingModel().TrailScene(clue.Kind)),solidSurface,root);
+                        if(clue.Kind==Secret.HerbWood) ShowHerbWood(root,clue);
+                        else if(town.OpenMeadow) Draw("Landmark",Keep(new BuildingModel().TrailScene(clue.Kind)),solidSurface,root);
                         if(!rune && clue.Kind!=Secret.Chest)
                         {
                             secrets[i]=root;
-                            continue;
                         }
-                        if(rune) quietRune=town.Rune!=RuneGift.None;
-                        var model=new BuildingModel();
-                        var mesh=rune ? model.Waystone(quietRune) : model.PersonalChest();
-                        secrets[i]=Draw("Find",Keep(mesh),solidSurface,root).transform;
-                        if(!rune) secrets[i].localScale=Vector3.one*BuildingModel.OutdoorChestScale;
+                        else
+                        {
+                            if(rune) quietRune=town.Rune!=RuneGift.None;
+                            var model=new BuildingModel();
+                            var mesh=rune ? model.Waystone(quietRune) : model.PersonalChest();
+                            secrets[i]=Draw("Find",Keep(mesh),solidSurface,root).transform;
+                            if(!rune) secrets[i].localScale=Vector3.one*BuildingModel.OutdoorChestScale;
+                        }
                     }
                 }
+                if(clue.Kind==Secret.HerbWood && town.HerbLesson==HerbChoice.Seeds &&
+                    woodHerbs[0].sharedMesh!=PlantMesh(Crop.Herbs,1))
+                    foreach(var plant in woodHerbs) plant.sharedMesh=PlantMesh(Crop.Herbs,1);
                 if(clue.Kind==Secret.Rune && !quietRune && town.Rune!=RuneGift.None)
                 {
                     quietRune=true;

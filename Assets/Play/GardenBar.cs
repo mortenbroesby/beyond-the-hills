@@ -504,10 +504,10 @@ namespace Hills
                 bool pass=place.Kind==Secret.Lookout && town.AtPass;
                 if(!pass && !town.AtSecret(place.Kind)) continue;
                 bool salvage=place.Kind==Secret.Chest && town.OpenMeadow && !town.ToolSalvaged;
-                bool circle=town.OpenMeadow && place.Kind==Secret.Rune;
-                if(!pass && !salvage && !circle && place.Kind!=Secret.Ruins && town.ClaimedSecret(place.Kind)) continue;
+                bool revisit=town.OpenMeadow && (place.Kind is Secret.Rune or Secret.HerbWood);
+                if(!pass && !salvage && !revisit && place.Kind!=Secret.Ruins && town.ClaimedSecret(place.Kind)) continue;
                 if(available && WorkKey(x)) return;
-                if((place.Kind==Secret.Lookout || circle) && available)
+                if((place.Kind==Secret.Lookout || revisit) && available)
                 {
                     x=DockLeft+DockWidth-232;
                     y=(WideDock ? H-80 : Mathf.Min(H-150,KitAction.y))-102;
@@ -515,7 +515,7 @@ namespace Hills
                 Card(x,y,232,96);
                 Label(x+5,y+5,222,31,pass ? "Rowan Pass" : Mystery(place.Kind),17,true,Gold);
                 if(Button(x+9,y+42,214,pass ? "Inspect pass" : place.Kind==Secret.Cabin ? "Inspect door" :
-                    place.Kind==Secret.Ruins ? "Inspect ruins" : place.Kind==Secret.Chest ? "Inspect treasure" : place.Kind==Secret.Rune ? "Read carving" : "Explore",true)) ReadRumour(i);
+                    place.Kind==Secret.Ruins ? "Inspect ruins" : place.Kind==Secret.Chest ? "Inspect treasure" : place.Kind==Secret.Rune ? "Read carving" : place.Kind==Secret.HerbWood ? "Inspect herbs" : "Explore",true)) ReadRumour(i);
                 return;
             }
             if(available && WorkKey(x)) return;
@@ -601,7 +601,7 @@ namespace Hills
                 if(gardenTool==PlotKind.Plant)
                 {
                     action="Plant  ·  1 seed";
-                    detail=$"{seed} · {town.Seeds(seed)} {(seed.Grain()?"grain":"mixed")} · {GrowSeconds(seed)}s · {seed.Use()}";
+                    detail=$"{seed} · {town.Seeds(seed)} {(seed.Grain()?"grain":"mixed")} · {GrowSeconds(seed)}s · {town.CropUse(seed)}";
                 }
                 if(gardenTool==PlotKind.Hoe)
                 {
@@ -617,7 +617,7 @@ namespace Hills
                     detail=$"Seeds · {patch.GrainSeeds} grain, 2 mixed, {patch.FirSeeds} fir";
                 }
                 if(gardenTool==PlotKind.Harvest)
-                    detail=$"{grain.Crop} · Hall +{grain.Crop.Use()} and 1 seed";
+                    detail=$"{grain.Crop} · Hall +{town.CropUse(grain.Crop)} and 1 seed";
                 if(gardenTool==PlotKind.Sapling)
                     detail="Choose a clear patch · 1 fir seed";
             }
