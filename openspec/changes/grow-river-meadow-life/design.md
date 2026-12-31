@@ -455,3 +455,9 @@ On a connected dawn after the first delivery, one grower may fill the next eligi
 ### Reading the exchange
 
 After the first gift, enter from the growers in person or from More → Explore and trade in Village. Use one fixed panel. Show grain, flour, planks and stone for both parties, the leading trade and the named migrant. Keep both proposed prices visible before agreement. Explain how to switch roles, how to resolve a shortage and where to welcome the grower. Keep the existing guest forecast and invitation. Closing the panel leaves a pending agreement intact.
+
+### The first half hour
+
+Start from Play → River Meadow → Normal with hints off. Keep the public opening's supplies and people. On foot cook and share supper, found a village, repair Nils's mill, return the gift and mill a second sack from real grain. From a settled village order a woodcutter before travelling to Reedbank. Learn the knot, reload, time the next cast against the same skill and follow the fish home. Check that the woodcutter works while Runa is away. For each start also leave the story alone, pass dawn, reload and continue productive work.
+
+Record elapsed packaged automation time from Play and time on the settlement clock through the outcome. Include sleep in the latter and convert simulation ticks at normal speed. Bound both at thirty minutes in proof only. Record shortcuts and the limits of automated input. These runs cannot establish how long an unfamiliar human needs. Keep proof routes out of the ordinary menu.

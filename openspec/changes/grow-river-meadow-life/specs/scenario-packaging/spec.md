@@ -18,3 +18,18 @@ A proof-only journey SHALL record the current meadow, forest, crossing and stree
 - **WHEN** a proof camera records a place
 - **THEN** the complete world view is visible without the toolbar, the woodland frame includes the mixed grove and the crossing frame includes both ramps
 - **AND** the existing landscape card command still captures both 768 × 384 images
+
+### Requirement: Timed ordinary Meadow openings
+
+The packaged proof SHALL time both ordinary starts without granting goods, replacing the settlement or imposing a gameplay deadline.
+
+#### Scenario: An outing changes production
+
+- **WHEN** a player opens River Meadow on Normal with hints off and travels from either start
+- **THEN** the on-foot opening can earn repeat milling and deliver new flour and the settled opening can learn a faster shore cast and deliver fish while local work continues
+- **AND** the production change survives a checkpoint and both trials report elapsed and normal-speed time within half an hour
+
+#### Scenario: Decline the story
+
+- **WHEN** the player leaves the mill and fishing lesson alone in each opening
+- **THEN** ordinary work, the next day, checkpoint recovery and another choice remain available without a forced objective

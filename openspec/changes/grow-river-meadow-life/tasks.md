@@ -922,3 +922,9 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 - [x] Exchange 3b Compare both trades through a return on desktop, portrait and short landscape. Check cancellation, delay, recovery, invitation and control anchors.
 
 **Exchange 3 and M7 acceptance.** [The Snowstead account](../../../captures/SnowTrade/README.md) compares planks for grain with stone for flour on the same save. The `exchange` ProofMac run cancelled a trip, restored the replacement in transit, restored again with one payment item remaining and settled after restocking. Runa went home, Elin arrived after a family visit, Village invited her and Runa returned to different production totals on day three. Check the two stores, guest forecast and named skill at 1280×720, 390×844 and 844×390. At all three sizes `dock` retained its anchors before and after founding. On desktop repeat `bridge-margin`, `recovery` and `snowstead`. Automated Mac input and prepared stocks are documented with the captures. M8 retains Web and integrated acceptance.
+
+### Two timed openings · 8.1.1
+
+- [ ] Trial 1 Time a solo opening through Signe, founding and two flour deliveries. Reload the partnership.
+- [ ] Trial 2 Time a settled opening through local construction, the fishing lesson and the return catch.
+- [ ] Trial 3 Ignore the stories from both starts, continue work after dawn and reload, compare layouts and record timing limits.

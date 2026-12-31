@@ -284,3 +284,7 @@ Make the neighbour's contribution visible in actual farm work. Use the existing 
 ### Review a Snowstead shipment
 
 Give Runa and Village one account of terms, delivery and the grower's contribution. Keep personal decisions and spending public stores separate under decisions 07, 09, 16, 19, 24, 25 and 27.
+
+### Time both ordinary openings
+
+For 8.1.1, test decisions 01, 11, 19, 27, 28 and 30 in the packaged player. Can I make a lasting change at home through a trip, or keep making my own plans without taking the story? Leave the sandbox open-ended.
