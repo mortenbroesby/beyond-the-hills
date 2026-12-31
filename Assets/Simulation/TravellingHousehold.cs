@@ -112,6 +112,11 @@ namespace Hills
             }
             ObserveSquare();
             if(WelcomeIssue=="") WaitingFace=NextNeighbour();
+            if(VisitorWaiting && SnowTrade.Grower==0 && SnowTrade.FirstDay>0 && Day>SnowTrade.FirstDay && SnowJourney()>0)
+            {
+                SnowTrade.Grower=WaitingFace+1;
+                SnowTrade.GrowerDay=Day;
+            }
         }
 
         public bool OfferLodging(bool inPerson)

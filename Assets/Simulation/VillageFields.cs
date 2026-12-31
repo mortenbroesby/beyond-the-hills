@@ -176,7 +176,13 @@ namespace Hills
             farm.Observation=AtWork(farm,free);
             free.SiteIndex=index;
             free.Revision=-1;
-            free.Timer=VillageWork(free,job==Work.Harvest ? 32 : job==Work.Till ? 40 : 20);
+            int ticks=job switch
+            {
+                Work.Harvest=>IsSnowGrower(free) ? 24 : 32,
+                Work.Till=>40,
+                _=>20
+            };
+            free.Timer=VillageWork(free,ticks);
             string task=(job==Work.Till ? "Tilling" : job==Work.Sow ? "Sowing" : job==Work.Harvest ? "Harvesting" : "Tending")+" plot "+(bed+1);
             free.Status=(job==Work.Harvest ? "Harvester · " : "Farmer · ")+task;
             farm.Status=free.Name+" · "+task;
