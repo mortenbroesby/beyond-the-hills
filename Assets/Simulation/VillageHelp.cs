@@ -4,13 +4,15 @@ namespace Hills
     {
         public const int IdleDelay=8*20;
         public int IdleTicks;
-        public bool HelpingVillage;
+        // A joined line remembers its origin across role changes. The player owns it while guiding Runa.
+        public bool VillageJob;
+        public bool HelpingVillage => VillageJob && !GuidingHero;
 
         public void ResumeRuna()
         {
             IdleTicks=0;
-            if(!HelpingVillage) return;
-            HelpingVillage=false;
+            if(!VillageJob) return;
+            VillageJob=false;
             ReelTicks=ReelAttempt=0;
             var w=Workers[Player];
             if(w.Task is not (Work.Fishing or Work.Chop) || w.Catch || w.Cargo!=Good.None) return;
@@ -26,9 +28,10 @@ namespace Hills
         public bool ValidHelp()
         {
             if(IdleTicks<0 || IdleTicks>=IdleDelay) return false;
-            if(!FoundedVillage) return IdleTicks==0 && !HelpingVillage;
+            if(!FoundedVillage) return IdleTicks==0 && !VillageJob;
+            if(GuidingHero && (IdleTicks!=0 || VillageJob && !Reeling)) return false;
             var w=Workers[Player];
-            if(!HelpingVillage) return w.Task!=Work.Chop;
+            if(!VillageJob) return w.Task!=Work.Chop;
             if(!w.Adventurer || IdleTicks!=0 || HasTarget || Independent ||
                 Depth!=0 || Cave.Active || w.Cargo!=Good.None || w.Timer<=0) return false;
             if(w.Task==Work.Fishing) return w.SiteIndex==-1;
@@ -59,7 +62,7 @@ namespace Hills
                 w.SiteIndex=i;
                 w.Product=Good.Log;
                 SendToCut(shed,w,tx,tz);
-                HelpingVillage=true;
+                VillageJob=true;
                 return true;
             }
             return false;
@@ -68,10 +71,10 @@ namespace Hills
         void IdleHelp()
         {
             var w=Workers[Player];
-            if(HelpingVillage)
+            if(VillageJob)
             {
                 if(w.Task is Work.Chop or Work.Fishing) return;
-                HelpingVillage=false;
+                VillageJob=false;
             }
             if(GuidingHero || (PassOpen && PassWalker!=null && AtPassEnd(w)) || !HallReady || DayTick>=NightTick || !w.Adventurer || w.Steps!=0 ||
                 w.Task!=Work.Standby || HasTarget || Independent ||
@@ -91,7 +94,7 @@ namespace Hills
                 return;
             }
             StartCast(w,-1,sx,sz);
-            HelpingVillage=true;
+            VillageJob=true;
         }
 
         // Use the ordinary cost, terrain checks and visitor admission rules.

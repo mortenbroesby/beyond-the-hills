@@ -105,17 +105,27 @@ static class FishingBankChecks
             else
             {
                 t.Tick(Town.IdleDelay/20f);
-                Check(t.HelpingVillage && t.TakeControl(t.Player,keepFishing:true),"Follow village cast");
+                var approaching=BreadRouteChecks.Copy(t);
+                Check(approaching.HelpingVillage && approaching.TakeControl(approaching.Player,keepFishing:true) &&
+                    !approaching.VillageJob && approaching.Workers[approaching.Player].Task==Work.Manual &&
+                    approaching.Fish==0 && approaching.ValidHelp(),"Selection interrupts the walk to shore");
+                approaching.IdleTicks=1;
+                Check(!SettlementCheckpoint.Accepts(approaching,false),"Reject a personal idle countdown");
+                var stale=BreadRouteChecks.Copy(t);
+                stale.Controlled=stale.Player;
+                Check(!SettlementCheckpoint.Accepts(stale,false),"Reject an automatic approach under player control");
+                for(int i=0;i<800 && t.ReelTicks==0;i++) t.Tick(.05f);
+                Check(t.HelpingVillage && t.TakeControl(t.Player,keepFishing:true),"Join at the bank");
             }
             for(int i=0;i<800 && !t.Reeling;i++) t.Tick(.05f);
-            Check(t.Reeling && t.ReelTicks==1 && t.HelpingVillage!=repeat,"Join automatic fishing");
+            Check(t.Reeling && t.ReelTicks==1 && !t.HelpingVillage && t.VillageJob!=repeat,"Join automatic fishing");
             var idle=BreadRouteChecks.Copy(t);
             var missed=BreadRouteChecks.Copy(t);
             Check(!missed.Reel() && missed.ReelAttempt==-1,"Early automatic attempt");
             while(!t.ReelReady) t.Tick(.05f);
             int timer=t.Workers[t.Player].Timer;
             Check(t.Reel() && t.Workers[t.Player].Timer==timer-20 && t.Independent==repeat &&
-                t.HelpingVillage!=repeat,"Pull without taking over");
+                !t.HelpingVillage && t.VillageJob!=repeat,"Pull without taking over");
             t=BreadRouteChecks.Copy(t);
             Check(SettlementCheckpoint.Accepts(t,false) && !t.Reel(),"Restore spent attempt");
             if(!repeat)
@@ -128,9 +138,9 @@ static class FishingBankChecks
                     t.Workers[t.Player].Timer==timer-20,"Follow the same cast");
             }
             var cancelled=BreadRouteChecks.Copy(t);
-            if(repeat) cancelled.Hold(); else cancelled.ResumeRuna();
+            if(repeat) cancelled.Hold(); else cancelled.StopFishing();
             Check(cancelled.ValidReel() && cancelled.ReelTicks==0 && !cancelled.Reeling &&
-                !cancelled.HelpingVillage && cancelled.Fish==0,"Clear interrupted automatic cast");
+                !cancelled.VillageJob && cancelled.Fish==0,"Clear interrupted automatic cast");
             t.Tick((timer-20)/20f);
             Check(t.Workers[t.Player].Catch && t.Workers[t.Player].FishingSkill==1 &&
                 t.Fish==0 && !t.Reeling,"One faster catch, still in transit");

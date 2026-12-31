@@ -3046,7 +3046,7 @@ namespace Hills
                 "friends" => (0,25),
                 "lantern" => (0,15),
                 "living-village" => (0,303),
-                "village-help" => (0,12),
+                "village-help" => (0,13),
                 "carry-fish" => (0,7),
                 "reeling" => (0,12),
                 "fishing-hands" => (0,6),

@@ -2114,8 +2114,7 @@ namespace Hills
                     Advance(20);
                     if(!town.HallReady || !Save()) throw new Exception("Village after the inn");
                     StartValley(saved);
-                    // Runa may be helping while the hall goes up. Let her deliver any earned catch.
-                    if(town.HelpingVillage) GuestAction("Take over");
+                    if(town.GuidingHero && town.VillageJob) throw new Exception("Automatic job after founding");
                     for(int i=0;i<300 && !town.CanArrangePack;i++) Advance(.05f);
                     if(!town.CanArrangePack) throw new Exception("Runa still busy after founding: "+town.Workers[town.Player].Task);
                     RefreshScreen();
@@ -2195,30 +2194,41 @@ namespace Hills
                     StartValley(null,Town.NewVillage(9,Difficulty.Normal,appointMayor:true));
                     break;
                 case 2:
-                    Advance(9);
+                    Advance(Town.IdleDelay/20f);
                     if(!overview || !town.HelpingVillage || !Save()) throw new Exception("Save village help");
                     break;
                 case 3:
                     StartValley(saved);
                     if(!town.HelpingVillage) throw new Exception("Restore village help");
                     ExecuteMap(MapCommand.Role,0);
-                    if(!Personal || !town.HelpingVillage) throw new Exception("Follow automatic fishing");
+                    if(!Personal || town.VillageJob || town.Workers[town.Player].Task!=Work.Manual)
+                        throw new Exception("Interrupt before the cast");
+                    Advance(18);
+                    if(town.VillageJob || town.IdleTicks!=0 || !town.Planning) throw new Exception("Wait for player input");
+                    CheckDock();
+                    GuestAction("Village view");
+                    for(int i=0;i<800 && town.ReelTicks==0;i++) Advance(.05f);
+                    if(!town.HelpingVillage || town.ReelTicks==0) throw new Exception("Leave fishing to Village");
+                    GuestAction("Play as Runa");
+                    if(!Personal || town.HelpingVillage || !town.Reeling) throw new Exception("Join at the bank");
                     for(int i=0;i<500 && !town.ReelReady;i++) Advance(.05f);
                     if(!town.ReelReady || !Save()) throw new Exception("Reach the automatic reel window");
                     break;
                 case 4:
                     StartValley(saved);
-                    if(!Personal || !town.HelpingVillage) throw new Exception("Restore personal help");
+                    if(!Personal || town.HelpingVillage || !town.Reeling) throw new Exception("Restore personal reel");
                     FocusResident(true);
                     toast="";
                     break;
                 case 5:
                     CheckDock();
-                    Shot("Helping");
+                    if(hitLayer.Q<ScreenAction>("Stop")==null || hitLayer.Q<ScreenAction>("Take over")!=null)
+                        throw new Exception("The player already owns the cast");
+                    Shot("Joined");
                     break;
                 case 6:
                     GuestAction("Reel");
-                    if(!town.HelpingVillage || town.ReelAttempt!=1 || !Save()) throw new Exception("Pull while helping");
+                    if(town.HelpingVillage || town.ReelAttempt!=1 || !Save()) throw new Exception("Pull a joined line");
                     StartValley(saved);
                     GuestAction("Village view");
                     if(Personal || town.Reeling || hitLayer.Q<ScreenAction>("Reel")!=null || !Save())
@@ -2226,8 +2236,8 @@ namespace Hills
                     StartValley(saved);
                     GuestAction("Play as Runa");
                     if(!town.Reeling || town.ReelAttempt!=1 || town.Reel()) throw new Exception("Duplicate pull after restore");
-                    GuestAction("Take over");
-                    if(town.HelpingVillage || !town.GuidingHero || town.ReelTicks!=0) throw new Exception("Yield to player");
+                    GuestAction("Stop");
+                    if(town.VillageJob || !town.GuidingHero || town.ReelTicks!=0) throw new Exception("Yield to player");
                     Advance(18);
                     if(!Personal || town.HelpingVillage || town.IdleTicks!=0) throw new Exception("Retain player control");
                     CheckDock();
@@ -2252,17 +2262,37 @@ namespace Hills
                     break;
                 case 10:
                     StartValley(saved);
+                    ExecuteMap(MapCommand.Role,0);
+                    var carrier=town.Workers[town.Player];
+                    if(!Personal || carrier.Cargo!=Good.Log) throw new Exception("Keep the log on selection");
+                    var rack=town.Sites[carrier.SiteIndex];
+                    int logs=rack.Logs;
+                    for(int i=0;i<800 && carrier.Cargo==Good.Log;i++)
+                    {
+                        logs=rack.Logs;
+                        Advance(.05f);
+                    }
+                    if(carrier.Cargo!=Good.None || rack.Logs!=logs+1 || carrier.Task!=Work.Manual)
+                        throw new Exception("Return control at the rack");
+                    var gate=(carrier.X,carrier.Z);
+                    Advance(18);
+                    if((carrier.X,carrier.Z)!=gate || carrier.Task!=Work.Manual || town.VillageJob)
+                        throw new Exception("Unrequested walk home");
+                    CheckDock();
+                    Shot("Rack");
+                    break;
+                case 11:
                     Village();
                     Advance(240*16);
                     if(!overview || town.Villagers<=12 || !Save()) throw new Exception($"Growth {town.Villagers}");
                     break;
-                case 11:
+                case 12:
                     StartValley(saved);
                     Centre();
                     zoom=world.Size=Mathf.Max(9,7/Aspect);
                     toast="";
                     break;
-                case 12:
+                case 13:
                     if(town.Villagers<=12 || !town.Planning) throw new Exception("Restore growth");
                     Shot("Growth");
                     break;
@@ -2276,14 +2306,17 @@ namespace Hills
             {
                 CheckTravellingGear();
                 StartValley(null,Town.NewVillage(9,Difficulty.Normal));
-                Advance(Town.IdleDelay/20f);
-                if(!overview || !town.HelpingVillage) throw new Exception("Start fishing in Village");
+                for(int i=0;i<800 && town.ReelTicks==0;i++) Advance(.05f);
+                if(!overview || !town.HelpingVillage || town.ReelTicks==0) throw new Exception("Start fishing in Village");
                 ExecuteMap(MapCommand.Role,0);
+                if(!town.Reeling || town.HelpingVillage) throw new Exception("Control the joined line");
             }
             if(step==2)
             {
                 for(int i=0;i<800 && !town.Workers[town.Player].Catch;i++) Advance(.05f);
-                if(!town.Workers[town.Player].Catch) throw new Exception("Missing automatic catch");
+                if(!town.Workers[town.Player].Catch) throw new Exception("Missing joined catch");
+                RefreshScreen();
+                if(hitLayer.Q<ScreenAction>("Later")!=null) GuestAction("Later");
                 framingResident=false;
             }
             if(step>=3 && step<=6)

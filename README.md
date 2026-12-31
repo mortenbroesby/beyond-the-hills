@@ -784,7 +784,7 @@ For a round trip, come back to the bank where you sent the boat. A round trip ta
 
 ## Fishing for supper
 
-**Join Runa while she fishes.** If she’s fishing for the village, tap her portrait to play as Runa. Once she reaches the bank, tap **Reel** when you see **Reel now!** She’ll still bring the catch home. **Take over** interrupts the trip. Switch back to Village to let her finish helping on her own. You can also reel during the repeating **sickle → Fish** job.
+**Join Runa while she fishes.** Tap her portrait while the line is in the water. Use **Reel** when you see **Reel now!**, or **Stop** to put the rod away. Switching back to Village lets her finish that cast. Selecting her while she is still walking to the bank stops the walk. You can also reel during the repeating **sickle → Fish** job.
 
 To start a cast yourself, tap a known bank and choose **Fish nearby**. Runa can finish the whole cast on her own. For a faster catch, watch the red float and tap **Reel** when it crosses the mint band between the gold marks. The button lights up and the card says **Reel now!** Each pass gives you one try. A miss costs nothing. **Stop** cancels the cast.
 
@@ -1009,7 +1009,7 @@ When both beds and supper are ready, the offer names the cottage. Choose **Offer
 
 The mayor still works ordinary jobs. You can appoint a mayor when you first see your village or anytime later. Continue remembers your choice. The mayor orders timber and food workshops, builds a square with a 32-bed goal and welcomes individual visitors when a bed and supper are available. Larger homes, a forager, a school, a forester’s lodge and a fisher hut follow as land, staffing, materials and study allow. Change the target or stop expansion in **Meals and homes → Families → Growth**.
 
-While you control Runa, she waits for your instructions. In Village view, after eight idle simulation seconds in a founded village, Runa can [fish for supper](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageHelp/Helping.png) or [cut timber](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageHelp/Timber.png) for the village. Food comes first when supper is short. Otherwise she helps an open woodcutter with low logs before stocking more fish. [Take over](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageHelp/Landscape.png) or steer to interrupt. She finishes delivering an earned catch or log. Her personal supplies stay in her pack.
+While you play as Runa she waits for your instructions, even if you leave the controls alone. In Village view, after eight idle simulation seconds in a founded village, she can fish for supper or cut timber. Food comes first when supper is short. Otherwise she helps an open woodcutter with low logs before stocking more fish. Select Runa to interrupt a walk or unfinished cut. If she already has a log or fish, she finishes that delivery and waits. Her personal supplies stay in her pack.
 
 The mayor chooses projects and clear yards as the village grows. Zoom out to [watch the village grow](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Growth.png) without changing who’s in charge.
 
