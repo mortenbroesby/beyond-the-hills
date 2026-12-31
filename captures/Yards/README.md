@@ -1,8 +1,10 @@
 # A wash line and a winter stack
 
+This page records the earlier comparison. See [the selected ground and yards](../MeadowPlaces/Selected/README.md) for the combined player.
+
 These views record the first trial at `55f702c1`. For the revised trial see [Washing between showers](Washing/README.md).
 
-These are trial views. The left column uses the current player. The right uses the same camera, residents and household palette with fittings attached. Compare the [ordinary cottage rear](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Rotation/RearCottage.png) and the [street at play distance](../Street/README.md).
+These are trial views. The left column uses the earlier player. The right uses the same camera, residents and household palette with fittings attached. Compare the [ordinary cottage rear](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Rotation/RearCottage.png) and the [street at play distance](../Street/README.md).
 
 | Current | Trial |
 |---|---|

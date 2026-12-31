@@ -1,5 +1,7 @@
 # Washing between showers
 
+This page records the earlier comparison. See [the selected ground and yards](../../MeadowPlaces/Selected/README.md) for the combined player.
+
 Look between the two side windows. On a clear afternoon the cottage in the middle has a long pale towel and a short coloured one. The neighbours use different lengths and positions. The fence and line stay in place when the washing comes in.
 
 | Shared cottage | One resident |

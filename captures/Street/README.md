@@ -1,5 +1,7 @@
 # The cottage by the bend
 
+This page records the earlier comparison. See [the selected ground and yards](../MeadowPlaces/Selected/README.md) for the combined player.
+
 The door, dark shutters and kitchen garden give this street its shape. Look at the open ground beside the front step and the unbroken row of grass along the wall. A household’s window boxes are easier to see close up than from across the lane.
 
 | Summer | Autumn |

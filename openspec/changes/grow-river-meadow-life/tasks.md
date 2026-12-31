@@ -40,12 +40,12 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 
 ## M4 · A recognisable Nordic valley (11, 21, 22, 26, 28)
 
-- [ ] 4.1 As an explorer I recognise distinct places in every season.
-  - [ ] 4.1.1 Capture current meadow, forest, crossing and street at close and village scales. Present matched trials and obtain owner direction before substantial rendering changes.
-  - [ ] 4.1.2 Integrate approved ground transitions, worn trails, varied woodland, clearings, shallows, rocks, foam and currents. Replay the existing crossing.
-- [ ] 4.2 As a resident I recognise my street after dark.
-  - [ ] 4.2.1 Vary yards, fences, laundry, firewood and active workshop clutter around real entrances without obstructing paths.
-  - [ ] 4.2.2 Compare dawn mist, rain, evening windows, shutters, lanterns and seasonal vegetation across four bearings and intermediate rotation. Check motion settings and frame cost.
+- [x] 4.1 As an explorer I recognise distinct places in every season.
+  - [x] 4.1.1 Capture current meadow, forest, crossing and street at close and village scales. Present matched trials and obtain owner direction before substantial rendering changes.
+  - [x] 4.1.2 Integrate approved ground transitions, worn trails, varied woodland, clearings, shallows, rocks, foam and currents. Replay the existing crossing.
+- [x] 4.2 As a resident I recognise my street after dark.
+  - [x] 4.2.1 Vary yards, fences, laundry, firewood and active workshop clutter around real entrances without obstructing paths.
+  - [x] 4.2.2 Compare dawn mist, rain, evening windows, shutters, lanterns and seasonal vegetation across four bearings and intermediate rotation. Check motion settings and frame cost.
 
 ## M5 · Runa changes the village and the village helps Runa (03, 05, 14–17, 25)
 
@@ -89,7 +89,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 - [x] M1 accepted
 - [x] M2 accepted
 - [x] M3 accepted
-- [ ] M4 accepted
+- [x] M4 accepted
 - [x] M5 accepted
 - [x] M6 accepted
 - [x] M7 accepted
@@ -547,17 +547,17 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 
 - [x] V1 Capture four existing places at both scales, the four bearings and intermediate turns. Check the actual approaches, placed road and unchanged time.
 - [x] V2 Present current views and a plan, then compare a proof-only trial at the same poses. Verify ordinary play stays separate.
-- [ ] V3 Record the owner's choice before integrating any substantial visual change.
+- [x] V3 Record the owner's choice before integrating any substantial visual change.
 - [x] V4 Verify the shared proof camera and both original landscape card sizes.
 
-**Current player.** With main at 3743491b, ProofMac `places` built the row 6 crossing and a road to the turf cottage on the inhabited flat River Meadow, seed 9. The first run showed only the home firs and a card covering a landing. The revised player uses the far-bank mixed grove and the landscape camera. Reviewed [both scales](../../../README.md#captures), all 64 images at 1280 × 720, with unchanged simulation day and tick. Both landings remain clear. Broad grey patches meet the grove, the current is bright across the pool and the road edge is regular. Compare these with the next trial. Replayed `river` and inspected both 768 × 384 `landscapes` cards. No ordinary player or simulation change. The matched treatment and owner direction are open.
+**Current player.** With main at 3743491b, ProofMac `places` built the row 6 crossing and a road to the turf cottage on the inhabited flat River Meadow, seed 9. The first run showed only the home firs and a card covering a landing. The revised player uses the far-bank mixed grove and the landscape camera. Reviewed [both scales](../../../README.md#captures), all 64 images at 1280 × 720, with unchanged simulation day and tick. Both landings remain clear. Broad grey patches meet the grove, the current is bright across the pool and the road edge is regular. Compare these with the next trial. Replayed `river` and inspected both 768 × 384 `landscapes` cards. No ordinary player or simulation change. The comparison and owner selection followed this baseline.
 
 ### Ground and river trial within 4.1.1
 
 - [x] B1 Build the alternative locally, replay the crossing and inspect matched views over the full rotation.
 - [x] B2 Preserve the review patch outside Assets, restore the original shader and verify the ordinary tree is unchanged. Show the comparison for direction.
 
-[Compare A and B](../../../captures/MeadowPlaces/README.md). A is the reviewed tree in #623 at 6cac9e9d. The first treatment left most of the broad grey slope unchanged. The second keeps bare stone in patches. The bright flecks along the shallows are easier to see against a darker pool. Grass interrupts the verge while the road centre stays continuous. The clearing differs little. No change to tree distribution or walking. The owner decision remains open.
+[Compare A and B](../../../captures/MeadowPlaces/README.md). A is the reviewed tree in #623 at 6cac9e9d. The first treatment left most of the broad grey slope unchanged. The second keeps bare stone in patches. The bright flecks along the shallows are easier to see against a darker pool. Grass interrupts the verge while the road centre stays continuous. The clearing differs little. No change to tree distribution or walking. The owner later selected B. See the [combined views](../../../captures/MeadowPlaces/Selected/README.md).
 
 **Replay.** In an isolated checkout of 6cac9e9d, record ProofMac `places` for A. Apply [the trial](river-edge.patch) from the repository root with `git apply openspec/changes/grow-river-meadow-life/river-edge.patch` using the patch from this review. Rebuild ProofMac for B and use a separate output directory. Both local B builds passed `places`, `river` and `bridge-margin`. Inspected all eight bearings per place and scale for the final pair. Compared the reapplied shader byte for byte with the trial, restored the original and checked `git diff --exit-code origin/main -- Assets`. The patch lives outside Assets. No regular, Web, hardware phone, seasonal or performance acceptance in this trial.
 
@@ -1051,3 +1051,15 @@ Unity 6000.3.31f1 ProofMac on a69b9a28 passed both market branches and bridge-ma
 **Trial 8–9 evidence.** [The fourteen-minute day](../../../captures/FirstHalfHour/README.md#fourteen-minute-day) records both timing limits. Unity 6000.3.31f1 ProofMac at the tree merged as 3b310e94 stopped at the missing 14.4-second button in all three opening-mill windows. With the proof correction in 2d62ee00, each window submitted the 28-second order, restored, collected and returned. The slowest route used 1,166.20 of 1,800 normal-speed seconds.
 
 Across the two builds, 41 successful checks. At 1280×720, 390×844 and 844×390 the four timed routes, mill-rounds, village-help, market-day, bridge-margin, rowan-pass, river-orders, snowstead and solo-snow passed. The bridge refused a close site and permitted two clear tiles before the walk across. Each winter restore gave 105 seconds for logs and 88 for straw. Desktop also passed bridgegain, skiff-flat, shortcut, millstory and mill-yard. Automation advances time in batches. No physical touch or Web run for this proof correction.
+
+### Selected valley · 4.1, 4.2 and 8.2
+
+- [x] Owner selected ground B and the revised yards with weather-responsive washing after the comparisons in #624, #683, #685 and #686.
+- [x] Apply B, compare all four places and replay the bridge boundary and walk.
+- [x] Dress occupied homes and working sawmills in ordinary play. Check changes of household, weather, furnishing, bank clearance and blade contact.
+- [x] Record the fitted street through eight bearings, seasons, power and motion settings. Compare timing and captures against the original.
+- [ ] Verify integrated journeys and cross-platform recovery, reconcile all story evidence with remote main, archive and update the roadmap.
+
+**M4 integrated evidence.** [A walk through River Meadow](../../../captures/MeadowPlaces/Selected/README.md) records the ordinary renderer at b21144ac, the [original ground comparison](../../../captures/MeadowPlaces/README.md) and [yard selection](../../../captures/Yards/Washing/README.md). The trial patch now matches the live shader changes. The proof inspects the actual fittings. It no longer adds them. The street journey replaces the separate yard-street comparison.
+
+ProofMac passed places, river, street, yards, wash-day and bridge-margin on desktop. The last four also passed portrait and landscape. All 24 pairs of dry and restored views matched. Mesh checks covered four building orientations, changes of occupancy, a furnished home, rising ground and a staffed cut. The existing mixed grove, clearing, deck and approaches remain. The Intel Mac remained slow in rain. See the linked frame distributions and limitations.

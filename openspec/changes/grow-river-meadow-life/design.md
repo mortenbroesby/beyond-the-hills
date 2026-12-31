@@ -505,3 +505,9 @@ The settled sunrise replay reached Runa carrying an automatic catch. Exercise Fi
 ### Mill orders on the fourteen-minute day
 
 Decisions 27 and 28. Keep the 160-step mill batch and the existing explicit order. The proof should submit the full journal caption for both individual and recurring orders. Derive the expected time from batch steps and wall seconds per step independently of the journal formatter. Check the displayed duration in a packaged player and follow the paid batch across restore. Keep earlier elapsed times as historical evidence.
+
+### Owner selection and integration · decisions 11, 21, 22, 26 and 28
+
+The owner agreed to continue with both recommended treatments on 31 December 2026. This supersedes the earlier proof-only limits for [ground B](../../../captures/MeadowPlaces/README.md) and [the revised yards](../../../captures/Yards/Washing/README.md). Keep the existing habitat distribution, clearings, walking surface and bridge exclusion. Apply the reviewed shader to the existing terrain. Keep the patch as historical evidence.
+
+Create fittings when dressing occupied completed homes. Check the fitted sill once for rising terrain, reuse meshes by palette, address and occupancy, and switch washing with clear daylight. Keep a staffed sawmill's chip tray with the visible cut and outside the stock system. Keep geometry assertions in the proof build. Remove the duplicate yard-street journey. The ordinary street, yards and wash-day journeys inspect the live renderer and compare against the earlier captures. Check the existing rainy frame sample without changing quality or motion settings. Replay recovery on both platforms and review all stories against the integrated tree before archiving.

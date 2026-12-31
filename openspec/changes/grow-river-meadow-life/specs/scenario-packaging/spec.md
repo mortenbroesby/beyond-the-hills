@@ -80,7 +80,7 @@ Isolated verification SHALL cover the passage of time and the build boundary in 
 
 ### Requirement: Compare an inhabited street in changing light
 
-The proof player SHALL let the owner compare the same street without changing ordinary play or adopting a landscape trial.
+The proof player SHALL let the owner compare the same street using the same landscape and buildings as ordinary play.
 
 #### Scenario: Through the year
 
@@ -100,10 +100,10 @@ The proof player SHALL let the owner compare the same street without changing or
 
 ### Requirement: Compare household and sawmill yards in the proof player
 
-The trial SHALL leave ordinary players unchanged and retain real site access, housing and stock.
+The ordinary player SHALL show the selected yard fittings while retaining real site access, housing and stock. The proof SHALL inspect the resulting buildings without adding fittings.
 
 #### Scenario: An occupied hillside
-- **WHEN** comparing the same occupied turf and family cottages before and during the trial through eight bearings
+- **WHEN** comparing the same occupied turf and family cottages through occupancy and furnishing changes through eight bearings
 - **THEN** show the fitted rack, fence and pegged washing as space permits within the covered rows
 - **AND** furnishing leaves the dining set clear, vacancy removes household details and returning residents restore their own colours
 
@@ -112,14 +112,14 @@ The trial SHALL leave ordinary players unchanged and retain real site access, ho
 - **THEN** the chip tray appears beneath the rollers during work and clears at idle
 - **AND** compare the same mill through eight bearings with all logs and planks accounted for
 
-### Requirement: Compare the fitted street before adoption
+### Requirement: Verify the fitted street after adoption
 
-The proof player SHALL compare the existing street with its household trial at the same times and bearings without changing ordinary play.
+The proof player SHALL record ordinary household fittings at the reference times and bearings.
 
 #### Scenario: Through the seasons with fitted homes
-- **WHEN** running the street with and without trial fittings in the same build
-- **THEN** the designated occupied cottage has fittings only in the trial, including the powered home before and during a blackout
-- **AND** both runs report normal and reduced frame intervals after warm-up and before capture
+- **WHEN** running the street at all eight bearings
+- **THEN** the designated occupied cottage has fittings throughout, including the powered home before and during a blackout
+- **AND** the run reports normal and reduced frame intervals after warm-up and before capture
 
 #### Scenario: Mist over the far bank
 - **WHEN** viewing sunrise from all eight bearings with normal and reduced motion
@@ -128,11 +128,11 @@ The proof player SHALL compare the existing street with its household trial at t
 
 ### Requirement: Compare household washing through weather changes
 
-The proof player SHALL use the household, location, daylight and weather for trial washing without changing ordinary play or inventory.
+The game SHALL use household, location, daylight and weather for washing without changing inventory.
 
 #### Scenario: Neighbours dry clothes outdoors
 - **WHEN** three occupied family homes share a dry day
-- **THEN** their trial wash lines have distinct arrangements within the covered walls
+- **THEN** their wash lines have distinct arrangements within the covered walls
 - **AND** a shared home shows a second towel and vacancy removes the household fittings
 
 #### Scenario: Bring in the washing

@@ -753,11 +753,14 @@ namespace Hills
             var windows=Draw("Household",mesh,solidSurface,frame);
             frame.GetComponent<MeshRenderer>().GetPropertyBlock(props);
             windows.SetPropertyBlock(props);
+            DressYard(frame,site,style);
         }
 
         void Buildings(bool reduced)
         {
             IndexTilledGround();
+            bool wasDry=dryDay;
+            dryDay=!town.MoonUp && town.WeatherToday==Weather.Clear;
             bool changes=houses.Count!=town.Sites.Count || shells.Count!=town.Dismantling.Count;
             ShowDismantling();
             ShowSquare(reduced);
@@ -816,6 +819,8 @@ namespace Hills
                     bool sameSite=stages[i].appearance==appearance && houses[i].position==Ground(x,z);
                     if (sameSite && stages[i].stage==stage)
                     {
+                        if(wasDry!=dryDay && site.Kind==Kind.FamilyCottage && style.colour!=0)
+                            houses[i].Find("Structure/Washing").gameObject.SetActive(dryDay);
                         ShowStop(i,site);
                         ShowService(i,site,reduced);
                         if(forge) RunForge(houses[i],site,reduced);

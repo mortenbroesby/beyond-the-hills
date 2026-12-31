@@ -1,6 +1,8 @@
 # River Meadow · Ground and river comparison
 
-A is the current player. B is a separate Mac trial. Open a picture for the full 1280 × 720 frame.
+This page records the earlier comparison. See [the selected ground and yards](Selected/README.md) for the combined player.
+
+A was the original player. B was the selected Mac trial. Open a picture for the full 1280 × 720 frame.
 
 Look first at the light on the river below the bridge and at the grey ground between the birches. B moves the brightest marks towards shallow gravel and brings moss onto the slope. The path to the turf cottage has a lighter centre and tufts of grass at the edge. The open meadow changes very little.
 

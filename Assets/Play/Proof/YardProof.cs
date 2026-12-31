@@ -7,29 +7,15 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        readonly Dictionary<(Kind,int,bool),Mesh> trialYards=new();
-        readonly Dictionary<(int,bool,int),Mesh> washing=new();
+        internal Mesh HangingCloth(int index) => YardPart(index,"Structure/Washing");
 
-        void HangWashing(Transform frame,Site site,(int colour,bool shared) style)
+        Mesh YardPart(int index,string path)
         {
-            // The address stays fixed when the household changes or the weather clears.
-            int layout=((site.X-site.Z)%3+3)%3;
-            var key=(style.colour,style.shared,layout);
-            if(!washing.TryGetValue(key,out var cloth))
-            {
-                cloth=Keep(new BuildingModel().TrialWashing(style.colour-1,style.shared,layout));
-                CheckYardBounds(cloth,site.Kind);
-                washing.Add(key,cloth);
-            }
-            var part=Draw("Washing",cloth,solidSurface,frame);
-            frame.GetComponent<MeshRenderer>().GetPropertyBlock(props);
-            part.SetPropertyBlock(props);
-        }
-
-        internal Mesh HangingCloth(int index)
-        {
-            var part=houses[index].Find("Structure/Washing");
-            return part && part.gameObject.activeInHierarchy ? part.GetComponent<MeshFilter>().sharedMesh : null;
+            var part=houses[index].Find(path);
+            if(!part || !part.gameObject.activeInHierarchy) return null;
+            var mesh=part.GetComponent<MeshFilter>().sharedMesh;
+            CheckYardBounds(mesh,town.Sites[index].Kind);
+            return mesh;
         }
 
         static void CheckYardBounds(Mesh mesh,Kind kind)
@@ -49,27 +35,11 @@ namespace Hills
             }
         }
 
-        internal Mesh RefreshTrialYard(int index)
+        internal Mesh InspectYard(int index)
         {
             var site=town.Sites[index];
-            var style=HouseholdStyle(site);
-            var frame=houses[index].Find("Structure");
-            var child=frame.Find("Yard trial");
-            bool saw=site.Kind==Kind.Sawmill;
-            // Leave the covered side free where the ground rises above the sill.
-            bool banked=false;
-            if(!saw)
-                for(int i=0;i<=12;i++)
-                    for(int side=-1;side<=1;side+=2)
-                    {
-                        if(site.Kind==Kind.Cottage && side>0) continue;
-                        var p=frame.TransformPoint(side*1.45f,.13f,i*.1f-.3f);
-                        banked|=Height(p.x,-p.z)>p.y;
-                    }
-            bool show=site.Complete && (saw
-                ? town.SawOperator(site)!=null && houses[index].Find("Sawn timber")?.gameObject.activeSelf==true
-                : style.colour!=0 && (!banked || site.Kind==Kind.FamilyCottage));
-            if(show && saw)
+            var mesh=YardPart(index,"Structure/Yard");
+            if(mesh && site.Kind==Kind.Sawmill)
             {
                 var operatorRoot=walkers[town.Workers.IndexOf(town.SawOperator(site))].Root;
                 var feet=houses[index].InverseTransformPoint(operatorRoot.position);
@@ -77,31 +47,6 @@ namespace Hills
                     Mathf.Abs(feet.x-BuildingModel.FeedPivot.x)>.09f || Mathf.Abs(feet.z+.806f)>.09f)
                     throw new Exception("Sawyer out of reach "+feet);
             }
-            if(site.Kind==Kind.FamilyCottage)
-            {
-                bool dry=show && !town.MoonUp && town.WeatherToday==Weather.Clear;
-                var towels=frame.Find("Washing");
-                if(towels) towels.gameObject.SetActive(dry);
-                else if(dry) HangWashing(frame,site,style);
-            }
-            if(child) child.gameObject.SetActive(show);
-            if(!show) return null;
-            var key=(site.Kind,style.colour,banked);
-            if(!trialYards.TryGetValue(key,out var mesh))
-            {
-                var model=new BuildingModel();
-                mesh=Keep(saw ? model.ChipTray() :
-                    model.YardFittings(site.Kind==Kind.FamilyCottage,style.colour-1,banked));
-                CheckYardBounds(mesh,site.Kind);
-                trialYards.Add(key,mesh);
-            }
-            if(!child)
-            {
-                var part=Draw("Yard trial",mesh,solidSurface,frame);
-                frame.GetComponent<MeshRenderer>().GetPropertyBlock(props);
-                part.SetPropertyBlock(props);
-            }
-            else child.GetComponent<MeshFilter>().sharedMesh=mesh;
             return mesh;
         }
     }
@@ -146,7 +91,7 @@ namespace Hills
                 for(int i=0;i<town.Sites.Count;i++)
                 {
                     if(town.Sites[i].Kind!=Kind.FamilyCottage) continue;
-                    var frame=world.RefreshTrialYard(i);
+                    var frame=world.InspectYard(i);
                     var cloth=world.HangingCloth(i);
                     if(!frame || (cloth!=null)!=(scene is 0 or 5)) throw new Exception("Drying in "+name);
                     if(shot==0 && !reduced)
@@ -204,7 +149,7 @@ namespace Hills
                 world.RotateMap(turn-world.Yaw);
                 Frame(house);
                 world.Refresh(0,true);
-                var fittings=world.RefreshTrialYard(home);
+                var fittings=world.InspectYard(home);
                 if(gable ? !fittings || fittings.name!="Banked wash line" : fittings!=null)
                     throw new Exception("Bank covered sill");
                 LandscapeView((gable ? "HillFamily" : "HillTurf")+turn+".jpg",Screen.width,Screen.height);
@@ -226,7 +171,7 @@ namespace Hills
                     var worker=town.SawOperator(site);
                     int half=worker.Timer/2;
                     world.Refresh(0,false);
-                    if(world.RefreshTrialYard(index)) throw new Exception("Chips before blade contact");
+                    if(world.InspectYard(index)) throw new Exception("Chips before blade contact");
                     SawyerTrial.Wait(town,()=>worker.Timer<=half,"halfway through cut");
                 }
                 if(shot==8) SawyerTrial.Wait(town,()=>site.MadeToday==2,"finish cut");
@@ -236,24 +181,24 @@ namespace Hills
             }
             else
             {
-                site.ResidentFaces=shot switch { 20=>0, 21=>12, 22=>1, _=>3 };
+                site.ResidentFaces=shot switch { <8 or 20=>0, 21=>12, 22=>1, _=>3 };
                 site.Furnished=shot>=16 && shot<20;
                 if(site.Furnished) angle=(shot-16)*90;
                 if(shot>=20) angle=family ? 45 : 0;
                 name=(family ? "Family" : "Turf")+(shot switch
                 {
-                    <8=>"Before", <16=>"After", <20=>"Table", 20=>"Empty", 21=>"Swap", 22=>"Solo", _=>"Return"
+                    <8=>"Vacant", <16=>"After", <20=>"Table", 20=>"Empty", 21=>"Swap", 22=>"Solo", _=>"Return"
                 });
             }
             world.RotateMap(angle-world.Yaw);
             Frame(site);
             // Settle the walk to the new station before freezing the camera sequence.
             world.Refresh(saw && shot%8==0 ? .4f : 0,!saw || shot>=8);
-            if(!saw && (world.CottageDetail(index)!=null)!=(shot!=20)) throw new Exception("Home occupancy");
-            if(saw && shot==0) LandscapeView("Bench0.jpg",Screen.width,Screen.height);
+            if(!saw && (world.CottageDetail(index)!=null)!=(shot>=8 && shot!=20)) throw new Exception("Home occupancy");
+            if(!saw && shot<8 && world.InspectYard(index)) throw new Exception("Fittings at vacant home");
             if(saw || shot>=8)
             {
-                var mesh=world.RefreshTrialYard(index);
+                var mesh=world.InspectYard(index);
                 if((mesh!=null)!=(saw ? shot<8 : shot!=20)) throw new Exception("Yard visibility");
                 if(!saw)
                 {
