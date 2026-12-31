@@ -38,3 +38,4 @@ The rear detour from (0,1) to (0,-3) takes 72 ticks, previously 67. Moved affect
 - [ ] 7. Expand real land, floor, access and furniture indexing at every bearing.
 - [ ] 8. Align exterior, preview, entrance, indoor foundation and surrounding props.
 - [ ] 9. Verify opening sites, routes, scenarios, replay, recovery and matched packaged views.
+- [ ] 10. Check first timber routing from the entrance and opening food deadlines.

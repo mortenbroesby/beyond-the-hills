@@ -9,3 +9,5 @@ For the concurrent decision 28 speed report compare the published simulation aga
 
 ## Full-size hall
 Grow to either side and behind the existing entrance, keeping the lane one tile ahead of the founding marker in all rotations. Keep the hero, workers, door approach, price, beds, rack capacity and clock at gameplay scale. Increase the shell width and height above the landing by 50% over the previous trial, with depth governed by the new room aspect. Share the scale with the cutaway foundation and smoke. Check neighbouring land, the starter village, restoration and scenario sites and revise affected routes and placements without reducing required clearances.
+
+The larger solid rear of the hall lengthens the first woodcutter trip if the mayor picks a yard directly behind it. Prefer a short trip from the actual door for the first timber yard. Keep the existing review cadence, labour, supper deadline and manual placement rules.

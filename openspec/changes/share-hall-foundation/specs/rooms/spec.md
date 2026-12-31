@@ -24,3 +24,7 @@ The hall SHALL retain one foundation design across personal entry, inspection an
 - **WHEN** a resident walks through the enlarged hall and returns outside
 - **THEN** the outside building is approximately one and a half times the earlier width, height and depth, the steps meet the same floor and the door remains reachable
 - **AND** recovery preserves furniture on the extended floor without increasing stock or housing capacity
+
+#### Scenario: Supplies around the longer walls
+- **WHEN** a mayor lays out the first timber yard beside the enlarged hall
+- **THEN** the approach from the door influences site choice and the established opening checks still provide shelter by dawn and bread for the second supper
