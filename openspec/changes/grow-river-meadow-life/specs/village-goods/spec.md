@@ -168,3 +168,7 @@ The village SHALL retain the assigned work, timber and equipment through grid ch
 #### Scenario: Inspect interrupted work
 - **WHEN** a player opens the drive panel after losing power
 - **THEN** a staffed treadle identifies who continues the cut and an interrupted feeder shows how much work is held and how to resume
+
+#### Scenario: Inspect the same batch
+- **WHEN** a player checks a staffed drive during a cut
+- **THEN** the panel uses the motor speed of this batch and shows the operator even after the motor has been removed between jobs
