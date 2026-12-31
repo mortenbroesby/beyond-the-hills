@@ -32,3 +32,7 @@ Chrome startup recovery passed with both banks in view at six sizes, including r
 - [x] Verify that only the halo flickers at the lamp and the separate bank fireflies remain.
 
 Chrome recovery now asserts that flicker is the sole animation at the lamp while independent fireflies wander. Verified the preview in both phone orientations and on desktop, with no animations in reduced motion.
+
+## Continuous phone sky
+- [ ] Reproduce the moving cut with the real painting and add a browser regression check.
+- [ ] Feather the aurora, inspect tall phone, landscape and desktop, and check rotation, reduced motion and retry.

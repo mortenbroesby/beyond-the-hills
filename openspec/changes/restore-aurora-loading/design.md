@@ -9,3 +9,6 @@ Reduce the reach and peak opacity of the added halo so the rim and handle stay l
 
 ## Scattered fireflies
 Use small warm fireflies in the existing cover layer, with separate placements for the two paintings. Stagger brightness and motion near the trees, river and bridge, clear of the traveller and loading controls. Keep only the soft flicker in the lamp. Remove the three sparks from the glass. Hide all fireflies under reduced motion.
+
+## Continuous phone sky
+At the 30% viewport join the top crop samples 20% of the original cover, matching the base crop shifted 10%. The animated copy is translated and brightened, so its pixels cannot be cut there. Feather the moving copy to full transparency above the join. Compare the brightest phase with the dimmest across the join, and confirm motion remains above. Keep the wide and shorter crops unchanged.
