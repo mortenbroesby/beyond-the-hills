@@ -501,12 +501,19 @@ namespace Hills
             for(int i=0;i<town.LeadCount;i++)
             {
                 var place=town.Lead(i);
-                if(!town.AtSecret(place.Kind) || (place.Kind!=Secret.Ruins && town.ClaimedSecret(place.Kind) &&
-                    !(place.Kind==Secret.Chest && town.OpenMeadow && !town.ToolSalvaged))) continue;
+                bool pass=place.Kind==Secret.Lookout && town.AtPass;
+                if(!pass && !town.AtSecret(place.Kind)) continue;
+                bool salvage=place.Kind==Secret.Chest && town.OpenMeadow && !town.ToolSalvaged;
+                if(!pass && !salvage && place.Kind!=Secret.Ruins && town.ClaimedSecret(place.Kind)) continue;
                 if(available && WorkKey(x)) return;
+                if(place.Kind==Secret.Lookout && available)
+                {
+                    x=DockLeft+DockWidth-232;
+                    y=(WideDock ? H-80 : Mathf.Min(H-150,KitAction.y))-102;
+                }
                 Card(x,y,232,96);
-                Label(x+5,y+5,222,31,Mystery(place.Kind),17,true,Gold);
-                if(Button(x+9,y+42,214,place.Kind==Secret.Cabin ? "Inspect door" :
+                Label(x+5,y+5,222,31,pass ? "Rowan Pass" : Mystery(place.Kind),17,true,Gold);
+                if(Button(x+9,y+42,214,pass ? "Inspect pass" : place.Kind==Secret.Cabin ? "Inspect door" :
                     place.Kind==Secret.Ruins ? "Inspect ruins" : place.Kind==Secret.Chest ? "Inspect treasure" : place.Kind==Secret.Rune ? "Read carving" : "Explore",true)) ReadRumour(i);
                 return;
             }

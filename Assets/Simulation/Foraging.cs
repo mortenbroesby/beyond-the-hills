@@ -143,8 +143,8 @@ namespace Hills
                 case Secret.Orchard: AppleSeedling=true; break;
                 case Secret.Falls: SilverFly=true; break;
                 case Secret.Lookout:
-                    var tower=SecretAt(kind);
-                    Reveal(tower.X+Math.Sign(tower.X)*12,tower.Z,15);
+                    var end=PassEnd();
+                    Reveal(end.x,end.z,15);
                     LookoutSurveyed=true;
                     break;
                 default: return false;
