@@ -180,7 +180,7 @@ namespace Hills
                     Label(r.x,r.y+44,114,29,name,17,true,Gold);
                     return ActionAt(r,name);
                 }
-                if(Tile(0,MapCommand.Build,"Build"))
+                if(Tile(0,MapCommand.Build,WalkingHud && visit.House.PersonalHome ? "Cabin" : "Build"))
                 {
                     if(WalkingHud) { trailPage=TrailPage.Walk; StartChestPlan(); }
                     else if(town.SoloJourney) trailPage=TrailPage.Camp;
@@ -207,7 +207,7 @@ namespace Hills
                 }
                 else
                 {
-                    if(Row(0,"Tools",WalkingHud ? "Chest building and exit" : "Land, fishing and village life",MarkArt.Tools)) { DismissActions(); orders=true; return; }
+                    if(Row(0,"Tools",WalkingHud ? visit.House.PersonalHome ? "Cabin and exit" : "Chest building and exit" : "Land, fishing and village life",MarkArt.Tools)) { DismissActions(); orders=true; return; }
                 }
                 if(locate && Button(x+(stories ? 248 : 130),H-71,stories ? 112 : 230,"Find Runa",size:16,h:50))
                 {

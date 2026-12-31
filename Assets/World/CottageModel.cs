@@ -81,7 +81,8 @@ namespace Hills
         }
 
         static (Color floor,Color trim) RoomColours(RoomVisit room) =>
-            VillageHall(room) ? (Dye(0xc89359),Red) : (Dye(0xae764b),Dye(0xa37741));
+            room.House.IsHome ? HomeColours(room) : VillageHall(room) ? (Dye(0xc89359),Red) :
+            (Dye(0xae764b),room.House.Kind==Kind.Windmill ? Dye(0xa37741) : ServicePaint(room.House.Kind));
 
         internal Mesh RoomStation(RoomVisit room)
         {
@@ -107,7 +108,10 @@ namespace Hills
         internal Mesh RoomEquipment(RoomVisit room)
         {
             if(VillageHall(room)) HallStation();
-            else MillStation();
+            else if(room.House.Kind==Kind.Windmill) MillStation();
+            else if(room.House.CabinFurnished) HomeStation();
+            else if(room.House.IsHome) return null;
+            else ServiceStation(room.House.Kind);
             return Join("Permanent work area");
         }
 
@@ -152,6 +156,7 @@ namespace Hills
                 CutawaySill(x,z);
             }
             if(room.House.Kind==Kind.Windmill) MillHatch();
+            if(room.House.IsHome) HomeFloor(room,x,z);
             EntryRug(0,.29f-z,colours.trim);
             return Join("Room floor");
         }
@@ -171,7 +176,9 @@ namespace Hills
         internal Mesh RoomWall(RoomVisit room,int side)
         {
             float half=(side%2==0 ? room.Width : room.Rows)*.25f;
-            return VillageHall(room) ? HallWall(side,half) : MillWall(side,half);
+            if(room.House.IsHome) return HomeWall(room,side,half);
+            if(VillageHall(room)) return HallWall(side,half);
+            return room.House.Kind==Kind.Windmill ? MillWall(side,half) : ServiceWall(room.House.Kind,side,half);
         }
     }
 }

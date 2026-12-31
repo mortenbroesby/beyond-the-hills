@@ -1236,8 +1236,8 @@ namespace Hills
             {
                 SelectSite(8,true);
                 var bakery=SelectedSite;
-                PressOrder(MapCommand.Inside,"Manage");
-                if(panel!=Panel.Room || !world.View.enabled || !villageRoom || visit?.House!=bakery || bakery.Kind!=Kind.Bakery)
+                PressOrder(MapCommand.Inside,"Inside");
+                if(panel!=Panel.Room || world.View.enabled || !villageRoom || visit?.House!=bakery || bakery.Kind!=Kind.Bakery)
                     throw new Exception("Portrait door missed the bakery");
                 Shot("BakeryServices");
             }

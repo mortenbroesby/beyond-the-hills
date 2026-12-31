@@ -49,7 +49,7 @@ namespace Hills
 
         readonly Transform[] furniture=new Transform[RoomVisit.Limit];
         readonly Vector4[] footprints=new Vector4[RoomVisit.Limit];
-        Mesh storeMesh,chestMesh;
+        Mesh storeMesh,chestMesh,bedMesh;
         readonly Transform[] roomWalls=new Transform[4];
         Camera inside;
         Material boards,equipment;
@@ -62,9 +62,9 @@ namespace Hills
         float HalfWidth => layout.Width*.25f;
         float HalfDepth => layout.Rows*.25f;
         Vector3 RoomPoint(int cell) => new Vector3(
-            cell%layout.Width-layout.Width/2,0,layout.Rows/2-cell/layout.Width)*.5f;
+            cell%layout.Width-(layout.Width-1)*.5f,0,(layout.Rows-1)*.5f-cell/layout.Width)*.5f;
         Vector3 CentreOfPiece(int cell,Furnishing item) =>
-            RoomPoint(cell)+new Vector3(.25f,0,0);
+            RoomPoint(cell)+new Vector3(.25f,0,item==Furnishing.Bed ? -.5f : 0);
         public Vector2 RoomPixel(int cell) => inside.WorldToScreenPoint(interior.position+RoomPoint(cell));
 
 
@@ -79,9 +79,9 @@ namespace Hills
                 var item=room.ItemAt(cell);
                 if(item==Furnishing.None) continue;
                 // Other rooms retain their generous target around the smaller chest.
-                bool small=!BuildingModel.VillageHall(room);
+                bool small=item!=Furnishing.Bed && !BuildingModel.VillageHall(room);
                 var bounds=small ?
-                    new Bounds(new Vector3(0,.26f,0),new Vector3(.826f,.486f,.615f)) : chestMesh.bounds;
+                    new Bounds(new Vector3(0,.26f,0),new Vector3(.826f,.486f,.615f)) : item==Furnishing.Bed ? bedMesh.bounds : chestMesh.bounds;
                 var scale=small ? Vector3.one*.76f : PieceScale(item);
                 bounds.center=interior.position+CentreOfPiece(cell,item)+Vector3.Scale(bounds.center,scale);
                 bounds.size=Vector3.Scale(bounds.size,scale);
@@ -94,6 +94,7 @@ namespace Hills
 
         Vector3 PieceScale(Furnishing item)
         {
+            if(item==Furnishing.Bed) return Vector3.one;
             // Restore chest width relative to the visitor. Keep the hinge plane uniform
             // and the closed chest inside its single half-unit row.
             if(BuildingModel.VillageHall(layout)) return new Vector3(1.04f,.84f,.84f);
@@ -138,6 +139,7 @@ namespace Hills
                 wall.localRotation=Quaternion.Euler(0,i*90,0);
                 roomWalls[i]=wall;
             }
+            bedMesh=Keep(new BuildingModel().HouseholdBed());
             chestMesh=Keep(new BuildingModel().PersonalChest());
             storeMesh=Keep(new BuildingModel().PersonalChest(shared:true));
             chestBox=Keep(new BuildingModel().PersonalChest(boxOnly:true));
@@ -161,13 +163,9 @@ namespace Hills
             part.gameObject.SetActive(model!=null);
         }
 
-        public void ShowRoom(Worker worker,RoomVisit room,bool reduced)
+        public void FitRoom()
         {
-            float resume=closing && worker!=null && room.House==layout.House ? opening : 0;
-            if(closing) ShowOutside();
-            if(!interior) BuildRoom();
-            ResetCover();
-            layout=room;
+            var room=layout;
             SetModel(floor,new BuildingModel().RoomFloor(room));
             SetModel(station,room.HasStation ? new BuildingModel().RoomStation(room) : null);
             station.localPosition=Vector3.forward*(HalfDepth-1);
@@ -178,8 +176,19 @@ namespace Hills
             {
                 var wall=roomWalls[i];
                 SetModel(wall,new BuildingModel().RoomWall(room,i));
+                wall.gameObject.SetActive(Vector3.Dot(inside.transform.forward,wall.forward)>.0001f);
                 wall.localPosition=wall.forward*(i%2==0 ? HalfDepth : HalfWidth);
             }
+        }
+
+        public void ShowRoom(Worker worker,RoomVisit room,bool reduced)
+        {
+            float resume=closing && worker!=null && room.House==layout.House ? opening : 0;
+            if(closing) ShowOutside();
+            if(!interior) BuildRoom();
+            ResetCover();
+            layout=room;
+            FitRoom();
             interior.gameObject.SetActive(true);
             View.enabled=false;
             roomYaw=Yaw-(BuildingModel.Cutaway(room) ? 90f*room.House.Facing : 0);
@@ -199,7 +208,7 @@ namespace Hills
                 doorFacing=FacingRotation(room.House.Facing);
                 roomOrigin=BuildingModel.VillageHall(room)
                     ? Ground(room.House.X,room.House.Z)+doorFacing*BuildingModel.HallDatum
-                    : approachFeet-doorFacing*RoomPoint(room.Door)*CutawayUnit;
+                    : approachFeet-doorFacing*RoomPoint(room.Feet)*CutawayUnit;
                 thresholdFeet=Quaternion.Inverse(doorFacing)*(approachFeet-roomOrigin)/CutawayUnit;
                 // Enter can also be chosen from beside or behind the hall. Start
                 // those visits at the door instead of walking through a side wall.
@@ -250,7 +259,8 @@ namespace Hills
                 actor.Weight=roomWeight;
                 actor.Run=roomRun;
             }
-            if(layout.Feet!=layout.Door) { ShowOutside(); return; }
+            if(layout.House.IsHome) ShowChildren();
+            if(!layout.IsDoor(layout.Feet)) { ShowOutside(); return; }
             // Recover the centre on the terrain at the current camera bearing.
             var pixel=View.WorldToScreenPoint(hallView.transform.position+hallView.transform.forward*105+approachOffset);
             var ground=GroundAt(pixel);
@@ -278,6 +288,7 @@ namespace Hills
         public void ShowOutside()
         {
             ResetCover();
+            if(layout!=null && layout.House.IsHome) ShowChildren();
             CloseHall();
             View.enabled=true;
             interior.gameObject.SetActive(false);
@@ -320,7 +331,7 @@ namespace Hills
                 if(item==Furnishing.Store || (item==Furnishing.Chest && room.Ruin==null))
                     chestCells[used]=cell;
                 var piece=furniture[used];
-                var model=item==Furnishing.Store ? storeMesh : chestMesh;
+                var model=item==Furnishing.Bed ? bedMesh : item==Furnishing.Store ? storeMesh : chestMesh;
                 var filter=piece.GetComponent<MeshFilter>();
                 if(filter.sharedMesh!=model) filter.sharedMesh=model;
                 piece.localScale=PieceScale(item);

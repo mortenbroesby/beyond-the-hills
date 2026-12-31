@@ -17,8 +17,7 @@ namespace Hills
         float hallBearing,hallExtent;
         Vector2 hallAnchor;
         Vector3 roomOrigin,thresholdFeet,approachOffset;
-        Vector3 WalkingPoint(int cell) => cell==layout.Door && roomWalker.gameObject.activeSelf &&
-            BuildingModel.Cutaway(layout) ? thresholdFeet : RoomPoint(cell);
+        Vector3 WalkingPoint(int cell) => cell==layout.Door && BuildingModel.VillageHall(layout) && roomWalker.gameObject.activeSelf ? thresholdFeet : RoomPoint(cell);
 #if VALLEY_PROOF
         public bool LiveValleyVisible => hallView && hallView.enabled && !hallImage &&
             inside.clearFlags==(opening==1 ? CameraClearFlags.Depth : CameraClearFlags.Nothing) && !hallGround.enabled &&
@@ -141,7 +140,7 @@ namespace Hills
             float across=HalfWidth*CutawayUnit+.32f,along=HalfDepth*CutawayUnit+.55f;
             void Check(Transform root)
             {
-                if(!root || !root.gameObject.activeInHierarchy) return;
+                if(!root || root.parent==interior || !root.gameObject.activeInHierarchy) return;
                 var p=inverse*(root.position-roomOrigin);
                 if((Abs(p.x)>across || Abs(p.z)>along) &&
                     (p-thresholdFeet*CutawayUnit).sqrMagnitude>1.8f*1.8f) return;
@@ -286,6 +285,7 @@ namespace Hills
                 hallFire.localScale=new Vector3(.91f,.64f,1);
             }
             bool hall=BuildingModel.VillageHall(room);
+            bool fitted=!hall && room.House.Kind!=Kind.Windmill;
             if(hall) ShowHallLogs();
             hallGround.enabled=!roomWalker.gameObject.activeSelf;
             hallFire.gameObject.SetActive(hall);
@@ -300,6 +300,15 @@ namespace Hills
                 float horizontal=Size*View.aspect*.6f;
                 float x=Clamp(hallAnchor.x,-horizontal,horizontal);
                 float y=Clamp(hallAnchor.y,-Size*.5f,Size*.5f);
+                if(fitted)
+                {
+                    // Ease away from a panned approach without losing the walker near a side door.
+                    var position=roomWalker.localPosition-Vector3.up*.6f;
+                    float ease=SmoothStep(0,1,opening);
+                    float limit=Size*inside.aspect*.38f;
+                    x=Lerp(x,Clamp(Vector3.Dot(position,camera.right)*CutawayUnit,-limit,limit),ease);
+                    y=Lerp(y,Clamp(Vector3.Dot(position,camera.up)*CutawayUnit,-Size*.36f,Size*.36f),ease);
+                }
                 var focus=roomWalker.localPosition-(camera.right*x+camera.up*y)/CutawayUnit;
                 camera.localPosition=focus-camera.forward*12;
                 LiveApproach(room,focus,facing);
@@ -310,7 +319,7 @@ namespace Hills
             if(hall) inside.orthographicSize=Max(6.14f,inside.orthographicSize);
             float h=inside.orthographicSize,w=h*inside.aspect;
             FitBackdrop(hallGround);
-            float scale=Min(.5f,768f/Max(inside.pixelWidth,inside.pixelHeight));
+            float scale=Min(.5f,(fitted ? 128f : 768f)/Max(inside.pixelWidth,inside.pixelHeight));
             int width=Max(1,RoundToInt(inside.pixelWidth*scale)),height=Max(1,RoundToInt(inside.pixelHeight*scale));
             if(hallImage && (hallImage.width!=width || hallImage.height!=height)) ReleaseHallImage();
             if(hallImage && hallImage.IsCreated() && framedHall==room.House && hallExtent==h && hallBearing==roomYaw && hallNight==town.MoonUp) return;
@@ -322,6 +331,7 @@ namespace Hills
             var rotation=facing*inside.transform.rotation;
             var centre=Ground(room.House.X,room.House.Z)+facing*new Vector3(0,.12f,BuildingModel.HallCentre);
             var ground=hallGround.sharedMaterial;
+            ground.SetFloat("_Shade",fitted ? 1 : 0);
             var right=rotation*Vector3.right;
             var front=rotation*Vector3.forward;
             var up=rotation*Vector3.up;
