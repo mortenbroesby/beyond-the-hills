@@ -254,7 +254,7 @@ namespace Hills
             { town.SetBedGoal(0); growthSpace=HousingSpace.None; }
         }
 
-        const int HeatPage=5, ReadinessPage=6; // Pages 2–4 hold additional diners.
+        const int HeatPage=5, ReadinessPage=6, TimberPage=7; // Pages 2–4 hold additional diners.
 
         bool nextThree;
 
@@ -306,11 +306,19 @@ namespace Hills
             Label(x,y+262,width,30,gap!="" ? "Still needed · "+gap :
                 town.Beds<town.Villagers ? "Build a home with enough beds." : "Current needs covered.",16,true,Gold);
             float third=(width-8)/3;
+            float timberWidth=town.HallReady ? third+12 : 0;
+            if(timberWidth>0 && Button(x+width-timberWidth,y+303,timberWidth,"Timber",size:16))
+            {
+                timberChoice=TimberChoice.Home;
+                page=TimberPage;
+                return;
+            }
+            float remaining=width-(timberWidth>0 ? timberWidth+6 : 0);
             if(Personal)
             {
                 var w=town.Workers[town.Controlled];
                 int bread=w.Count(Good.Bread), logs=w.Count(Good.Log);
-                Label(x,y+302,width,40,$"In your pack · {Loaves(bread)} · {Logs(logs)}",16);
+                Label(x,y+302,remaining,44,$"Pack · {Loaves(bread)} · {Logs(logs)}",15);
                 if(Button(x,y+366,third,"Seasons",size:15)) { Back(); return; }
                 if(!town.AtHall)
                 {
@@ -321,7 +329,7 @@ namespace Hills
                 if(Button(x+2*third+8,y+366,third,"Give 1 log",true,logs>0,15)) town.Transfer(Good.Log,false);
                 return;
             }
-            if(Button(x,y+303,width,"Bread report",true,size:16))
+            if(Button(x,y+303,remaining,"Bread report",true,size:16))
             { OpenBread(); breadOrigin=Panel.Daily; return; }
             if(Button(x,y+366,third,"Seasons",size:15)) { Back(); return; }
             if(Button(x+third+4,y+366,third,"Winter fires",size:14)) page=HeatPage;
@@ -532,6 +540,7 @@ namespace Hills
 
         void DayReport(float x,float y,float width)
         {
+            if(page==TimberPage) { TimberReport(x,y,width); return; }
             if(page==ReadinessPage) { ReadinessReport(x,y,width); return; }
             if(page==HeatPage) { HeatingReport(x,y,width); return; }
             if(page==1) { SeasonReport(x,y,width); return; }

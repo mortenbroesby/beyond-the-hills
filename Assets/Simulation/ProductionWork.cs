@@ -92,15 +92,17 @@ namespace Hills
             return --w.Timer<=0;
         }
 
+        internal static int PlankYield(StudyRules studies,int millGifts) =>
+            ProductionCatalog.Batch(Good.Plank).Yield+(studies.Learned(Study.Sawing) ? 1 : 0)+(millGifts>0 ? 1 : 0);
+
         internal static int Output(Site s,Good product,StudyRules studies,int millGifts,Fitting fitting,bool richStone)
         {
+            if(product==Good.Plank) return PlankYield(studies,millGifts);
             int units=ProductionCatalog.Batch(product).Yield;
             if(richStone && product==Good.Stone) units++;
-            if((product==Good.Plank && studies.Learned(Study.Sawing)) ||
-                (product==Good.Stone && fitting==Fitting.Gold) ||
+            if((product==Good.Stone && fitting==Fitting.Gold) ||
                 (product==Good.Flour && studies.Learned(Study.Milling))) units++;
             if(product==Good.Bread && studies.Learned(Study.BatchBaking) && s.NextBreadBonus) units++;
-            if(product==Good.Plank && millGifts>0) units++;
             return units;
         }
 

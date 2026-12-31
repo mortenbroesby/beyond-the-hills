@@ -58,7 +58,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 ## M6 · A winter worth planning for (16–20, 22–24)
 
 - [ ] 6.1 As mayor I can compare competing uses of timber.
-  - [ ] 6.1.1 Offer homes, sawmill expansion, bridge, winter fuel and a merchant bid against one finite stock. Forecast effects before confirmation.
+  - [x] 6.1.1 Offer homes, sawmill expansion, bridge, winter fuel and a merchant bid against one finite stock. Forecast effects before confirmation.
   - [ ] 6.1.2 Play two different winters from identical stock. Check seasonal demand, missed meals, heating, prices and recovery without double spending.
 - [ ] 6.2 As a planner I can resolve a bottleneck several ways.
   - [ ] 6.2.1 Compare carts, congestion, skilled labour and road investment on matched routes.
@@ -797,3 +797,18 @@ The action sits along the right side of the control bar and choices inside the j
 **Views.** Compare [0°](../../../captures/Snowstead/Snow0.jpg), [45°](../../../captures/Snowstead/Snow45.jpg), [90°](../../../captures/Snowstead/Snow90.jpg), [135°](../../../captures/Snowstead/Snow135.jpg), [180°](../../../captures/Snowstead/Snow180.jpg), [225°](../../../captures/Snowstead/Snow225.jpg), [270°](../../../captures/Snowstead/Snow270.jpg) and [315°](../../../captures/Snowstead/Snow315.jpg). At 390×844, 844×390 and 1280×720 check the contextual action above the dock, centred choice card and `dock` before and after founding. On phones the joystick stays at the lower left through rest, drag and release. These were Mac windows. No hardware phone or Web run.
 
 **5.2 acceptance.** Replay all six places on this build at 1280×720 from both starts. Compare sight or stone at the [circle](#stone-circle--521-and-522), seeds or remedies in [Violet Wood](#violet-wood--521-and-522), supper or faster fishing at [Reedbank](#reedbank--521-and-522), timber or a crossing at [Alder Ford](#alder-ford--521-and-522), loaves or knowledge at [Birch Abbey](#birch-abbey--521-and-522) and logs or winter growth at Snowstead. Each route includes a seasonal return. Repeat `bridge-margin`, `role-tab` and `recovery`.
+
+### Timber comparison · 6.1.1
+
+- [x] Timber 1 Forecast all five uses from the same public stock. Test held and carried materials, heating, changing prices and recovery.
+- [x] Timber 2 Link Readiness to five selectable alternatives and the existing action destinations. Check Back, live eligibility and no implicit orders.
+- [x] Timber 3 Follow the normal village opening and a matched autumn save in the packaged player. Compare three layouts, role changes, dock anchors and actual confirmations.
+- [x] Timber 3a Restore the Easy winter regression on its original crossing and replay through the final supper.
+
+**Timber 1.** Run `dotnet run -c Release --project Tests -- --timber-plan`. Four starting planks cover the two protected suppliers. The cottage or bridge would leave one plank missing. Compare staged and travelling planks and keep Runa’s pack and woodcutter racks outside shared stores. With six shared logs and two needed per supper, selling one leaves two warm nights instead of three. Walk to the post on day nine. Two bonus sales pay two coins each, two ordinary sales pay one each. Restore after each trade, reject a fifth and check the next morning.
+
+**Timber 2–3.** In Unity 6000.3.31f1 ProofMac run `timber-plan` with hints off. Start a Normal village, choose I’ll build and select the hall. Meals and homes → Seasons → [Readiness](../../../captures/TimberChoices/Readiness.jpg) → [Timber](../../../captures/TimberChoices/Opening.jpg). Check [empty stores](../../../captures/TimberChoices/Empty.jpg) and Back. For comparison the proof stages day 36, seven planks, three shared logs and heating on. Reload that save before each option. Compare the [cottage](../../../captures/TimberChoices/Home.jpg), [sawmill](../../../captures/TimberChoices/Mill.jpg) and [crossing](../../../captures/TimberChoices/Crossing.jpg). Use the placement handler to confirm each and finish the work. [Heating](../../../captures/TimberChoices/Fires.jpg) protects all three logs, stopping it releases three for workshops. [Check the bid](../../../captures/TimberChoices/Bid.jpg), walk to the post, reopen through the [personal clock](../../../captures/TimberChoices/AtPost.jpg) and sell one log. [After reloading](../../../captures/TimberChoices/Sold.jpg) the village has two logs, two more coins and three sales left. Runa keeps her pack.
+
+Inspect the bound village book and footer at 390×844, 844×390 and 1280×720. In `dock`, compare the lower-left phone joystick base before and after founding through rest, drag and release. These were Mac windows. No hardware phone or Web run. Contrasting full winters remain in 6.1.2.
+
+**Timber 3a.** The workshop fixture moved the starting crossing and switched Easy to Normal. Run `winter` with the original Easy opening and verify the mode and crossing after restoring a cold night. All three Mac sizes showed zero of two logs burned with no penalty, the personal loaf and log gifts, full readiness and the final supper served. Desktop `seasons`, `firewood` and `timber-plan` passed again.

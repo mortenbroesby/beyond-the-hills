@@ -76,7 +76,7 @@ namespace Hills
             Panorama(panel switch { Panel.Suppers=>Vista.Inn, Panel.Power or Panel.Mine=>Vista.Smith, Panel.Trades=>Vista.Fire, _=>Vista.Meadow },new Rect(x+6,y+6,width-12,banner));
             if(Dismiss(new Rect(x+width-54,y+9,44,44),"×")) { Back(); return; }
             string title=panel switch {
-                Panel.Daily=>page==HeatPage ? "Winter fires" : page==ReadinessPage ? "Readiness" :
+                Panel.Daily=>page==TimberPage ? "Timber choices" : page==HeatPage ? "Winter fires" : page==ReadinessPage ? "Readiness" :
                     page==1 ? "Seasons" : "Daily life",
                 Panel.Families=>page==1 ? "Households" : "Families", Panel.Growth=>"Housing goals",
                 Panel.Suppers=>benefitWorker!=null ? "Work benefits" : showComfort ? "Home & table" : "Suppers",

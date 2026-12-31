@@ -335,6 +335,7 @@ namespace Hills
                 return;
             }
             if(panel==Panel.Families) { Open(Panel.Daily); return; }
+            if(panel==Panel.Daily && page==TimberPage) { page=ReadinessPage; return; }
             if(panel==Panel.Daily && (page==HeatPage || page==ReadinessPage)) { page=1; return; }
             if(panel==Panel.Daily && page==1) { page=0; return; }
             if(panel==Panel.Room && gardenPage) { gardenPage=false; return; }

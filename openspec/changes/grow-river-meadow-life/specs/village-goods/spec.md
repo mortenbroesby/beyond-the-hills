@@ -91,3 +91,27 @@ The player SHALL be able to identify a live delivery from either the person or t
 - **WHEN** a collected sack returns to the hall after its destination closes and the player restores that build’s checkpoint
 - **THEN** the route keeps the original producer number even if another building occupies its coordinates
 - **AND** depositing the load clears that history before another job
+
+### Requirement: Compare five uses of timber
+
+A player SHALL be able to compare a cottage, sawmill expansion, bridge, winter fuel and a merchant bid from one live village inventory before choosing a commitment.
+
+#### Scenario: Assess a finite pile
+- **WHEN** a player reviews the alternatives with a timber reserve and active construction
+- **THEN** the book separates logs, planks and stone from personal cargo and shows each project's cost and remaining balance or shortfall
+- **AND** staged and carried supplies do not count twice, a first mill can use its reserve, and a bridge still requires an available plank
+
+#### Scenario: Keep warm or sell
+- **WHEN** a player compares the current merchant bid to keeping a log
+- **THEN** the book shows the live price and remaining sales, warm nights before and after the potential sale and the workshop supply with heating
+- **AND** changing day, stock, price, heating or remaining sales changes the comparison without spending anything
+
+#### Scenario: Act through the world
+- **WHEN** a player reviews, switches rows, leaves or continues to a destination
+- **THEN** preview alone never places, dispatches, heats or sells
+- **AND** the existing placement, two-tile bridge clearance, heating and in-person trading rules govern confirmation
+
+#### Scenario: An Easy winter without logs
+- **WHEN** the Readiness journey starts on Easy and restores after supper with no logs
+- **THEN** the original Easy crossing remains, the report records unmet demand and cold does not penalise work
+- **AND** delivering food and fuel before the last supper still warms the homes once
