@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using Hills;
 
+if(args.Contains("--sawyer")) { SawyerChecks.Run(); return; }
 if(args.Contains("--mill-queue")) { MillQueueChecks.Run(); return; }
 if(args.Contains("--timber-plan")) { TimberPlanChecks.Run(); return; }
 if(args.Contains("--snowstead")) { SnowChecks.Run(); return; }
@@ -84,6 +85,7 @@ RoomOrderChecks.Run();
 if(args.Contains("--room-orders")) return;
 RiverReachChecks.Run();
 HarbourChecks.Run();
+SawyerChecks.Run();
 MillQueueChecks.Run();
 TimberPlanChecks.Run();
 SnowChecks.Run();

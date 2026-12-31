@@ -254,13 +254,20 @@ namespace Hills
             Label(x+55,y+5,270,39,mill.Feeder ? "Automatic sawmill" : "Sawmill drive",23,true,Cream,titleFont);
             bool linked=town.PowerGrid().Nearest(mill.X,mill.Z).HasValue;
             string drive=town.MillBank(mill.X,mill.Z,mill.Facing)==0 ? "Treadle" : "Waterwheel";
-            string status=!mill.Motor ? "Fit a motor for twice hand speed" :
-                mill.Suspended ? "Suspended" :
+            var sawyer=mill.Feeder ? null : town.SawOperator(mill);
+            float ratio=town.MotorSpeed(mill);
+            bool powered=ratio>1;
+            bool held=mill.Feeder && !mill.Suspended && mill.FeedTicks>0 && !powered;
+            int progress=100*mill.FeedTicks/Town.FeedDuration;
+            string status=mill.Suspended ? "Suspended" :
                 mill.Feeder ? mill.ReadyCount>0 ? "Waiting for plank collection" :
-                    mill.Logs==0 ? "Waiting for logs" : town.MotorRunning(mill) ?
-                    $"Feeding saw · {100*mill.FeedTicks/Town.FeedDuration}%" :
+                    mill.Logs==0 ? "Waiting for logs" : powered ?
+                    $"Feeding saw · {progress}%" :
+                    held ? $"No power · Cut held at {progress}%" :
                     town.NeedsFeederPower(mill) ? "Waiting for power" : "Check target and storage" :
-                town.MotorRunning(mill) ? "Motor running · 2× hand speed" :
+                powered ? $"{sawyer.Name} · Motor {ratio:0.#}×" :
+                sawyer!=null ? $"{sawyer.Name} · "+(sawyer.SawBoost==0 ? "Millwrights" : drive+" only") :
+                !mill.Motor ? "Fit a motor for powered cutting" :
                 town.RiverCraft==RegionalCraft.Millwrights ? "Millwrights · Motor on standby" :
                 !linked ? drive+" · No connection" :
                 town.PowerAt(mill.X,mill.Z).Generation==0 ? drive+" · No supply" :
@@ -272,7 +279,7 @@ namespace Hills
             Rule(x+12,y+168,312);
             string issue=mill.Motor ? town.FeederIssue(mill,mill.Feeder) : town.MotorIssue(mill,false);
             Label(x+4,y+172,328,26,mill.Motor ? "Feeder · 2 gears + 1 brass + 1 wire" : "Motor · 1 gear + 1 wire",16,true);
-            Label(x+4,y+199,328,28,issue ?? (mill.Motor ? "No operator · Haulers still required" : "An operator can work without power"),15);
+            Label(x+4,y+199,328,28,held ? "Restore power to finish this log" : issue ?? (mill.Motor ? "No operator · Haulers still required" : "An operator can work without power"),15);
             if(Button(x+10,y+232,316,mill.Feeder ? "Recover feeder" : mill.Motor ? "Install feeder" : "Install motor",true,issue==null,16))
             {
                 if(mill.Motor) town.ChangeFeeder(mill,mill.Feeder);

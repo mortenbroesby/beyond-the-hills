@@ -60,9 +60,9 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 - [x] 6.1 As mayor I can compare competing uses of timber.
   - [x] 6.1.1 Offer homes, sawmill expansion, bridge, winter fuel and a merchant bid against one finite stock. Forecast effects before confirmation.
   - [x] 6.1.2 Play two different winters from identical stock. Check seasonal demand, missed meals, heating, prices and recovery without double spending.
-- [ ] 6.2 As a planner I can resolve a bottleneck several ways.
+- [x] 6.2 As a planner I can resolve a bottleneck several ways.
   - [x] 6.2.1 Compare carts, congestion, skilled labour and road investment on matched routes.
-  - [ ] 6.2.2 Power a sawmill, follow released labour to another job and interrupt the grid. Check stock conservation and safe manual recovery.
+  - [x] 6.2.2 Power a sawmill, follow released labour to another job and interrupt the grid. Check stock conservation and safe manual recovery.
 
 ## M7 · A civilisation with a history (07–09, 13, 15, 25)
 
@@ -89,7 +89,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 - [x] M3 accepted
 - [ ] M4 accepted
 - [x] M5 accepted
-- [ ] M6 accepted
+- [x] M6 accepted
 - [ ] M7 accepted
 - [ ] M8 accepted
 - [ ] Entire epic implemented, integrated, verified and accepted. No deferred story counts as complete.
@@ -855,7 +855,17 @@ Mac windows at 1280×720, 390×844 and 844×390 passed. Desktop `bridge-margin` 
 
 ### A sawyer off the grid · 6.2.2
 
-- [ ] Power 1 Compare the sawyer and feeder through outage, checkpoint, reconnection, hauling, refunds and manual finish. Follow the released worker to another job.
-- [ ] Power 2 Walk both paths in the packaged player with ordinary power and staffing controls. Inspect the work, compare stock and verify M6.
-- [ ] Power 3 Distinguish hand fallback from held feeder progress in the drive panel. Inspect both after restore at three sizes with the surrounding controls.
-- [ ] Power 3a Check the operator after disassembly, active drive ratios and uninterrupted timer across disconnect and reload.
+- [x] Power 1 Compare the sawyer and feeder through outage, checkpoint, reconnection, hauling, refunds and manual finish. Follow the released worker to another job.
+- [x] Power 2 Walk both paths in the packaged player with ordinary power and staffing controls. Inspect the work, compare stock and verify M6.
+- [x] Power 3 Distinguish hand fallback from held feeder progress in the drive panel. Inspect both after restore at three sizes with the surrounding controls.
+- [x] Power 3a Check the operator after disassembly, active drive ratios and uninterrupted timer across disconnect and reload.
+
+**Power 1.** Run `dotnet run -c Release --project Tests -- --sawyer` and the full Release suite. The Normal seed 9 trial starts with two logs in the mill and a paused, supplied cottage frame. Five planks remain in the hall after fitting a pole and turbine. The frame holds a separate plank. Count inventory, loads, output, frame consumption, gears, brass and wire during each wait. Check that a second recovery cannot refund parts again. WindChecks compares a treadle and a waterwheel with and without Millwrights, including switching the craft during a cut.
+
+**Power 2.** Run `sawyer` in ProofMac. After Play → River Meadow → Start with a village → I’ll build, the proof loads the prepared village and forks the same checkpoint.
+
+1. Select the sawmill and install the motor. [Marta on the motor](../../../captures/Sawyer/Motor.jpg) used 20 of 68 work ticks in ten simulation ticks. Recover the turbine in Build → Power. The 48 ticks remaining survived disconnection and restore. [Marta on the treadle](../../../captures/Sawyer/Fallback.jpg) finished the same log in 48 ticks.
+2. Fit the motor and feeder before starting the cut. In [Builders](../../../captures/Sawyer/Builders.jpg), assign Marta by identity and resume the cottage. Interrupt the [quarter cut](../../../captures/Sawyer/Feeding.jpg) by recovering the turbine. After restore the [feeder holds at 25%](../../../captures/Sawyer/Held.jpg). Marta [hammers the frame](../../../captures/Sawyer/Building.jpg) and finishes the [cottage](../../../captures/Sawyer/Home.jpg). Neither log has moved.
+3. Rebuild the turbine. The first pair of boards takes exactly 30 remaining ticks. Remove the turbine before the next cycle. Check [blocked recovery](../../../captures/Sawyer/Collect.jpg) and restore [during collection](../../../captures/Sawyer/Hauling.jpg). Once both planks arrive, recover the idle feeder and motor. [Staff the treadle](../../../captures/Sawyer/Manual.jpg) and inspect [Supply routes](../../../captures/Sawyer/Delivered.jpg). Both branches finish with 12 planks stored, including the three from the recovered turbine. Four came from the two logs. The pole remains.
+
+**Power 3–3a and M6 acceptance.** Unity 6000.3.31f1 Mac `sawyer` and `dock` passed at 390×844, 844×390 and 1280×720. The lower drive panel keeps the status, disabled recovery controls and Back together. The phone joystick base stays on the lower-left edge through rest, drag and release before and after founding. Desktop `wind-power`, `utility-yards`, `mill-queue`, `bridge-margin` and `recovery` passed. No hardware phone or Web run. With #665, #666 and #667 this closes M6. Next is the five districts comparison in 7.1.1.

@@ -33,6 +33,11 @@ static class WindChecks
         var t=Cut(river,craft,powered);
         var mill=t.Sites[1];
         Check(t.MotorRunning(mill)==(powered && !craft),"Use only faster drive");
+        var operatorAtStart=t.SawOperator(mill);
+        float speed=powered && !craft ? (river ? 1.5f : 2f) : 1f;
+        Check(operatorAtStart!=null && t.MotorSpeed(mill)==speed,"Current batch speed");
+        t.RiverCraft=craft ? RegionalCraft.None : RegionalCraft.Millwrights;
+        Check(t.MotorSpeed(mill)==speed && (operatorAtStart.SawBoost==0)==craft,"Keep active drive");
         int tick=0;
         while(mill.MadeToday==0 && tick<120) { t.Tick(.05f); tick++; }
         Check(mill.MadeToday==ProductionCatalog.Batch(Good.Plank).Yield && mill.Logs==0,"One cut");
