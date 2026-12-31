@@ -11,3 +11,7 @@ The live village SHALL recede around the entrance during personal cutaway visits
 #### Scenario: Returning to the village
 - **WHEN** the visitor leaves or reverses during the transition
 - **THEN** the effect follows the shell opening and disappears on exit, immediately with reduced motion
+
+#### Scenario: An outdoor figure or tree in front
+- **WHEN** rotating a fully opened room behind outdoor geometry
+- **THEN** the exterior cannot obscure the floor, fittings or resident
