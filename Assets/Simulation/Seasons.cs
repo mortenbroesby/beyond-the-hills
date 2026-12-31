@@ -55,18 +55,13 @@ namespace Hills
             }
         }
 
-        public int HeatTarget
-        {
-            get
-            {
-                if(!HeatingTrial) return 0;
-                int nights=CurrentSeason==Season.Autumn ? 3 : CurrentSeason==Season.Winter ?
-                    Math.Min(3,DaysToChange-(DayTick>=SupperTick ? 1 : 0)) : 0;
-                return nights==0 ? 0 : nights*HeatDemand;
-            }
-        }
+        int ReserveNights => CurrentSeason==Season.Autumn ? 3 : CurrentSeason==Season.Winter ?
+            Math.Min(3,DaysToChange-(DayTick>=SupperTick ? 1 : 0)) : 0;
+        public int HeatTarget => HeatingTrial && ReserveNights>0 ? ReserveNights*HeatDemand : 0;
 
-        int WorkshopLogs => Math.Max(0,Available(Good.Log)-HeatTarget-(Machines.Count==0 ? 0 : PublicFuelClaims()));
+        int LogsForWork(int stored,int reserve) =>
+            Math.Max(0,stored-reserve-(Machines.Count==0 ? 0 : PublicFuelClaims()));
+        int WorkshopLogs => LogsForWork(Available(Good.Log),HeatTarget);
 
         void HeatHomes()
         {

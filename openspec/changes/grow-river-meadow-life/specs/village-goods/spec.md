@@ -110,3 +110,8 @@ A player SHALL be able to compare a cottage, sawmill expansion, bridge, winter f
 - **WHEN** a player reviews, switches rows, leaves or continues to a destination
 - **THEN** preview alone never places, dispatches, heats or sells
 - **AND** the existing placement, two-tile bridge clearance, heating and in-person trading rules govern confirmation
+
+#### Scenario: An Easy winter without logs
+- **WHEN** the Readiness journey starts on Easy and restores after supper with no logs
+- **THEN** the original Easy crossing remains, the report records unmet demand and cold does not penalise work
+- **AND** delivering food and fuel before the last supper still warms the homes once

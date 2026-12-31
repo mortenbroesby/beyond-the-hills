@@ -220,6 +220,14 @@ A shortage pauses the happy work bonus and supper bonuses on Normal and Hard unt
 | --- | --- | --- | --- |
 | ![Spring meadow](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Seasons/Spring.png?raw=true) | ![Summer forest](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Seasons/Summer.png?raw=true) | ![Golden birches](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Seasons/Autumn.png?raw=true) | ![Winter snow](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Seasons/Winter.png?raw=true) |
 
+### Timber choices
+
+With a completed hall, open **Meals and homes → Seasons → Readiness → Timber**. As Runa use **Sky clock → Daily report** for the same route. Choose a row to compare it against the current village stores. Switching rows spends nothing.
+
+- [Cottage](captures/TimberChoices/Home.jpg), [sawmill](captures/TimberChoices/Mill.jpg) and [bridge](captures/TimberChoices/Crossing.jpg) show the balance after active orders and timber reserves. The first sawmill can use its own reserve. Continue to the map to choose a legal site and confirm. Leave two clear tiles beside a bridge.
+- [Winter fires](captures/TimberChoices/Fires.jpg) compares workshop logs with heating on and off. Warm nights assume current occupancy and no new deliveries. Choose **Winter fires** to change the reserve.
+- [Merchant](captures/TimberChoices/Bid.jpg) compares selling one log with keeping it. Open **Post prices**, visit the merchant and check the price again before selling. A sale uses shared stock and pays village coins. The [updated comparison](captures/TimberChoices/Sold.jpg) excludes Runa’s pack.
+
 ### Free play and tutorials
 
 After raising the hall you can switch between Runa and [Village](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageMorning.png). Tap **Runa** to steer with the stick, WASD or arrow keys. Stretch the stick to run as Runa. Villagers keep walking. Tap the cottage icon to return. Select villagers to inspect their work.

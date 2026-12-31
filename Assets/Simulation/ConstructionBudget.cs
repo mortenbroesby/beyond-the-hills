@@ -27,6 +27,40 @@ namespace Hills
 
     public partial class Town
     {
+        // Each option starts from the same stores. A forecast never books the crew
+        // or borrows supplies still in transit, in a rack or in a personal pack.
+        public readonly struct TimberBudget
+        {
+            public readonly BuildingCost Stock, CottageLeft, MillLeft, BridgeLeft;
+            public readonly int Logs, BoardsPerLog, WorkLogs, WorkWithHeat, WorkWithoutHeat, Demand, Nights, Warm, AfterSale;
+            public readonly int Price, Sales;
+            public readonly bool SpareBridgePlank;
+
+            internal TimberBudget(Town t)
+            {
+                var current=t.Projects();
+                Stock=current.Stock;
+                CottageLeft=t.Projects(Kind.Cottage).Left;
+                MillLeft=t.Projects(Kind.Sawmill).Left;
+                BridgeLeft=current.Left-new BuildingCost(1,0);
+                SpareBridgePlank=t.CanSpendPlank(Kind.Hall);
+                Logs=t.Available(Good.Log);
+                WorkLogs=t.WorkshopLogs;
+                BoardsPerLog=ProductionWork.PlankYield(t.Studies,t.MillGifts);
+                Demand=t.HeatDemand;
+                WorkWithoutHeat=t.LogsForWork(Logs,0);
+                WorkWithHeat=t.LogsForWork(Logs,t.ReserveNights*Demand);
+                int remaining=t.SuppersUntilSpring;
+                Nights=t.WinterNights(remaining,remaining);
+                Warm=Demand==0 ? 0 : System.Math.Min(Nights,Logs/Demand);
+                AfterSale=Demand==0 ? 0 : System.Math.Min(Nights,System.Math.Max(0,Logs-1)/Demand);
+                Sales=t.SalesLeft;
+                Price=t.TradePrice(Good.Log,false);
+            }
+        }
+
+        public TimberBudget TimberPlan() => new TimberBudget(this);
+
         public readonly struct CottageOutlook
         {
             public readonly int Ready,Queued,Total,Margin,Diners,Missing;
