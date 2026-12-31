@@ -319,6 +319,11 @@ namespace Hills
             };
             Label(left,y+94,306,103,story,16,true);
             bool ready=DiscoveryWalk(left,y,known,near);
+            if(near && done && town.FoundedVillage && Button(left,y+225,306,"Snowstead trade",true,ready,16))
+            {
+                Open(Panel.SnowTrade);
+                return;
+            }
             if(near && !done)
             {
                 bool room=town.Workers[town.Controlled].Room(Good.Log)>=2;
@@ -332,6 +337,84 @@ namespace Hills
                 }
             }
             if(Button(left,y+312,306,near && !done ? "Leave for later" : "Close",size:16)) Back();
+        }
+
+        void SnowAccount()
+        {
+            var trade=town.SnowTrade;
+            bool pending=trade.Offer!=Good.None, today=trade.LastDay==town.Day;
+            float x=(W-332)/2,y=(H-370)/2;
+            PanelSurface(new Rect(x,y,332,370));
+            x+=12;
+            Label(x,y+6,308,34,"Snowstead trade",21,true,Gold);
+            void Row(int row,string place,string planks,string stone,string grain,string flour)
+            {
+                float top=y+42+row*27;
+                if(row==1) Box(new Rect(x,top,308,27),Walnut,3);
+                Label(x,top,92,27,place,15,true);
+                Label(x+92,top,56,27,planks,15,true);
+                Label(x+148,top,54,27,stone,15,true);
+                Label(x+202,top,54,27,grain,15,true);
+                Label(x+256,top,52,27,flour,15,true);
+            }
+            string Count(Good good) => town.Available(good).ToString();
+            Row(0,"Stores","Planks","Stone","Grain","Flour");
+            Row(1,"Village",Count(Good.Plank),Count(Good.Stone),Count(Good.Grain),Count(Good.Flour));
+            Row(2,"Snowstead",$"{trade.Planks}",$"{trade.Stone}",$"{trade.Grain}",$"{trade.Flour}");
+            string specialty=trade.Specialty switch {
+                Good.Grain=>"Growers · up to 3 grain + 1 flour at dawn",
+                Good.Flour=>"Millers · up to 2 flour + 1 grain at dawn",
+                _=>"The first delivery starts daily production"
+            };
+            Label(x,y+125,308,31,specialty,15,true,Gold);
+            string grower=trade.Grower==0 ? "A grower may visit after trade" :
+                town.GrowerWaiting ? town.GrowerName+" awaits you at the square" :
+                trade.LeftDay>0 ? town.GrowerName+" left on day "+trade.LeftDay :
+                town.GrowerName+" · 25% less harvest time";
+            Label(x,y+155,308,28,grower,15);
+            Rule(x,y+186,308);
+            bool propose=Personal && !pending && !today;
+            string terms=(pending ? trade.Offer : trade.Last)==Good.Grain ? "2 planks for 3 grain" : "2 stone for 2 flour";
+            string issue=pending ? town.SnowTradeIssue() : "";
+            string title=pending ? terms : today ? "Delivered · "+terms :
+                propose ? "Propose a village exchange" : "No shipment pending";
+            string detail=pending ? issue!="" ? issue :
+                trade.Dispatched ? "Round trip · "+TripTime(trade.Ticks)+" left at 1×" :
+                Personal ? "Village → More → Explore and trade" : "Pay from village stores on arrival" :
+                today ? "Trade again tomorrow" : propose ? "Village must approve before sending" : "Visit the growers as Runa to propose";
+            Label(x,y+189,308,33,title,17,true,Gold);
+            Label(x,y+222,308,32,detail,15,true);
+            if(propose)
+            {
+                bool grain=Button(x,y+259,203,"2 planks for 3 grain",true,size:16);
+                if(grain || Button(x,y+312,203,"2 stone for 2 flour",true,size:16))
+                {
+                    if(town.ProposeSnowTrade(grain ? Good.Grain : Good.Flour) && !Save()) Notice("Could not save proposal");
+                    return;
+                }
+            }
+            else if(!Personal && pending)
+            {
+                if(!trade.Dispatched && Button(x,y+259,308,"Send shipment",true,issue=="",16))
+                {
+                    if(town.DispatchSnowTrade() && !Save()) Notice("Could not save shipment");
+                    return;
+                }
+                if(Button(x,y+312,203,trade.Dispatched ? "Cancel shipment" : "Decline",size:16))
+                {
+                    if(town.CancelSnowTrade() && !Save()) Notice("Could not save cancellation");
+                    return;
+                }
+            }
+            else if(!Personal && town.GrowerWaiting && Button(x,y+259,308,"Visit square",true,size:16))
+            {
+                Open(Panel.Square);
+                return;
+            }
+            if(trade.Dispatched && issue!="")
+                Label(x,y+259,308,44,trade.Ticks==0 ? "Arrived · waiting to exchange" :
+                    "Stock checked again on arrival",15);
+            if(Button(x+211,y+312,97,Personal ? "Back" : "Close",size:16)) Back();
         }
 
         void AbbeyCard(float x,float y,bool known,bool near,bool done)

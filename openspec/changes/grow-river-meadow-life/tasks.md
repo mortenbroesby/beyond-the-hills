@@ -69,9 +69,9 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 - [x] 7.1 As a founder I can recognise five different futures for one seed.
   - [x] 7.1.1 Grow fishing, farming, forestry, trading and industrial districts through real choices. Verify distinct exports, architecture and public gatherings.
   - [x] 7.1.2 Trace an imported building tradition from newcomer through apprentice to a later workshop.
-- [ ] 7.2 As a neighbour I can follow generations.
+- [x] 7.2 As a neighbour I can follow generations.
   - [x] 7.2.1 Show ageing, children entering trades, retirement and succession. Preserve memories, beds, ownership and food counts through each transition.
-  - [ ] 7.2.2 Visit a neighbouring settlement, negotiate a peaceful exchange and observe migration and regional specialisation while away. Return to reconciled stocks.
+  - [x] 7.2.2 Visit a neighbouring settlement, negotiate a peaceful exchange and observe migration and regional specialisation while away. Return to reconciled stocks.
 
 ## M8 · One unscripted day and a lasting world (01, 27–30)
 
@@ -90,7 +90,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 - [ ] M4 accepted
 - [x] M5 accepted
 - [x] M6 accepted
-- [ ] M7 accepted
+- [x] M7 accepted
 - [ ] M8 accepted
 - [ ] Entire epic implemented, integrated, verified and accepted. No deferred story counts as complete.
 
@@ -908,7 +908,7 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 
 - [x] Exchange 1 Negotiate both terms and authorise a measured trip. Verify interrupted travel, custody, cancellation, production, stock limits and exact daily accounts through restore.
 - [x] Exchange 2 Connect the growers to migration at the square. Verify invitation, contribution, household, visitor priority and recovery.
-- [ ] Exchange 3 Show offers, agreement, travel, migrant and both balances. Walk out and back in the packaged player and compare specialisations on desktop and phone layouts.
+- [x] Exchange 3 Show offers, agreement, travel, migrant and both balances. Walk out and back in the packaged player and compare specialisations on desktop and phone layouts.
 
 - [x] Exchange 1a Test a depleted secondary supply, a stall through dawn, a tie and a change of speciality.
 
@@ -918,5 +918,7 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 
 **Exchange 2 and 2a evidence.** `dotnet run -c Release --project Tests -- --exchange` passed. On seed 9 a family kept its extended stay. With an injected closure the next guest came from the local roster and stayed after reconnection. With an open route the grower waited through a food shortage and a reload, joined by invitation, took one bed and ate supper. A prepared ripe plot yielded one sheaf and seed after 24 base harvest ticks. After a forced departure and reuse of the slot, the next resident took 32 base ticks for the same yield. Exchange 3 still needs the in-game controls and player journey.
 
-- [ ] Exchange 3a Connect both roles to one account and the grower to the existing guest forecast.
-- [ ] Exchange 3b Compare both trades through a return on desktop, portrait and short landscape. Check cancellation, delay, recovery, invitation and control anchors.
+- [x] Exchange 3a Connect both roles to one account and the grower to the existing guest forecast.
+- [x] Exchange 3b Compare both trades through a return on desktop, portrait and short landscape. Check cancellation, delay, recovery, invitation and control anchors.
+
+**Exchange 3 and M7 acceptance.** [The Snowstead account](../../../captures/SnowTrade/README.md) compares planks for grain with stone for flour on the same save. The `exchange` ProofMac run cancelled a trip, restored the replacement in transit, restored again with one payment item remaining and settled after restocking. Runa went home, Elin arrived after a family visit, Village invited her and Runa returned to different production totals on day three. Check the two stores, guest forecast and named skill at 1280×720, 390×844 and 844×390. At all three sizes `dock` retained its anchors before and after founding. On desktop repeat `bridge-margin`, `recovery` and `snowstead`. Automated Mac input and prepared stocks are documented with the captures. M8 retains Web and integrated acceptance.

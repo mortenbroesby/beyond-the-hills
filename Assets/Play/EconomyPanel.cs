@@ -18,7 +18,7 @@ namespace Hills
             if(waiting) Face(x+4,y,72,visitor,town.WaitingFace);
             else Picture(new Rect(x+4,y,72,72),world.BuildPortrait(Kind.Cottage));
             Label(x+76,y,width-80,34,waiting ? visitor+" is waiting" : "One more neighbour",20,true,Gold);
-            Label(x+76,y+33,width-80,30,$"{town.Beds} beds · {planned} planned",15);
+            Label(x+76,y+33,width-80,30,town.GrowerWaiting ? "Snowstead · 25% less harvest time" : $"{town.Beds} beds · {planned} planned",15);
             void Row(int index,string name,string present,string future,bool warn=false)
             {
                 float top=y+76+index*32, col=width*.235f;
