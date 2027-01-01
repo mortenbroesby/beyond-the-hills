@@ -18,3 +18,7 @@ The phone field SHALL keep the work command visually distinct from mail and pers
 #### Scenario: Consistent selected button padding
 - **WHEN** a player presses or focuses a narrow or wide button
 - **THEN** the press rim uses a fixed inset and the focus cue does not change content layout or cover a label
+
+#### Scenario: Switch between pointer and keyboard
+- **WHEN** a pointer press focuses a command and the player later navigates by keyboard
+- **THEN** the pointer shows only the press treatment and keyboard navigation restores a visible focus outline without changing target size

@@ -11,3 +11,5 @@ Give the letter a single row with a portrait and two quiet actions. Keep its ori
 Check short and narrow screens, long names, press visibility, journal interruption, overlapping controls and re-entry. Compare screenshots with the previous build. Keep physical usability and owner preference separate from automated layout checks.
 
 Check visual padding at rest, press and focus. Use constant local offsets independent of the width and leave pointer bounds unchanged.
+
+The first packaged pass showed the side markers on top of the held border. Suppress the extra focus decoration for pointer input. Restore one rounded outline on keyboard navigation while leaving actual focus, picking and activation unchanged.
