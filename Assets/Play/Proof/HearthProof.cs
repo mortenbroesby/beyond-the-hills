@@ -21,7 +21,7 @@ namespace Hills
             {
                 case 1:
                     StartValley(null,Town.NewJourney(9));
-                    GuestAction("Actions");
+                    GuestAction(FieldBook);
                     GuestAction("Build");
                     GuestAction("Campfire");
                     GuestAction("Light fire");

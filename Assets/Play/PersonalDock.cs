@@ -46,7 +46,7 @@ namespace Hills
         // The hit element is replaced when its subject changes, even for two identical labels.
         bool WorkButton(Rect r,string title,NearbyActionTarget t,bool primary,string result=null)
         {
-            if(t.IsFish) DockKey(r,MarkArt.Fish,TouchControls ? title : title+"  [F]");
+            if(t.IsFish && !PhoneField) DockKey(r,MarkArt.Fish,TouchControls ? title : title+"  [F]");
             else WorkPlate(r,title,primary,result);
             return ActionAt(r,title,subject:t) && !steering && !pinching && !dragging && stickInput==Vector2.zero;
         }
@@ -176,6 +176,53 @@ namespace Hills
             Label(left,y+23,span,32,note,14,true,Cream);
         }
 
+        bool PhoneField => TouchControls && panel==Panel.Map && MeadowControls;
+        string FieldBook => !PhoneField ? "Actions" : town.SoloJourney ? "Overview" : "Ledger";
+
+        // The three hit rectangles stay put when the shelf above them changes.
+        bool FieldShortcuts()
+        {
+            float x=DockLeft,width=DockWidth,pitch=(width-8)/3;
+            HudPanel(x,H-80,width,73);
+            bool Key(int index,MarkArt art,string name)
+            {
+                var hit=new Rect(x+5+pitch*index,H-75,pitch-2,62);
+                ActionPlate(hit,hit.Contains(pointer),quiet:true);
+                ActionIcon(hit.center.x-17,hit.y+1,34,art);
+                Label(hit.x,hit.y+35,hit.width,23,name,14,true,Cream);
+                return ActionAt(hit,name);
+            }
+            if(Key(0,MarkArt.Pack,"Pack")) { Open(Panel.Pack); return true; }
+            bool build=Key(1,MarkArt.Tools,"Build");
+            if(!build && !Key(2,town.SoloJourney ? MarkArt.Home : MarkArt.Hall,FieldBook)) return false;
+            ClearWorldChoice();
+            skyMenu=choosingWork=false;
+            neighbourPage=-1;
+            if(build && town.FoundedVillage) ExecuteMap(MapCommand.Build,0);
+            else trailPage=build ? TrailPage.Build : TrailPage.Actions;
+            return true;
+        }
+
+        // Leave movement and work as separate choices, even for an unreachable target.
+        Rect FieldSelection(MarkArt icon,string title,string note,bool landing=false)
+        {
+            float x=DockLeft,w=DockWidth,y=H-256;
+            HudPanel(x,landing ? y-52 : y,w,landing ? 228 : 176);
+            SelectionHeading(x,y+3,w,icon,title,note);
+            if(landing && Button(x+6,y-46,w-12,"Harbour",size:16,h:46))
+            {
+                ClearWorldChoice();
+                OpenHarbour();
+            }
+            if(Button(x+6,y+61,w/2-8,"Walk here",size:15,h:48) && resourceCell is Vector2Int cell)
+            {
+                ClearWorldChoice();
+                Notice(town.MoveTo(cell.x,cell.y));
+            }
+            if(Button(x+w/2+2,y+61,w/2-8,"Cancel",size:15,h:48)) ClearWorldChoice();
+            return new Rect(x+6,y+114,w-12,56);
+        }
+
         bool DockCommands(out Rect hit)
         {
             float x=DockLeft,y=H-75,buttons=inlineWork ? 376 : narrow ? 101 : 119;
@@ -200,7 +247,7 @@ namespace Hills
 
         void PersonalDock(string activity,bool inspect=false)
         {
-            if(!inspect && town.SoloJourney && MeadowControls && DockLeft<=150)
+            if(!PhoneField && !inspect && town.SoloJourney && MeadowControls && DockLeft<=150)
             {
                 fieldKit=stackedWork=true;
                 KitFrame();
@@ -253,12 +300,14 @@ namespace Hills
             }
             else if(crowd && !choosingTarget && town.SoloJourney) detail="Tap a target or choose below";
             personalTray=true;
+            Rect hit=default;
+            if(PhoneField && FieldShortcuts()) return;
             if(inspect)
             {
                 bool landing=action is NearbyActionTarget fish && fish.IsFish &&
                     town.LandingVisible(fish.Z) && fish.X==town.LandingX(fish.Z);
-                KitFrame(landing ? 112 : 58);
-                if(landing && Button(x+6,H-254,width-12,"Harbour",size:16,h:47))
+                if(!PhoneField) KitFrame(landing ? 112 : 58);
+                if(!PhoneField && landing && Button(x+6,H-254,width-12,"Harbour",size:16,h:47))
                 {
                     ClearWorldChoice();
                     OpenHarbour();
@@ -270,16 +319,40 @@ namespace Hills
                         target.CropPlot!=null ? (MarkArt.Wheat,target.CropPlot.Crop.ToString()) :
                         target.Patch!=null ? (MarkArt.Seed,"Seed patch") :
                         (MarkArt.Axe,target.Tree.Species.ToString());
-                    SelectionHeading(x,H-201,width,icon,name,detail ?? result);
+                    if(PhoneField)
+                    {
+                        hit=FieldSelection(icon,name,detail ?? result,landing);
+                        if(!resourceCell.HasValue) return;
+                    }
+                    else SelectionHeading(x,H-201,width,icon,name,detail ?? result);
                 }
-                float row=H-139;
-                if(Button(x+6,row,width/2-8,"Walk here",size:15,h:48) && resourceCell is Vector2Int walk)
+                if(!PhoneField)
                 {
-                    ClearWorldChoice();
-                    Notice(town.MoveTo(walk.x,walk.y));
-                    return;
+                    float row=H-139;
+                    if(Button(x+6,row,width/2-8,"Walk here",size:15,h:48) && resourceCell is Vector2Int walk)
+                    {
+                        ClearWorldChoice();
+                        Notice(town.MoveTo(walk.x,walk.y));
+                        return;
+                    }
+                    if(Button(x+width/2+2,row,width/2-8,"Cancel",size:15,h:48)) { ClearWorldChoice(); return; }
                 }
-                if(Button(x+width/2+2,row,width/2-8,"Cancel",size:15,h:48)) { ClearWorldChoice(); return; }
+            }
+            else if(PhoneField)
+            {
+                activityHeight=0;
+                bool command=action.HasValue || crowd || cutting;
+                if(command || !string.IsNullOrEmpty(detail))
+                {
+                    float inset=workTab ? WorkTabWidth : 0;
+                    float top=y-(stackedWork && !workTab ? 70 : 0);
+                    activityHeight=(command ? 70 : 0)+(string.IsNullOrEmpty(detail) ? 0 : 44);
+                    HudPanel(x+inset,top-activityHeight,width-inset,activityHeight);
+                    if(!string.IsNullOrEmpty(detail))
+                        Label(x+inset+5,top-activityHeight,width-inset-10,44,detail,14,true,Gold);
+                    hit=new Rect(x+inset+6,top-63,width-inset-12,56);
+                    if(crowd && choosingTarget) ChooseWork(x,top-activityHeight,width);
+                }
             }
             else
             {
@@ -290,7 +363,7 @@ namespace Hills
                 if(activityHeight>0) Label(x+4,top,width-8,activityHeight,detail,14,true,Gold);
                 if(crowd && choosingTarget) ChooseWork(x,top,width);
             }
-            if(DockCommands(out var hit)) return;
+            if(!PhoneField && DockCommands(out hit)) return;
             float primary=hit.width;
             if(action is NearbyActionTarget work)
             {
@@ -315,7 +388,7 @@ namespace Hills
             {
                 if(Button(hit.x,hit.y,primary,"Choose",true,size:16,h:hit.height)) choosingTarget=!choosingTarget;
             }
-            else
+            else if(!PhoneField)
             {
                 DockKey(hit,MarkArt.Gather,"Gather");
                 if(!ActionAt(hit,"Gather")) return;

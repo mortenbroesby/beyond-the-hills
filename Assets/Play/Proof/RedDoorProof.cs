@@ -38,7 +38,7 @@ namespace Hills
                 case 28:
                     GuestAction("Return home");
                     if(!town.RootStart(Crop.Turnip) || town.FarmTurnips) throw new Exception("Seeds without lesson");
-                    GuestAction("Actions");
+                    GuestAction(FieldBook);
                     GuestAction("Tools");
                     GuestAction("Sow");
                     GardenPress("Crops");

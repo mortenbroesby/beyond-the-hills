@@ -79,7 +79,7 @@ namespace Hills
             }
             void Harbour()
             {
-                GuestAction("Actions");
+                GuestAction(FieldBook);
                 GuestAction("Harbour");
             }
             if(follow>=0) Deselect();

@@ -32,7 +32,7 @@ namespace Hills
             }
             void Orders()
             {
-                GuestAction("Actions");
+                GuestAction(FieldBook);
                 GuestAction("Harbour");
             }
             void Travel(Func<bool> pending,bool carrying)
