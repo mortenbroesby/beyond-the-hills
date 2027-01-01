@@ -576,17 +576,23 @@ namespace Hills
                 HudPanel(dock,hintY,hintWidth,48);
                 Label(dock+4,hintY,hintWidth-8,48,status,15,true,Gold);
             }
+            // The panel still shields its full width. Inset the row, including its press rim.
+            if(PhoneField)
+            {
+                dock+=FieldGutter;
+                span-=2*FieldGutter;
+            }
             if(primary=="Cook")
             {
-                // Keep the focus underline clear of the caption and line up with the dock.
-                var hit=new Rect(fieldKit ? dock : DockLeft,y+8,fieldKit ? span : DockWidth,54);
+                bool framed=fieldKit || PhoneField;
+                var hit=new Rect(framed ? dock : DockLeft,y+8,framed ? span : DockWidth,54);
                 bool ready=town.CanArrangePack;
                 ActionPlate(hit,ready && hit.Contains(pointer),quiet:true);
                 string caption=hit.width<220 ? primary : place+"  ·  "+primary;
                 float label=Measure(caption,17,hit.width).x+6;
                 float iconLeft=hit.center.x-(label+43)/2;
-                ActionIcon(iconLeft,hit.center.y-19,38,MarkArt.Cook);
-                Label(iconLeft+43,hit.y,label,hit.height,caption,17,true,ready ? Cream : Line);
+                ActionIcon(iconLeft,hit.center.y-21,38,MarkArt.Cook);
+                Label(iconLeft+43,hit.y,label,hit.height-3,caption,17,true,ready ? Cream : Line);
                 if(ready && ActionAt(hit,primary))
                 {
                     skyMenu=false;

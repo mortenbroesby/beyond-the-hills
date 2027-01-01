@@ -60,15 +60,15 @@ Choose **More → Mayor → Restorations** to see Marta’s suggestion under eit
 
 **Start as Runa** lets you explore indefinitely or choose your own hall location right away. Runa starts walking. Double-tap Runa on the outdoor stick to switch between walking and running. Her picture shows the selected pace. The first hint disappears when you touch the stick. Tap once to see it again briefly. Drag lightly to slow down and release to stop. With WASD or the arrows, hold **Shift** to switch temporarily or press **Caps Lock** to toggle. Tapping empty ground leaves Runa in place. There is no camp at the starting point. Look west of the river for a broad, level meadow.
 
-Runa starts alone with an axe, a flint pick, one log and three grain. The sky clock, Map, Journal and Settings stay in place when you found a village. Tap the book for **Today** and letters or **Pack** for equipment. On a phone, the [three shortcuts](captures/FieldFinish/MeadowArrival.png) stay in place when you select a resource.
+Runa starts alone with an axe, a flint pick, one log and three grain. The sky clock, Map, Journal and Settings stay in place when you found a village. Tap the book for **Today** and letters or **Pack** for equipment. On a phone, the [three shortcuts](captures/MeadowControls/MeadowArrival.png) stay in place when you select a resource.
 
 | While guiding Runa outdoors | Before founding | After founding |
 | --- | --- | --- |
-| [Pack](captures/FieldFinish/Pack.png) | Equipment and smith | Equipment, crafting and storage |
+| [Pack](captures/MeadowControls/Pack.png) | Equipment and smith | Equipment, crafting and storage |
 | Build | [Camp and hall preview](captures/FieldNavigation/CampChoices.png) | Village projects and placement |
 | Third shortcut | [Overview](captures/FieldFinish/Overview.png) for People, My day, Gather and Missions | [Ledger](captures/FieldFinish/Ledger.png) for People, Reports, Research, Tools and Supplies |
 
-Select a [bank](captures/FieldFinish/ReadyBank.png) or a [fir](captures/FieldFinish/Field.png) to see the action above the shortcuts. Walking alone never starts work. The sickle selects ongoing work after founding. On desktop use **Actions** to open Build, People and Overview. In the instructions below, **Actions** means **Overview** before founding and **Ledger** afterwards on a phone. Open **Build** directly on the phone for camp and construction. Rooms and mines keep their own controls.
+Select a [bank](captures/MeadowControls/ReadyBank.png) or a [fir](captures/MeadowControls/ReadyFir.png) to see the action above the shortcuts. Walking alone never starts work. The sickle selects ongoing work after founding. On desktop use **Actions** to open Build, People and Overview. In the instructions below, **Actions** means **Overview** before founding and **Ledger** afterwards on a phone. Open **Build** directly on the phone for camp and construction. Rooms and mines keep their own controls.
 
 After founding, the clock adds speed and the daily report. Use **Journal → River lamp → Runa’s day** for care before or after founding.
 

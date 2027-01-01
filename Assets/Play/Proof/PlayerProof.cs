@@ -553,7 +553,35 @@ namespace Hills
             finally { Destroy(runa.Skin); }
         }
 
-        void Shot(string name) => ScreenCapture.CaptureScreenshot(Path.Combine(folder,name+".png"));
+        void Shot(string name)
+        {
+            // Compare the current paint rectangles. Resolved geometry may still be a frame behind.
+            if(TouchControls)
+            {
+                static Rect Bounds(VisualElement item) => new Rect(item.style.left.value.value,
+                    item.style.top.value.value,item.style.width.value.value,item.style.height.value.value);
+                void Inspect(VisualElement layer)
+                {
+                    foreach(var plate in layer.Children())
+                    {
+                        if(plate is not (GamePlate or MailPlate)) continue;
+                        var r=Bounds(plate);
+                        foreach(var frame in layer.Children())
+                        {
+                            if(frame is not GameFrame) continue;
+                            var outer=Bounds(frame);
+                            if(!outer.Contains(r.center)) continue;
+                            float left=r.xMin-outer.xMin,right=outer.xMax-r.xMax;
+                            if(Mathf.Min(left,right)<4)
+                                Debug.Log($"VALLEY GUTTER {name} {panel} {r} in {outer} L{left} R{right}");
+                        }
+                    }
+                }
+                Inspect(artLayer);
+                Inspect(panelArt);
+            }
+            ScreenCapture.CaptureScreenshot(Path.Combine(folder,name+".png"));
+        }
         void FrameFiring(int index)
         {
             var workshop=town.Sites[index];

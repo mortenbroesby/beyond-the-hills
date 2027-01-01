@@ -28,10 +28,22 @@ namespace Hills
 
         void CreateScreen(VisualElement document)
         {
+            // A tap may focus a button, but its press rim is already visible.
+            // Keep native focus intact so a keyboard can resume from that key.
+            void PointerFocus(bool pointerInput)
+            {
+                var root=document.panel.visualTree;
+                if(root.ClassListContains("pointer-focus")==pointerInput) return;
+                root.EnableInClassList("pointer-focus",pointerInput);
+                if(root.panel.focusController.focusedElement is Control key) key.MarkDirtyRepaint();
+            }
+            document.RegisterCallback<KeyDownEvent>(_=>PointerFocus(false),TrickleDown.TrickleDown);
+            document.RegisterCallback<NavigationMoveEvent>(_=>PointerFocus(false),TrickleDown.TrickleDown);
             // The original target keeps this press. Newly drawn choices only
             // receive a later press, and the speaker keeps its normal click.
             document.RegisterCallback<PointerDownEvent>(e=>
             {
+                if(e.button==0) PointerFocus(true);
                 if(e.button!=0 || panel!=Panel.Title || daylight>=MenuSettled) return;
 #if UNITY_WEBGL && !UNITY_EDITOR
                 if(awaitingOpening) return;
@@ -330,18 +342,27 @@ namespace Hills
             var key=context.visualElement;
             if(key.panel?.focusController.focusedElement!=key || key.ClassListContains("role-tab")) return;
             var pen=context.painter2D;
-            // Dialog artwork includes a deeper shadow below its lower rim.
-            float x=key.layout.width*.5f, y=key.layout.height-(key.ClassListContains("face") ? 9 : 6);
-            float span=Mathf.Min(15,x*.45f);
-            pen.lineCap=LineCap.Round;
+            if(key.panel.visualTree.ClassListContains("pointer-focus")) return;
+            float left=4,top=3,right=key.layout.width-4,bottom=key.layout.height-6;
+            if(right<=left || bottom<=top) return;
+            float radius=Mathf.Min((right-left)/2,(bottom-top)/2);
+            if(!key.ClassListContains("close")) radius=Mathf.Min(9,radius);
             pen.BeginPath();
-            pen.MoveTo(new Vector2(x-span,y));
-            pen.LineTo(new Vector2(x+span,y));
+            pen.MoveTo(new Vector2(left+radius,top));
+            pen.LineTo(new Vector2(right-radius,top));
+            pen.QuadraticCurveTo(new Vector2(right,top),new Vector2(right,top+radius));
+            pen.LineTo(new Vector2(right,bottom-radius));
+            pen.QuadraticCurveTo(new Vector2(right,bottom),new Vector2(right-radius,bottom));
+            pen.LineTo(new Vector2(left+radius,bottom));
+            pen.QuadraticCurveTo(new Vector2(left,bottom),new Vector2(left,bottom-radius));
+            pen.LineTo(new Vector2(left,top+radius));
+            pen.QuadraticCurveTo(new Vector2(left,top),new Vector2(left+radius,top));
+            pen.ClosePath();
             pen.strokeColor=Ink;
-            pen.lineWidth=5;
+            pen.lineWidth=3;
             pen.Stroke();
             pen.strokeColor=Gold;
-            pen.lineWidth=3;
+            pen.lineWidth=1.5f;
             pen.Stroke();
         }
 
@@ -354,7 +375,7 @@ namespace Hills
             {
                 style.position=Position.Absolute;
                 AddToClassList("screen-action");
-                // The native button owns capture and cancellation. Only its inset moves.
+                // Native capture and cancellation drive the inset independently of layout.
                 if(insetPress)
                 {
                     var inset=new VisualElement { pickingMode=PickingMode.Ignore };

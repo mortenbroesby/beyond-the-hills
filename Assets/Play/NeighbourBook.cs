@@ -58,7 +58,12 @@ namespace Hills
             if(MeadowControls)
             {
                 stackedWork=true;
-                if(PhoneField) HudPanel(DockLeft,H-150,DockWidth,70);
+                if(PhoneField)
+                {
+                    HudPanel(DockLeft,H-150,DockWidth,70);
+                    x+=FieldGutter;
+                    width=DockWidth-2*FieldGutter-5-83;
+                }
                 else KitFrame();
             }
             string name=pickedNeighbour.Name;

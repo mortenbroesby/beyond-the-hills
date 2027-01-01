@@ -18,9 +18,7 @@ namespace Hills
             var plate=Visual<MailPlate>(bounds);
             plate.EnableInClassList("honey",primary);
             plate.style.opacity=enabled ? 1f : .52f;
-            bool held=hot && Input.GetMouseButton(0);
-            plate.style.unityBackgroundImageTintColor=held ? new Color(.86f,.86f,.86f) : Color.white;
-            Label(x,y+(held && !reduced ? 1 : 0),width,42,text,size,true,primary ? Ink : hot ? Gold : Cream);
+            Label(x,y,width,42,text,size,true,primary ? Ink : hot ? Gold : Cream);
             return pressed;
         }
 
@@ -36,9 +34,22 @@ namespace Hills
             // Reserve the strip only when the book is available and the space is clear.
             float x=W-382;
             float y=roleKey==null ? 72 : BelowRole(x+370);
-            var bounds=new Rect(x,y,370,126);
+            float height=PhoneField ? 66 : 126;
+            var bounds=new Rect(x,y,370,height);
             foreach(var zone in zones) if(zone.Overlaps(bounds)) return;
-            HudPanel(x,y,370,126);
+            HudPanel(x,y,370,height);
+            if(PhoneField)
+            {
+                StoryFace(x+9,y+8,50,"Signe");
+                var prior=alignment;
+                alignment=TextAnchor.MiddleLeft;
+                Label(x+68,y+8,136,26,"Signe’s letter",18,true,Gold,titleFont);
+                Label(x+68,y+32,136,23,"A place at supper",15,true,Cream);
+                alignment=prior;
+                if(Button(x+205,y+10,74,"Later",size:16,h:48)) town.AcknowledgeMail();
+                else if(Button(x+283,y+10,79,"Today",size:16,h:48)) OpenToday();
+                return;
+            }
             Panorama(Vista.Meadow,new Rect(x+10,y+11,96,104));
             StoryFace(x+16,y+21,84,"Signe");
             Label(x+112,y+7,246,30,"A letter from Signe",21,true,Gold,titleFont);
