@@ -28,3 +28,14 @@ The village hall SHALL retain warm, distinct wood tones throughout the day.
 - **WHEN** a player enters the hall at night or inspects it during the day
 - **THEN** the boards read as warm chestnut with visible grain up close, darker at night and distinct from the red runner
 - **AND** other room floors and placement feedback remain unchanged
+
+### Requirement: Dimensional fire and open rack bases
+The hall SHALL show animated three-dimensional fire and separate thin wooden sheets under both racks.
+#### Scenario: Approaching the hearth
+- **WHEN** Runa walks near the fireplace and turns the camera
+- **THEN** flame shapes move independently between charred logs, remain rooted in the hearth and disappear with the cutaway wall
+- **AND** reduced motion holds the effect still
+#### Scenario: Loading racks
+- **WHEN** the hall has zero, one or sixteen shared logs
+- **THEN** each stack has its own continuous thin wooden base under the four posts and first row of logs
+- **AND** the passage stays clear and stored logs keep their outdoor size

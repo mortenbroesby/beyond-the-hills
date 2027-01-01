@@ -7,7 +7,7 @@ Shader "Valley/Cottage" {
  #pragma fragment frag
  #include "Valley.cginc"
  struct Output { float4 position:SV_POSITION; float3 dye:COLOR; float3 normal:TEXCOORD0; float3 p:TEXCOORD1; };
- float _Arrange, _Hall;
+ float _Arrange, _Hall, _Embers;
  float4 _Feet, _Goal, _Pieces[9], _Preview;
  float _Count, _Allowed, _Station, _Hearth;
  float4 _HalfSize;
@@ -32,6 +32,13 @@ Shader "Valley/Cottage" {
         if(i.dye.r>.98 && i.dye.b<.64 && p.z<-.21) c+=float3(.25,.22,.11);
         if(i.dye.b>.84 && i.dye.r<.8) c=lerp(float3(.61,.8,.71),float3(1,.96,.8),saturate((p.y-.85)*1.25));
     }
+    // Only the fireplace wall receives this local light.
+    #if !defined(FLOOR) && !defined(EQUIPMENT)
+    if(_Embers>0) {
+        float3 offset=(p-float3(0,.41,-.43))*float3(1.35,1.64,1);
+        c+=_Embers*float3(.62,.226,.031)*exp(-dot(offset,offset)*1.58);
+    }
+    #endif
     #ifdef FLOOR
     if(p.y>=-.001 && n.y>.8 && all(abs(p.xz)<_HalfSize.xy)) {
         float2 f=p.xz;
@@ -68,7 +75,7 @@ Shader "Valley/Cottage" {
             else c+=float3(.26,.17,.061)*sun;
             float2 oven=f-float2(_HalfSize.x-.34,0);
             c*=.77+.22*smoothstep(.1,1.6,min(_HalfSize.x-rug.x,_HalfSize.y-abs(f.y)));
-            c+=float3(.54,.21,.036)*exp(-dot(oven,oven)*.79);
+            c+=_Embers*float3(.54,.21,.036)*exp(-dot(oven,oven)*.79);
         }
         float2 a=f-_Feet.xz;
         c*=1-.42*exp(-dot(a,a)*9);

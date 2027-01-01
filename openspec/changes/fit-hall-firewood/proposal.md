@@ -8,3 +8,6 @@ On Enter or Exit fade to black, place Runa just inside or outside the selected t
 
 ## Owner floor refinement
 Bring the hall floor closer to the warm, saturated wood in the rack concept. Limit this pass to floor colour and surface detail.
+
+## Owner hearth and rack refinement
+Replace the hall's flat fire with a 3D fire visible from changing bearings. Give each four-post rack the thin wood sheet in the approved concept. Retain the chestnut floor, original outdoor log length, walking and stock behaviour.
