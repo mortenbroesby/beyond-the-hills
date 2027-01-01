@@ -560,23 +560,23 @@ namespace Hills
             Outline(Disc(c,59),Ink,Brass,59,1.6f);
             Visual<PaceDial>(Disc(c,55)).SetPace(pace);
             Outline(Disc(knob,34),new Color32(20,54,67,255),pace>Town.WalkInput ? Gold : Brass,34,1.6f);
-            if(!outdoor)
+            if(!outdoor && panel!=Panel.Cave)
             {
                 Picture(Disc(knob,23),walkingBoot);
                 return;
             }
             bool reminder=remindPace && !tappingBoot && lastBoot>=0 && Time.unscaledTime-lastBoot<1.5f;
-            if(!paused && (introducePace || reminder))
+            if(outdoor && !paused && (introducePace || reminder))
             {
                 var hint=new Rect(c.x-53,c.y-77,106,20);
                 zones.Add(hint);
                 Outline(hint,Ink,Brass,9,1);
                 Label(hint.x,hint.y,hint.width,hint.height,runningBoot ? "Double-tap to walk" : "Double-tap to run",11,true,Gold);
             }
-            float pulse=reduced ? 0 : Sin(PI*Clamp01((Time.unscaledTime-bootPulse)/.24f));
+            float pulse=!outdoor || reduced ? 0 : Sin(PI*Clamp01((Time.unscaledTime-bootPulse)/.24f));
             if(pulse>0) Outline(Disc(c,53+pulse*5),Color.clear,Gold,58,1);
             float half=runaPaces.width*.5f;
-            Sprite(Disc(knob,29+2*pulse),runaPaces,new Rect(runningBoot ? half : 0,0,half,runaPaces.height));
+            Sprite(Disc(knob,29+2*pulse),runaPaces,new Rect(outdoor && runningBoot ? half : 0,0,half,runaPaces.height));
         }
 
         // Use the same mark at both font scales, independent of symbol coverage.

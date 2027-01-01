@@ -94,11 +94,8 @@ namespace Hills
                 Label(x+106,top+3,width-190,26,c.Name,16,true,Gold,titleFont);
                 Label(x+106,top+29,width-190,24,$"Level {c.Level+1}/{GemMine.Levels}   ·   {c.FoundCount}/{GemMine.Levels} gems",14,true,Cream);
             }
-            fieldKit=DockLeft<=150;
-            if(fieldKit) KitFrame();
-            else HudPanel(DockLeft,H-80,DockWidth,73);
             WalkControls();
-            if(DockCommands(out var hit)) return;
+            if(FieldShortcuts()) return;
 
             bool cover=c.NearDown && c.Covered;
             bool mining=cover || c.Outcrop>=0;
@@ -108,50 +105,28 @@ namespace Hills
                 mining ? "Mine "+c.VeinOre.ToString().ToLowerInvariant() :
                 c.NearDown ? "Climb down" : null;
             bool shop=c.AtShop;
-            bool explore=!shop && action==null;
+            if(!shop && action==null) return;
             bool working=c.ExtractionTicks>0;
-            bool enabled=explore || !paused && (shop ? c.CanVisitShop : c.Ready && (!mining || town.CaveYield>0));
-            string caption=shop ? "Open red door" : explore ? "Gallery map" : working ? "Mining…" : action;
-            string hint=shop ? "Mosgrim’s seed shop" : explore ? "Field kit" :
+            bool enabled=!paused && (shop ? c.CanVisitShop : c.Ready && (!mining || town.CaveYield>0));
+            string caption=shop ? "Open red door" : working ? "Mining…" : action;
+            string hint=shop ? "Mosgrim’s seed shop" :
                 !mining ? "Down to level "+(c.Level+2) :
                 working ? "Move to stop" : !tool ? (cover || gem ? "Borrowed pick" : "Equip pick on surface") :
                 town.CaveYield==0 ? "Make room for 2 ore" : cover ? "Uncover ladder" :
                 gem ? "Gem pouch" : "+"+town.CaveYield+" ore";
-            if(fieldKit)
-            {
-                float span=DockWidth-84;
-                var icon=shop ? MarkArt.Door : explore ? MarkArt.Compass : mining ? MarkArt.Pickaxe : MarkArt.Mine;
-                string verb=shop ? "Open" : explore ? "Map" : working ? "Mining…" : cover ? "Break" : mining ? "Mine" : "Climb";
-                if(explore) Label(DockLeft,WalkingRow,span,54,hint,18,true,Gold,titleFont);
-                else
-                {
-                    string subject=shop ? "Red door" : cover ? "Loose rock" : gem ? GemMine.GemNames[c.VeinGem] :
-                        mining ? c.VeinOre.ToString() : "Ladder";
-                    Label(DockLeft,WalkingRow,span,26,subject,16,true,Gold);
-                    Label(DockLeft,WalkingRow+25,span,29,hint,14,false,Cream);
-                }
-                KitMedallion(hit,enabled);
-                if(gem && !cover) GemIcon(c.VeinGem,hit.center.x,hit.y+27,42,true);
-                else ActionIcon(hit.center.x-22,hit.y+5,44,icon);
-                Label(hit.x,hit.y+44,hit.width,21,verb,enabled ? 16 : 14,true,enabled ? Ink : Cream,titleFont);
-            }
-            else
-            {
-                ActionPlate(hit,enabled && hit.Contains(pointer),enabled);
-                Label(hit.x,hit.y+3,hit.width,28,caption,17,true,enabled ? Ink : Cream,titleFont);
-                Label(hit.x,hit.y+31,hit.width,23,hint,14,false,enabled ? Ink : Cream);
-            }
+            HudPanel(DockLeft,H-150,DockWidth,70);
+            var hit=FieldRow(DockLeft,H-150,DockWidth);
+            var icon=shop ? MarkArt.Door : mining ? MarkArt.Pickaxe : MarkArt.Mine;
+            FieldCommand(hit,caption,hint,icon,gem:gem && !cover && !shop ? c.VeinGem : -1,enabled:enabled);
             if(working)
             {
                 float progress=1f-(float)c.ExtractionTicks/town.MiningDuration;
-                var bar=fieldKit ? new Rect(DockLeft,H-84,DockWidth-84,4) : new Rect(hit.x+10,hit.yMax-7,hit.width-20,4);
+                var bar=new Rect(hit.x+10,hit.yMax-3,hit.width-20,4);
                 Box(bar,Ink,2);
                 bar.width*=progress;
                 Box(bar,Gold,2);
             }
-            if(!enabled || !ActionAt(hit,caption)) return;
-            if(explore) InspectMine(MinePage.Chart);
-            else MineAction();
+            if(enabled && ActionAt(hit,caption)) MineAction();
         }
     }
 }

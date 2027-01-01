@@ -635,7 +635,7 @@ After choosing, use **Walk there** from [the journal](captures/StoneCircle/MistT
 
 From day one, choose **Map → Walk to gem mine**. At the arch, open the map again and choose **Enter gem mine**. The separate ruins choice remains available. There are no enemies, damage or time limits underground.
 
-The Field kit stays with Runa underground. **Pack** shows supplies and health. **Actions** offers mining tips, the gallery map and gemstones. The right button shows the map between stops, then changes to mine, break rock, climb down or open the red door as Runa approaches.
+The [outdoor shortcut row](captures/MeadowControls/Rest.png) stays in place [underground](captures/MeadowControls/MineArrival.png). **Pack** shows supplies and health. **Actions** offers mining tips, the gallery map and gemstones. **Chart** opens the gallery map directly. As Runa approaches a [seam](captures/MeadowControls/Mine.png), loose rock, ladder or red door, the matching action appears above the row.
 
 Tap **Map** to see the current gallery and Mosgrim’s door. Open **Journal** for gemstones, then **Runa’s pack** for supplies and health. **Back** returns to gemstones and then to the same expedition. The clock and Settings stay in their usual places. Choose **Return home** to leave the mine.
 
