@@ -705,7 +705,39 @@ namespace Hills
                     AdvanceRoom(0);
                     Shot("Hearth");
                     break;
-                case 61:
+                case >=61 and <=84:
+                    var priorFire=world.HearthTime;
+                    AdvanceFrame(.05f);
+                    if(world.HearthTime<=priorFire) throw new Exception("Fire did not advance");
+                    world.CheckHearthFrame(true);
+                    Shot("Fire"+(step-61).ToString("00"));
+                    break;
+                case 85:
+                    world.RotateRoom(32);
+                    AdvanceRoom(0);
+                    world.CheckHearthFrame(true);
+                    Shot("HearthSide");
+                    break;
+                case 86:
+                    world.RotateRoom(-64);
+                    AdvanceRoom(0);
+                    world.CheckHearthFrame(true);
+                    Shot("HearthFront");
+                    break;
+                case 87:
+                    world.RotateRoom(180);
+                    AdvanceRoom(0);
+                    world.CheckHearthFrame(false);
+                    break;
+                case 88:
+                    world.RotateRoom(-148);
+                    var heldTime=world.HearthTime;
+                    world.Refresh(.1f,true);
+                    AdvanceRoom(0);
+                    world.CheckHearthFrame(true);
+                    if(world.HearthTime!=heldTime) throw new Exception("Reduced motion advanced the fire");
+                    break;
+                case 89:
                     GuestAction("Exit");
                     var outside=town.Workers[town.Controlled];
                     if(outside.FootX!=town.Sites[0].GateX || outside.FootZ!=town.Sites[0].GateZ)

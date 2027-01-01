@@ -35,8 +35,12 @@ namespace Hills
             return Join("Chest stand");
         }
 
+        internal const float SheetThickness=.062f;
         internal Mesh HallCradle()
         {
+            // The stake origin is the top of one continuous oak sheet.
+            Block(0,-.038f,0,2.38f,SheetThickness-.014f,1.72f,Dye(0xb7662d));
+            Block(0,-.007f,0,2.36f,.014f,1.70f,Dye(0xe19a4a));
             // Four freestanding oak stakes, with iron shoes set into the floor.
             for(int side=-1;side<=1;side+=2)
             for(int end=-1;end<=1;end+=2)

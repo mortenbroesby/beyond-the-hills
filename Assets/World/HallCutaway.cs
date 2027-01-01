@@ -8,7 +8,8 @@ namespace Hills
     {
         Camera hallView;
         MeshRenderer hallGround;
-        Transform hallFire;
+        MeshRenderer hallFire,hearthWall;
+        MaterialPropertyBlock hearthLight;
         RenderTexture hallImage;
         // Keep the exterior wall span, even on a diagonal approach.
         const float OverviewUnit=.49f;
@@ -31,10 +32,27 @@ namespace Hills
                 return Vector2.Distance(hallView.WorldToScreenPoint(corner),inside.WorldToScreenPoint(sill));
             }
         }
+        internal float HearthTime => hallFire.sharedMaterial.GetFloat("_Clock");
+        internal void CheckHearthFrame(bool visible)
+        {
+            if(hallFire.gameObject.activeInHierarchy!=visible || hallFire.transform.parent!=roomWalls[1])
+                throw new System.Exception("Fire must follow the hearth wall");
+            var mesh=hallFire.GetComponent<MeshFilter>().sharedMesh;
+            var vertices=mesh.vertices;
+            var volume=new Bounds(vertices[0],Vector3.zero);
+            foreach(var p in vertices) volume.Encapsulate(p);
+            if(mesh.vertexCount<100 || volume.size.z<.15f || !hallFire.sharedMaterial.shader.isSupported)
+                throw new System.Exception("Missing 3D fire geometry or material");
+        }
+
         internal void CheckHallLogs(int expected)
         {
             foreach(var rack in hallCradles)
             {
+                var bounds=rack.GetComponent<MeshFilter>().sharedMesh.bounds;
+                if(Abs(bounds.min.y+rack.transform.localPosition.y)>.001f ||
+                    bounds.size.z<ValleyWorld.CutLength/CutawayUnit || bounds.size.x>2.5f || bounds.size.z>2)
+                    throw new System.Exception("Fit the rack sheet on the floor under stored fir");
                 var point=inside.WorldToViewportPoint(rack.bounds.center);
                 if(point.x<0 || point.x>1 || point.y<0 || point.y>1)
                     throw new System.Exception($"Rack outside inspection {point}");
@@ -89,7 +107,7 @@ namespace Hills
                 for(int i=0;i<hallCradles.Length;i++)
                 {
                     var rack=hallCradles[i]=Draw("Log rack",frame,equipment,interior);
-                    rack.transform.localPosition=new Vector3((i==0 ? -1 : 1)*(HalfWidth-1.25f),0,1.1f-HalfDepth);
+                    rack.transform.localPosition=new Vector3((i==0 ? -1 : 1)*(HalfWidth-1.25f),BuildingModel.SheetThickness,1.1f-HalfDepth);
                 }
                 // Outdoor fir in room coordinates. Fill the base before nesting the next course.
                 for(int i=0;i<hallLogs.Length;i++)
@@ -233,15 +251,19 @@ namespace Hills
                 hallGround=Draw("Valley behind hall",quad,Keep(new Material(Resources.Load<Shader>("HallGround"))),inside.transform);
                 softValley=Draw("Outdoor focus",quad,Keep(new Material(Resources.Load<Shader>("OutdoorFocus"))),inside.transform);
                 softValley.enabled=false;
-                hallFire=DrawFire(roomWalls[1]).transform;
-                hallFire.localPosition=new Vector3(0,.29f,-.357f);
-                hallFire.localScale=new Vector3(.85f,.55f,1);
             }
             bool hall=BuildingModel.VillageHall(room);
+            if(hall && !hallFire)
+            {
+                hearthWall=roomWalls[1].GetComponent<MeshRenderer>();
+                hearthLight=new MaterialPropertyBlock();
+                hallFire=Draw("Hall fire",Keep(HearthFire()),Keep(new Material(Resources.Load<Shader>("HearthFire"))),roomWalls[1]);
+                hallFire.transform.localPosition=new Vector3(0,.266f,-.36f);
+            }
             bool fitted=!hall && room.House.Kind!=Kind.Windmill;
-            if(hall) ShowHallLogs();
+            if(hall) { ShowHallLogs(); LightHearth(); }
+            else ExtinguishHearth();
             hallGround.enabled=!roomWalker.gameObject.activeSelf;
-            hallFire.gameObject.SetActive(hall);
             boards.SetFloat("_Hall",hall ? (town.MoonUp ? 2 : 1) : 0);
             var camera=inside.transform;
             var facing=Quaternion.Euler(0,90f*room.House.Facing,0);
@@ -353,7 +375,7 @@ namespace Hills
             ClearDoorway();
             foreach(var rack in hallCradles) if(rack) rack.gameObject.SetActive(false);
             hallGround.enabled=false;
-            hallFire.gameObject.SetActive(false);
+            ExtinguishHearth();
             boards.SetFloat("_Hall",0);
             ReleaseHallImage();
         }

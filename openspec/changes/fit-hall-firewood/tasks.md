@@ -18,6 +18,8 @@
 Mac Proof player, 1 January 2027. The `chest-scale` scenario passed at 390×844, 844×390 and 1280×720. Inspected four bearings and a 32° turn. Compared [day before](../../../captures/HallFir/Council.jpg) and [day after](../../../captures/HallFloor/Council.png), [night before](../../../captures/HallFir/StockedHall.jpg) and [night after](../../../captures/HallFloor/StockedHall.png). Checked [close grain](../../../captures/HallFloor/Hearth.png) and the [portrait entry](../../../captures/HallFloor/Resting.png). Only the hall boards and their night tint changed. No physical phone or WebGL run.
 
 ## Fireplace and rack detailing
-- [ ] 6. Fit the oak sheets, retain stock and check empty, first and full views.
-- [ ] 7. Replace the hall flame plane with moving geometry, light and embers. Verify motion, cutaway and reduced motion.
-- [ ] 8. Check packaged views in both orientations, replay coverage and review.
+- [x] 6. Fit the oak sheets, retain stock and check empty, first and full views.
+- [x] 7. Replace the hall flame plane with moving geometry, light and embers. Verify motion, cutaway and reduced motion.
+- [x] 8. Check packaged views in both orientations, replay coverage and review.
+
+1 January 2027, ValleyBuild.ProofMac via Tools/unity-batch.sh. Ran `-valleyScenario chest-scale` and `hall` at 390×844, 844×390 and 1280×720. Also passed `homes` and `hearth` in portrait and `rack-transfers` in landscape. Reviewed four bearings, oblique views, cutaway, motion and reduced motion. The scripted replay checks stock through 0, 1, 16, 15 and 16 and verifies the wood stays within the rack. See [portrait](../../../captures/HallHearth/Portrait.png), [24 frames at 20 fps](../../../captures/HallHearth/Fire.gif), [empty](../../../captures/HallHearth/EmptyRacks.png), [first log](../../../captures/HallHearth/FirstLog.png) and [full](../../../captures/HallHearth/StockedHall.png). No WebGL or physical phone run. Check the glow on a phone at the next playtest.
