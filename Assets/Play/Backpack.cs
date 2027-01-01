@@ -127,8 +127,11 @@ namespace Hills
         Good hallGood;
         string packResult;
 
+        float packSelectionTime=float.NegativeInfinity;
+
         void ResetPack()
         {
+            packSelectionTime=float.NegativeInfinity;
             packOffset=-1;
             smithChoice=Kit.None;
             smithVisit=false;
@@ -244,6 +247,7 @@ namespace Hills
                 else packResult=splitSlot ? "Pick an empty or matching slot" : "That stack is full";
             }
             else if(!town.SelectSlot(i)) packResult="Finish your task to switch items";
+            if(packResult=="" && !reduced) packSelectionTime=Time.unscaledTime;
         }
 
         void PackInput(ListGesture gesture)
@@ -280,8 +284,11 @@ namespace Hills
             ScrollBar(area,limit,packOffset);
             y+=PackExtra;
             var detail=new Rect(x,y+182,324,48);
-            if(TouchControls) Outline(detail,Enamel,Brass,10);
-            else Box(detail,Binding,10);
+            // Fade only the selected item's readout, never the moving list or hit areas.
+            float feedback=reduced ? 0 : Clamp01(1-(Time.unscaledTime-packSelectionTime)/.18f);
+            if(TouchControls) Outline(detail,Color.Lerp(Enamel,Selected,feedback),
+                Color.Lerp(Brass,Gold,feedback),10,1+feedback);
+            else Box(detail,Color.Lerp(Binding,Selected,feedback),10);
             var item=w.Slots[w.Selected];
             string text=item.Empty ? !ShowSlotKeys ? "Empty slot" : town.SoloJourney ? $"Slot {w.Selected+1}  ·  empty" : w.Packed==0 ? "Pack a harvest or take hall supplies" : "Slots 1–6 appear on your quick bar" :
                 item.Tool!=Gear.None ? ItemName(item)+(w.Selected==w.Equipped ? "  ·  equipped" : "  ·  tap to equip") :
@@ -303,7 +310,8 @@ namespace Hills
             if(town.SoloJourney)
             {
                 string hint=item.Tool==Gear.Axe ? "For felling trees." : ShowSlotKeys ? "Slots 1–6 are your shortcuts." :
-                    item.Empty ? "Tap an item to select it." : "Choose Move, then tap another slot.";
+                    item.Empty ? "Tap an item to select it." :
+                    item.Count>1 ? "Move the stack or split it in half." : "Choose Move, then tap another slot.";
                 Label(x,y+280,324,44,hint,15,true,Cream,titleFont);
                 return;
             }

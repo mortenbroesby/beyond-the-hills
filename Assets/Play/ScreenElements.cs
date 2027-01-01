@@ -110,7 +110,6 @@ namespace Hills
             var plate=Visual<GamePlate>(bounds);
             plate.EnableInClassList("honey",primary);
             plate.EnableInClassList("quiet",quiet && !hot);
-            plate.EnableInClassList("held",hot && Input.GetMouseButton(0));
         }
 
         IStyle Outline(Rect r,Color fill,Color edge,float radius=12,float width=1)
@@ -351,10 +350,17 @@ namespace Hills
             public (Rect,Panel,Tool,int,int,int,bool,string,string,int) key;
             public NearbyActionTarget? subject;
             public int generation;
-            public ScreenAction(ValleyGame game)
+            public ScreenAction(ValleyGame game,bool insetPress)
             {
                 style.position=Position.Absolute;
                 AddToClassList("screen-action");
+                // The native button owns capture and cancellation. Only its inset moves.
+                if(insetPress)
+                {
+                    var inset=new VisualElement { pickingMode=PickingMode.Ignore };
+                    inset.AddToClassList("press-inset");
+                    Add(inset);
+                }
                 FocusCue(this);
                 clicked+=()=>
                 {
@@ -364,7 +370,7 @@ namespace Hills
         }
 
         bool ActionAt(Rect bounds,string caption=null,
-            [CallerMemberName] string caller="",[CallerLineNumber] int line=0,NearbyActionTarget? subject=null)
+            [CallerMemberName] string caller="",[CallerLineNumber] int line=0,NearbyActionTarget? subject=null,bool insetPress=true)
         {
             if(panel is Panel.Map or Panel.Room or Panel.Cave) zones.Add(bounds);
             var key=(bounds,panel,tool,site,follow,page,orders,caption,caller,line);
@@ -374,7 +380,9 @@ namespace Hills
                 subject.HasValue && button.generation!=pressGeneration)
             {
                 if(button!=null) hitLayer.RemoveAt(i);
-                button=new ScreenAction(this) { key=key, name=caption??caller, subject=subject, generation=pressGeneration };
+                // Scrollable inventory and list rows draw selection on their own surface.
+                button=new ScreenAction(this,insetPress && canvas!=viewport)
+                    { key=key, name=caption??caller, subject=subject, generation=pressGeneration };
                 PositionAt(button,bounds);
                 hitLayer.Insert(i,button);
             }
@@ -406,6 +414,7 @@ namespace Hills
             panelArt.EnableInClassList("arrived",sheet);
             panelArt.EnableInClassList("bound-journal",sheet && panel==Panel.Lantern);
             panelArt.EnableInClassList("instant",reduced);
+            panelArt.EnableInClassList("pack-arrival",sheet && panel==Panel.Pack);
             if(title || sheet) visualIndex=backgroundCount;
             canvas=artLayer;
         }
@@ -429,6 +438,7 @@ namespace Hills
             if(panel!=Panel.Title || reduced) daylight=MenuSettled;
             LayoutHud();
             if(dialogRoot==null) CreateDialogSurface();
+            screen.parent.EnableInClassList("still-controls",reduced);
             // Only the opening needs a hit target behind the controls.
             screen.parent.pickingMode=panel==Panel.Title && daylight<MenuSettled
                 ? PickingMode.Position : PickingMode.Ignore;

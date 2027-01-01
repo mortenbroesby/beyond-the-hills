@@ -31,6 +31,31 @@
 .satin .face.primary > .caption { color: #3e2d17; }
 .satin .face:active { -unity-background-image-tint-color: #dbdbdb; }
 .satin .face:active > .caption { translate: 0 1px; }
+.still-controls .satin .face:active > .caption { translate: 0 0; }
+
+/* An immediate inner rim under pressure, then a short release on the same key.
+   The inset ignores picking and is discarded with its owner on a page change. */
+.press-inset {
+    position: absolute;
+    left: 3px; right: 3px; top: 3px; bottom: 4px;
+    background-color: rgba(3, 17, 26, 0.13);
+    border-width: 2px;
+    border-radius: 9px;
+    border-color: #ffe4a8;
+    opacity: 0;
+    transition-property: opacity, scale;
+    transition-duration: 110ms;
+    transition-timing-function: ease-out;
+}
+.screen-action:active > .press-inset {
+    opacity: 1;
+    scale: 0.97 0.94;
+    transition-duration: 0s;
+}
+.still-controls .screen-action > .press-inset {
+    scale: 1 1;
+    transition-duration: 0s;
+}
 .satin .track {
     width: 86px;
     height: 39px;
@@ -78,7 +103,7 @@
 .site-action.primary { color: #3e2d17; }
 .site-action.secondary:hover { color: #ffdea1; }
 .map-hud .hud-key:hover > Label, .map-hud .hud-key:focus > Label { color: #ffdea1; }
-.game-plate.held, .map-hud .hud-key:active, .site-action:active {
+.map-hud .hud-key:active, .site-action:active {
     -unity-background-image-tint-color: #dbdbdb;
 }
 

@@ -255,7 +255,7 @@ namespace Hills
             bool board=town.StonesLeft>0 && (W>=900 || mat.yMax<=top);
             if(board) DrawStones(mat);
             if(Button(W-194,12,82,"Edda",size:16)) { innPage=InnPage.Edda; return; }
-            if(board && ActionAt(mat,"Stones on the mat") ||
+            if(board && ActionAt(mat,"Stones on the mat",insetPress:false) ||
                 Reply(town.StonesLeft==0 ? "Who won tonight’s game?" : "Shall we play Last Stone?","Play Last Stone"))
             {
                 selectedStones=0;
@@ -265,7 +265,7 @@ namespace Hills
             }
             if(Reply(town.TaleDay==town.Day ? "Remember my story?" : "May I tell you a story?","Tell a story")) innPage=InnPage.Stories;
             else if(Reply("Who’s here? Any news or rumours?")) innPage=InnPage.Company;
-            else if(ActionAt(new Rect(W*.35f,80,W*.3f,Max(0,Min(top,mat.y)-80)),"Talk to Edda")) innPage=InnPage.Edda;
+            else if(ActionAt(new Rect(W*.35f,80,W*.3f,Max(0,Min(top,mat.y)-80)),"Talk to Edda",insetPress:false)) innPage=InnPage.Edda;
         }
     }
 }

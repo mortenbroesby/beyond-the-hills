@@ -64,6 +64,11 @@
 .arrival.arrived.bound-journal {
     transition-property: translate;
 }
+/* The pack contains a live scroll surface. Fade in place so the list never slides under a touch. */
+.arrival.arrived.pack-arrival {
+    transition-property: opacity;
+    transition-duration: 120ms;
+}
 .arrival.arrived.instant {
     transition-duration: 0s;
 }

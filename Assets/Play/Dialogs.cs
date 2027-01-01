@@ -235,7 +235,7 @@ namespace Hills
             if(panel==Panel.Rumour) { RumourCard(); return; }
             if(panel==Panel.Chest) { BeginArrival(panelArt); PersonalChest(); return; }
             if(panel==Panel.Roadmap) { ReadRoadmap(); return; }
-            if(panel==Panel.Pack) { Backpack(); return; }
+            if(panel==Panel.Pack) { BeginArrival(panelArt); Backpack(); return; }
             if(panel==Panel.Buildings) { BuildingRows(); return; }
             float width=narrow ? 330 : 612;
             float height=panel is Panel.Chain or Panel.Supplies ? Min(H-36,644) : 492;
