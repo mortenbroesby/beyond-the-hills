@@ -45,7 +45,7 @@ namespace Hills
         readonly System.Collections.Generic.List<int> neighboursHere=new();
         int neighbourPage=-1;
         bool NearbyAction(float x,float y,float width,string targetName,string verb,string action,
-            int person=-1,bool enabled=true,MarkArt? mark=null,string speaker=null)
+            int person=-1,bool enabled=true,MarkArt? mark=null,string speaker=null,float rowHeight=0)
         {
             void Symbol(float left,float top,float size)
             {
@@ -54,17 +54,18 @@ namespace Hills
                 else if(mark.HasValue) ActionIcon(left,top,size,mark.Value);
                 else Emblem(left,top,size,2);
             }
-            var hit=new Rect(x,y,width,inlineWork && width<220 ? 60 : 54);
+            var hit=new Rect(x,y,width,rowHeight>0 ? rowHeight : inlineWork && width<220 ? 60 : 54);
             if(MeadowControls && width<220)
             {
                 if(!fieldKit || hit.Contains(pointer)) ToolFace(hit,hit.Contains(pointer));
-                Symbol(x+width/2-17,y,34);
+                Symbol(x+width/2-17,y+(PhoneField ? 2 : 0),34);
                 string caption=person>=0 || verb=="Enter" || verb=="Manage" ? verb+" "+targetName : verb;
                 if(Measure(caption,13,400).x>width-4) caption=verb;
-                Label(x,y+(inlineWork ? 34 : 31),width,21,caption,13,true,Cream);
+                Label(x,y+(PhoneField ? 32 : inlineWork ? 34 : 31),width,21,caption,13,true,Cream);
                 return enabled && ActionAt(hit,action);
             }
-            Box(hit,enabled && hit.Contains(pointer) ? Moss : Pine,14);
+            if(PhoneField && rowHeight>0) ToolFace(hit,enabled && hit.Contains(pointer));
+            else Box(hit,enabled && hit.Contains(pointer) ? Moss : Pine,14);
             bool small=width<115;
             float icon=small ? 32 : 44;
             float textWidth=width-icon-6;
@@ -110,7 +111,8 @@ namespace Hills
                 stackedWork=true;
                 workTab=alone;
                 HudPanel(DockLeft,H-150,alone ? WorkTabWidth : DockWidth,70);
-                hit=new Rect(DockLeft+5,y,WorkTabWidth-10,54);
+                hit=FieldRow(DockLeft,H-150,WorkTabWidth);
+                y=hit.y;
             }
             else if(fieldKit)
             {
@@ -122,8 +124,8 @@ namespace Hills
             ToolFace(hit,!Input.touchSupported && hit.Contains(pointer),choosingWork);
             if(MeadowControls)
             {
-                ActionIcon(hit.center.x-17,hit.y,34,MarkArt.Work);
-                Label(hit.x,hit.y+(inlineWork || fieldKit ? 34 : 31),hit.width,21,"Work",13,true,Cream);
+                ActionIcon(hit.center.x-17,hit.y+(PhoneField ? 2 : 0),34,MarkArt.Work);
+                Label(hit.x,hit.y+(PhoneField ? 32 : inlineWork || fieldKit ? 34 : 31),hit.width,21,"Work",13,true,Cream);
             }
             else ActionIcon(hit.x+3,hit.y+3,48,MarkArt.Work);
             if(ActionAt(hit,"Choose work")) { neighbourPage=-1; choosingWork=!choosingWork; }
@@ -167,18 +169,19 @@ namespace Hills
             float width=fieldKit ? DockWidth-91 : hit.x-left-8;
             if(PhoneField)
             {
-                left+=WorkTabWidth;
-                width=DockWidth-WorkTabWidth-10;
+                left=hit.xMax+4;
+                width=FieldRow(DockLeft,H-150,DockWidth).xMax-left;
             }
+            float rowHeight=PhoneField ? hit.height : 0;
             if(WalkingHud)
             {
                 bool hall=BuildingModel.VillageHall(visit);
                 float slot=(width-5)/2;
-                if(NearbyAction(left,y,slot,hall ? "Hall" : visit.House.IsHome ? "Home" : RoomName(visit.House),"Exit","Exit",mark:MarkArt.Door))
+                if(NearbyAction(left,y,slot,hall ? "Hall" : visit.House.IsHome ? "Home" : RoomName(visit.House),"Exit","Exit",mark:MarkArt.Door,rowHeight:rowHeight))
                 { Back(); return true; }
                 if(!hall && !visit.HasRack)
                 {
-                    if(NearbyAction(left+slot+5,y,slot,"Furniture","Room","Room",mark:MarkArt.Home))
+                    if(NearbyAction(left+slot+5,y,slot,"Furniture","Room","Room",mark:MarkArt.Home,rowHeight:rowHeight))
                     {
                         roomServices=true;
                         steering=false;
@@ -187,7 +190,7 @@ namespace Hills
                     return true;
                 }
                 string title=hall ? "Logs" : "Supplies";
-                if(NearbyAction(left+slot+5,y,slot,"Rack",hall ? $"Logs {town.Available(Good.Log)}" : title,title,mark:hall ? MarkArt.Logs : visit.House.Kind==Kind.Bakery ? MarkArt.Bread : MarkArt.Wheat))
+                if(NearbyAction(left+slot+5,y,slot,"Rack",hall ? $"Logs {town.Available(Good.Log)}" : title,title,mark:hall ? MarkArt.Logs : visit.House.Kind==Kind.Bakery ? MarkArt.Bread : MarkArt.Wheat,rowHeight:rowHeight))
                 {
                     if(hall) InspectHallLogs();
                     else ApproachRack();
@@ -200,7 +203,7 @@ namespace Hills
                 bool room=BuildingModel.HasInterior(nearby.Kind);
                 float span=count>0 || room ? (width-5)/2 : width;
                 string verb=room ? "Enter" : "Manage";
-                if(NearbyAction(left,y,span,name=="Village hall" ? "Hall" : name,verb,verb+" "+name,mark:room ? MarkArt.Door : MarkArt.Tools))
+                if(NearbyAction(left,y,span,name=="Village hall" ? "Hall" : name,verb,verb+" "+name,mark:room ? MarkArt.Door : MarkArt.Tools,rowHeight:rowHeight))
                 { EnterRoom(nearby); return true; }
                 left+=span+5;
                 width=span;
@@ -210,12 +213,12 @@ namespace Hills
             string label=town.Workers[who].Name;
             if(count==1)
             {
-                if(!NearbyAction(left,y,width,label,"Meet","Meet "+label,who)) return false;
+                if(!NearbyAction(left,y,width,label,"Meet","Meet "+label,who,rowHeight:rowHeight)) return false;
                 OpenNeighbour(who);
             }
             else
             {
-                if(!NearbyAction(left,y,width,"Nearby","Meet "+count,"Neighbours")) return false;
+                if(!NearbyAction(left,y,width,"Nearby","Meet "+count,"Neighbours",rowHeight:rowHeight)) return false;
                 neighbourPage=0;
             }
             return true;

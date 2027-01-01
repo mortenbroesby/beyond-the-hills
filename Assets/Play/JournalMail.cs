@@ -40,14 +40,14 @@ namespace Hills
             HudPanel(x,y,370,height);
             if(PhoneField)
             {
-                StoryFace(x+9,y+8,50,"Signe");
+                StoryFace(x+8,y+8,50,"Signe");
                 var prior=alignment;
                 alignment=TextAnchor.MiddleLeft;
                 Label(x+68,y+8,136,26,"Signe’s letter",18,true,Gold,titleFont);
                 Label(x+68,y+32,136,23,"A place at supper",15,true,Cream);
                 alignment=prior;
-                if(Button(x+205,y+10,74,"Later",size:16,h:48)) town.AcknowledgeMail();
-                else if(Button(x+283,y+10,79,"Today",size:16,h:48)) OpenToday();
+                if(Button(SatinTarget(x+206,y+8,74,50),"Later",size:16)) town.AcknowledgeMail();
+                else if(Button(SatinTarget(x+288,y+8,74,50),"Today",size:16)) OpenToday();
                 return;
             }
             Panorama(Vista.Meadow,new Rect(x+10,y+11,96,104));

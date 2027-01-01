@@ -24,9 +24,16 @@ namespace Hills
                 case 4:
                 case 6:
                     var cook=hitLayer.Q<ScreenAction>("Cook") ?? throw new Exception("Cook absent");
-                    if(PhoneField && (cook.key.Item1.xMin-DockLeft!=6 ||
-                        DockLeft+DockWidth-cook.key.Item1.xMax!=6))
-                        throw new Exception("Keep equal side gutters around Cook");
+                    if(PhoneField)
+                    {
+                        var bounds=cook.key.Item1;
+                        // Compact satin face excludes transparent sides and the lower shadow.
+                        if(Mathf.Abs(bounds.xMin+2-DockLeft-8)>.1f ||
+                            Mathf.Abs(DockLeft+DockWidth-bounds.xMax+2-8)>.1f ||
+                            Mathf.Abs(bounds.yMin+1-(H-150)-8)>.1f ||
+                            Mathf.Abs(H-80-bounds.yMax+4-8)>.1f)
+                            throw new Exception("Cook needs eight visible units on all four sides");
+                    }
                     var r=cook.worldBound;
                     var point=r.center;
                     foreach(float fraction in new[]{.08f,.5f,.92f})
@@ -54,7 +61,8 @@ namespace Hills
                     var inset=held.WorldToLocal(cue.worldBound);
                     float right=held.layout.width-inset.xMax;
                     if(Mathf.Abs(inset.xMin-4)>1 || Mathf.Abs(right-4)>1 ||
-                        Mathf.Abs(inset.xMin-right)>1)
+                        Mathf.Abs(inset.xMin-right)>1 || Mathf.Abs(inset.yMin-3)>1 ||
+                        Mathf.Abs(held.layout.height-inset.yMax-6)>1)
                         throw new Exception($"Uneven Cook inset {inset} inside {held.layout}");
                     Shot("Held");
                     break;

@@ -54,26 +54,29 @@ namespace Hills
                 !town.GuidingHero || !town.NeighboursOpen)
             { pickedNeighbour=null; return false; }
             float x=MeadowControls ? DockLeft : W-244,y=WalkingRow;
-            float width=MeadowControls ? DockWidth-90 : 146;
+            float width=MeadowControls ? DockWidth-90 : 146,height=54;
             if(MeadowControls)
             {
                 stackedWork=true;
                 if(PhoneField)
                 {
                     HudPanel(DockLeft,H-150,DockWidth,70);
-                    x+=FieldGutter;
-                    width=DockWidth-2*FieldGutter-5-83;
+                    var row=FieldRow(DockLeft,H-150,DockWidth);
+                    x=row.x;
+                    y=row.y;
+                    height=row.height;
+                    width=row.width-4-83;
                 }
                 else KitFrame();
             }
             string name=pickedNeighbour.Name;
-            var hit=new Rect(x,y,width,54);
+            var hit=new Rect(x,y,width,height);
             ActionPlate(hit,hit.Contains(pointer));
-            Portrait(index,x+4,y+4,46);
+            Portrait(index,x+(PhoneField ? 7 : 4),y+(PhoneField ? 5 : 4),46);
             Label(x+51,y+1,width-54,29,name,17,true,Gold,titleFont);
             Label(x+51,y+27,width-54,24,"View",15,true,Cream);
             if(ActionAt(hit,"View "+name)) OpenNeighbour(index);
-            else if(Button(x+width+5,y,83,"Cancel",size:16,h:54)) pickedNeighbour=null;
+            else if(Button(hit.xMax+(PhoneField ? 4 : 5),y,83,"Cancel",size:16,h:height)) pickedNeighbour=null;
             return true;
         }
 

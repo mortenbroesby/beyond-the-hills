@@ -191,8 +191,10 @@ namespace Hills
                 Supply(1,MarkArt.Fish,"Fish "+town.PersonalFish);
                 Supply(2,MarkArt.Meal,"Meals "+(town.GrilledFish+town.Porridge));
                 PackGrid(w,left+10,packTop+99);
-                if(Button(left+10,packTop+434+PackExtra,158,SmithButton,town.SmithReady)) ShowSmith();
-                if(Button(left+176,packTop+434+PackExtra,158,"Done",true)) ReturnToWalk();
+                Rect Footer(float offset) => TouchControls ? SatinTarget(left+offset,packTop+426+PackExtra,158,53) :
+                    new Rect(left+offset,packTop+434+PackExtra,158,44);
+                if(Button(Footer(10),SmithButton,town.SmithReady)) ShowSmith();
+                if(Button(Footer(176),"Done",true)) ReturnToWalk();
                 return;
             }
             float width=narrow ? 344 : 650;
@@ -304,7 +306,6 @@ namespace Hills
                 float labelWidth=318-offset;
                 Label(x+offset,y+186,labelWidth,34,text,17,true,Gold,titleFont);
                 Label(x+offset,y+218,labelWidth,36,packResult!="" ? packResult : help,15,true,Cream);
-                y+=36;
             }
             else
             {
@@ -313,14 +314,17 @@ namespace Hills
                 float inset=item.Empty ? 0 : 48;
                 Label(x+inset,y+184,324-inset,48,packResult!="" ? packResult : text,16,true,Gold);
             }
+            Rect action=soloTouch ? SatinTarget(x,detail.yMax+8,movingSlot ? 324 : 158,53) :
+                new Rect(x,y+234,movingSlot ? 324 : 159,44);
             if(movingSlot)
             {
-                if(Button(x,y+234,324,"Cancel",size:16)) { movingSlot=false; packResult=""; }
+                if(Button(action,"Cancel",size:16)) { movingSlot=false; packResult=""; }
                 return;
             }
-            if(Button(x,y+234,159,"Move",false,!item.Empty && town.CanArrangePack,16))
+            if(Button(action,"Move",false,!item.Empty && town.CanArrangePack,16))
             { movingSlot=true; splitSlot=false; packResult=""; confirmDeposit=false; }
-            if(Button(x+165,y+234,159,"Split",false,item.Count>1 && town.CanArrangePack,16))
+            action.x+=soloTouch ? 166 : 165;
+            if(Button(action,"Split",false,item.Count>1 && town.CanArrangePack,16))
             { movingSlot=splitSlot=true; packResult=""; confirmDeposit=false; }
 
             if(town.SoloJourney)
