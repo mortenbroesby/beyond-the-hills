@@ -31,7 +31,7 @@ namespace Hills
             if(v.page!=CounterPage.Browse) { PurchasePanel(v); return; }
             if(Button(W-margin-118,12,118,"Leave") ||
                 (span==1 && ActionAt(new Rect(picture.x+.03f*picture.width,picture.y+.14f*picture.height,
-                    .125f*picture.width,.29f*picture.height),"Painted door")))
+                    .125f*picture.width,.29f*picture.height),"Painted door",insetPress:false)))
             {
                 v.page=CounterPage.Leave;
                 return;

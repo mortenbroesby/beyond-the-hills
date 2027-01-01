@@ -19,3 +19,11 @@ Follow [Apple’s button guidance](https://developer.apple.com/design/human-inte
 ## Risks
 
 Check scroll capture, cancellation, stale feedback on replacement, no layout motion under a finger, quick dismissal and Reduce motion. Existing journal and settings flows keep their own presentation.
+
+## Button review for the next screen
+
+1. **At rest** — name the consequence. Give the main action visual priority, use quieter faces for alternate routes and leave recovery visible. Check the artwork at actual phone size.
+2. **During a press** — keep the hit area still. Only the active control should react. A finger may hide the middle of a button, so inspect its edges too.
+3. **After release** — display the actual result. A persistent selection border and the item name outlast any brief highlight. A preview must never imply that payment or production has started.
+4. **When unavailable** — remove the raised face and keep the label readable. The shared disabled label (#abbec9) on ink (#0a1826) has a calculated 9.34:1 sRGB contrast. The calculation uses flat colours. Verify the rendering on a phone. Check that the player can find the requirement.
+5. **During recovery** — try a drag off the key, another tap, Cancel, a return visit and Reduce motion. A release must never activate a replacement command.

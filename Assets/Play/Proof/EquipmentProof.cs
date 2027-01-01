@@ -40,7 +40,14 @@ namespace Hills
                     if(step==4) kitPress=cook.key.Item1.center;
                     else kitPress=null;
                     break;
-                case 5: Shot("Held"); break;
+                case 5:
+                    var held=hitLayer.Q<ScreenAction>("Cook");
+                    var cue=held.Q(className:"press-inset");
+                    if(cue==null || cue.pickingMode!=PickingMode.Ignore || cue.resolvedStyle.opacity<.9f ||
+                        held.key.Item1.center!=kitPress.Value || trailPage==TrailPage.Cook)
+                        throw new Exception("Expected stationary Cook pressure before release");
+                    Shot("Held");
+                    break;
                 case 7:
                     if(trailPage!=TrailPage.Cook || town.KitchenTicks!=0 || town.HasTarget)
                         throw new Exception("Cook release");
@@ -53,12 +60,34 @@ namespace Hills
                 case 10: Shot("Pack"); break;
                 case 11:
                     bool hasKey=false,hasCount=false;
-                    artLayer.Query<UnityEngine.UIElements.Label>().ForEach(label=>
+                    if(!panelArt.ClassListContains("pack-arrival") || viewport.parent!=panelArt ||
+                        hitLayer.Q<ScreenAction>("Split")!=null || hitLayer.Q<ScreenAction>("Move")==null)
+                        throw new Exception("Pack surface and available actions");
+                    panelArt.Query<UnityEngine.UIElements.Label>().ForEach(label=>
                     {
                         hasKey|=label.text=="6";
                         hasCount|=label.text=="4";
                     });
                     if(hasKey==ShowProofStick || !hasCount) throw new Exception("Shortcut or stack visibility "+hasKey+" "+hasCount);
+                    var resident=town.Workers[town.Controlled];
+                    int stack=Array.FindIndex(resident.Slots,item=>item.Count==4);
+                    if(stack<0) throw new Exception("Missing four-stone stack");
+                    GuestAction("Slot "+SlotNumber(stack+1));
+                    if(resident.Selected!=stack || hitLayer.Q<ScreenAction>("Split")==null ||
+                        hitLayer.Q<ScreenAction>("Slot "+SlotNumber(stack+1)).Q(className:"press-inset")!=null)
+                        throw new Exception("Stack selection should enable Split");
+                    Shot("Stack");
+                    break;
+                case 12:
+                    GuestAction("Split");
+                    GuestAction("Cancel");
+                    reduced=true;
+                    RefreshScreen();
+                    var owner=town.Workers[town.Controlled];
+                    if(owner.Slots[owner.Selected].Count!=4 || !screen.parent.ClassListContains("still-controls") ||
+                        !panelArt.ClassListContains("instant") || movingSlot)
+                        throw new Exception("Pack cancellation or motion preference");
+                    Shot("StillPack");
                     break;
             }
             return ProofAction.Hold;
@@ -111,6 +140,9 @@ namespace Hills
                     Touch(GestureType.MouseDown,last);
                     Touch(GestureType.MouseUp,last);
                     if(town.Workers[town.Controlled].Selected!=Town.PackSize-1) throw new Exception("Last pack slot");
+                    RefreshScreen();
+                    if(hitLayer.Q<ScreenAction>("Move")!=null || hitLayer.Q<ScreenAction>("Split")!=null)
+                        throw new Exception("Empty positions cannot move or split");
                     Shot("LastSlot");
                     break;
                 case 9:
