@@ -18,3 +18,6 @@ Runa SHALL cross the closed doorway under a fade through black on Enter and Exit
 - **WHEN** Runa exits from anywhere inside
 - **THEN** the same transition returns her to the matching outdoor gate
 - **AND** the hall shows closed leaves and reduced motion skips the transition
+#### Scenario: Reverse view
+- **WHEN** a resident turns the camera to reveal the entrance wall of a home, windmill or hall
+- **THEN** a closed timber leaf fills the doorway behind the resident, leaving the cutaway view unobstructed when facing away
