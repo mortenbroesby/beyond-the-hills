@@ -166,7 +166,7 @@ namespace Hills
             else
             {
                 for(int i=-1;i<=1;i+=2) CageLamp(i*1.07f);
-                if(door) SackHoistRope();
+                if(door) { ClosedLeaf(0,1.1f,2.1f,Oak); SackHoistRope(); }
                 else MillerTools();
             }
             return Join("Mill frame");

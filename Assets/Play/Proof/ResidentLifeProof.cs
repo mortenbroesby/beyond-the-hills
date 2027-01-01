@@ -285,7 +285,6 @@ namespace Hills
                     SelectSite(5,true);
                     PressOrder(MapCommand.Enter);
                     if(!town.GuidingHero || panel!=Panel.Room) throw new Exception("Enter as Runa");
-                    world.StepSill(.3f,false);
                     AdvanceRoom(0);
                     GuestAction("Room");
                     Shot("Host");
@@ -1357,7 +1356,6 @@ namespace Hills
                     if(world.ChildFigure(child.Face)) throw new Exception("Outside at night");
                     GuideRuna();
                     OpenRoom(new RoomVisit(home));
-                    world.StepSill(.3f,false);
                     if(world.View.enabled || !world.ChildFigure(child.Face)) throw new Exception("Child missing at home");
                     break;
                 case 7: Shot("ManageHome"); break;

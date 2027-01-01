@@ -89,6 +89,24 @@ namespace Hills
             return closest;
         }
 
+        // Park the outdoor actor at the corresponding gate while the visit owns indoor movement.
+        public bool CrossDoor(Site house)
+        {
+            if(!AtDoor(house)) return false;
+            var gate=VisitorGate(house);
+            if(!Inside(gate.X,gate.Z) || SiteIn(StepArea(gate.X,gate.Z),false))
+                gate=(house.GateX,house.GateZ);
+            Hold();
+            var visitor=Workers[Controlled];
+            visitor.X=gate.X;
+            visitor.Z=gate.Z;
+            visitor.OffsetX=visitor.OffsetZ=0;
+            visitor.Steps=visitor.Cursor=0;
+            visitor.Revision=-1;
+            visitor.ClearPreviousFoot();
+            return true;
+        }
+
         public bool AtDoor(Site house) => AtGate(house) && house.Enterable;
 
         // The village day rolls over at 03:00, before Runa wakes.

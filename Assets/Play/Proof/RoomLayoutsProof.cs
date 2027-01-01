@@ -610,7 +610,6 @@ namespace Hills
                 world.Focus(house.GateX,house.GateZ);
                 world.Refresh(0,true);
                 EnterRoom(house);
-                world.StepSill(.3f,false);
                 AdvanceRoom(0);
                 if(panel!=Panel.Room || visit.Feet!=visit.Door+index*RoomVisit.DoorSpacing ||
                     visit.Count!=(house.Kind==Kind.Longhouse ? 7 : 3) || !RoomVisit.Valid(house))
@@ -667,7 +666,6 @@ namespace Hills
                 world.Focus(house.GateX,house.GateZ);
                 world.Refresh(0,true);
                 EnterRoom(house);
-                world.StepSill(.3f,false);
                 AdvanceRoom(0);
                 if(panel!=Panel.Room || visit.Count!=house.HomeBeds+1 || !RoomVisit.Valid(house))
                     throw new Exception("Furnished home and usable entrance");
@@ -999,10 +997,9 @@ namespace Hills
                         if(!visit.Step(visit.Door)) throw new Exception("Mill return");
                         AdvanceRoom(1);
                     }
-                    world.StepSill(.3f,false);
                     world.RotateRoom(45);
                     AdvanceRoom(0);
-                    if(!world.LiveValleyVisible || world.DoorOpening!=1) throw new Exception("Obstructed mill floor");
+                    if(!world.LiveValleyVisible) throw new Exception("Obstructed mill floor");
                     Shot("MillTurn"+(step-12));
                     break;
                 case 20:
@@ -1148,7 +1145,6 @@ namespace Hills
                 runa.Z=oven.GateZ;
                 world.Refresh(0,true);
                 EnterRoom(oven);
-                world.StepSill(.3f,false);
                 AdvanceRoom(0);
                 if(!WalkingHud || world.View.enabled || BuildingActivity()!=null)
                     throw new Exception("Idle oven");
@@ -1309,7 +1305,6 @@ namespace Hills
                 case 426:
                     StartValley(saved);
                     EnterRoom(town.Sites[1]);
-                    world.StepSill(.3f,false);
                     AdvanceRoom(0);
                     if(panel!=Panel.Room || !WalkingHud || visit.Beds!=2 || visit.Count!=3)
                         throw new Exception("Room restore");

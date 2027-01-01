@@ -63,7 +63,8 @@ namespace Hills
         float HalfWidth => layout.Width*.25f;
         float HalfDepth => layout.Rows*.25f;
         Vector3 RoomPoint(int cell) => new Vector3(
-            cell%layout.Width-(layout.Width-1)*.5f,0,(layout.Rows-1)*.5f-cell/layout.Width)*.5f;
+            cell%layout.Width-(layout.Width-1)*.5f,0,(layout.Rows-1)*.5f-cell/layout.Width)*.5f+
+            (layout.IsDoor(cell) && BuildingModel.Cutaway(layout) ? Vector3.forward*.2f : Vector3.zero);
         Vector3 CentreOfPiece(int cell,Furnishing item) =>
             RoomPoint(cell)+new Vector3(.25f,StandLift(item),item==Furnishing.Bed ? -.5f : 0);
         float StandLift(Furnishing item) => item!=Furnishing.Bed && BuildingModel.Cutaway(layout)
@@ -197,8 +198,6 @@ namespace Hills
 
         public void ShowRoom(Worker worker,RoomVisit room,bool reduced)
         {
-            float resume=closing && worker!=null && room.House==layout.House ? opening : 0;
-            if(closing) ShowOutside();
             if(!interior) BuildRoom();
             ResetCover();
             layout=room;
@@ -223,20 +222,7 @@ namespace Hills
                 roomOrigin=BuildingModel.VillageHall(room)
                     ? Ground(room.House.X,room.House.Z)+doorFacing*BuildingModel.HallDatum
                     : approachFeet-doorFacing*RoomPoint(room.Feet)*CutawayUnit;
-                thresholdFeet=Quaternion.Inverse(doorFacing)*(approachFeet-roomOrigin)/CutawayUnit;
-                // Enter can also be chosen from beside or behind the hall. Start
-                // those visits at the door instead of walking through a side wall.
-                approachOffset=Vector3.zero;
-                if(BuildingModel.VillageHall(room))
-                {
-                    var gate=Ground(room.House.GateX,room.House.GateZ);
-                    var offset=Quaternion.Inverse(doorFacing)*(approachFeet-gate);
-                    if(Abs(offset.x)>.46f || offset.z<-.28f || offset.z>1)
-                    {
-                        thresholdFeet=RoomPoint(room.Door);
-                        approachOffset=approachFeet-(roomOrigin+doorFacing*thresholdFeet*CutawayUnit);
-                    }
-                }
+                thresholdFeet=RoomPoint(room.Feet);
                 var point=View.transform.InverseTransformPoint(approachFeet);
                 // Keep the doorway under the resident even after an outdoor camera pan.
                 hallAnchor=new Vector2(point.x,point.y);
@@ -244,7 +230,6 @@ namespace Hills
             ArriveOnLevel();
             if(worker!=null)
             {
-                opening=reduced ? 1 : resume;
                 var actor=walkers[town.Workers.IndexOf(worker)];
                 roomWalker.localRotation=Quaternion.Inverse(doorFacing)*actor.Body.transform.rotation;
                 stride=actor.Cycle;
@@ -255,12 +240,12 @@ namespace Hills
         public void ArriveOnLevel()
         {
             ResetCover();
-            roomWalker.localPosition=WalkingPoint(layout.Feet);
+            roomWalker.localPosition=RoomPoint(layout.Feet);
             stride=roomWeight=0;
         }
 
         float roomYaw;
-        public void LeaveSill(bool animate)
+        public void LeaveSill()
         {
             RotateMap(roomYaw+90f*layout.House.Facing-Yaw);
             if(town.Controlled>=0 && town.Controlled<walkers.Count)
@@ -273,19 +258,12 @@ namespace Hills
                 actor.Run=0;
             }
             if(layout.House.IsHome) ShowChildren();
-            if(!layout.IsDoor(layout.Feet)) { ShowOutside(); return; }
-            // Recover the centre on the terrain at the current camera bearing.
-            var pixel=View.WorldToScreenPoint(hallView.transform.position+hallView.transform.forward*105+approachOffset);
-            var ground=GroundAt(pixel);
-            Focus(ground.x,ground.y);
-            if(!animate || opening<=0) { ShowOutside(); return; }
-            SetHiddenRoot(outsideVisitor,ref visitorRoot,null);
-            hallView.enabled=false;
-            View.enabled=true;
-            inside.depth=View.depth+1;
-            roomWalker.gameObject.SetActive(false);
-            closing=true;
-            StepSill(0,false);
+            ShowOutside();
+            if(town.Controlled>=0)
+            {
+                var feet=Feet(town.Workers[town.Controlled]);
+                Focus(feet.x,feet.y);
+            }
         }
         public void TurnRoom(int steps) => RotateRoom(90f*steps);
         public void RotateRoom(float degrees)
@@ -317,7 +295,7 @@ namespace Hills
             inside.orthographicSize=Max(4.25f,Max(1.95f+.83f*span,(span+.50f)/inside.aspect));
             ShowWork(room.House);
             ShowFitter(room,reduced);
-            var foot=WalkingPoint(room.Feet);
+            var foot=RoomPoint(room.Feet);
 
             Vector3 step=foot-roomWalker.localPosition;
             if(step.sqrMagnitude>.0001f)
@@ -326,7 +304,7 @@ namespace Hills
                 if(step.sqrMagnitude>.0001f) roomWalker.localRotation=TurnBody(roomWalker.localRotation,step,dt);
                 // Match outdoor walking in real seconds, including rooms drawn at another scale.
                 float units=roomWalker.localScale.y;
-                var next=RoomStride(foot,dt*Town.WalkingTilesPerSecond*units);
+                var next=Vector3.MoveTowards(roomWalker.localPosition,foot,dt*Town.WalkingTilesPerSecond*units);
                 var motion=next-roomWalker.localPosition;
                 motion.y=0;
                 stride=Repeat(stride+motion.magnitude/(units*WalkingStride),1);
@@ -376,6 +354,6 @@ namespace Hills
             boards.SetFloat("_Allowed",allowed ? 1 : 0);
         }
 
-        public bool AtRoomCell(int cell) => (roomWalker.localPosition-WalkingPoint(cell)).sqrMagnitude<.0001f;
+        public bool AtRoomCell(int cell) => (roomWalker.localPosition-RoomPoint(cell)).sqrMagnitude<.0001f;
     }
 }

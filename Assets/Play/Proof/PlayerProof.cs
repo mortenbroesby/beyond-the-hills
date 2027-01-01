@@ -2952,7 +2952,7 @@ namespace Hills
                 "trail-family" => (0,21),
                 "solo-trails" => (0,12),
                 "storage-ui" => (0,11),
-                "chest-scale" => (0,60),
+                "chest-scale" => (0,61),
                 "kit-ui" => (0,16), "touch-kit" => (0,12),
                 "field-kit" => (0,15),
                 "smith-lesson" => (0,24),

@@ -347,7 +347,7 @@ namespace Hills
             if(panel==Panel.Room && placing!=Furnishing.None) { CancelPlacement(); return; }
             if(panel==Panel.Room && confirmSleep) { confirmSleep=false; return; }
             if(panel==Panel.Room && roomServices) { roomServices=false; selectedFurniture=-1; return; }
-            if(WalkingHud) { Map(); Deselect(); return; }
+            if(WalkingHud) { CrossThreshold(()=> { Map(); Deselect(); world.Refresh(0,reduced); }); return; }
             if(panel==Panel.Room) { if(!ManagingBuilding) world.ShowOutside(); visit=null; Map(); Deselect(); return; }
             if(panel==Panel.Power) { Open(Panel.Construct); return; }
             if(panel==Panel.Mine) { town.Surface(); Map(); return; }
@@ -626,10 +626,15 @@ namespace Hills
                 if(InFilm) RunFilm(Min(.1f,Time.unscaledDeltaTime));
                 return;
             }
+            if(doorShade!=null)
+            {
+                StepDoor(Min(.1f,Time.unscaledDeltaTime));
+                return;
+            }
             ReadPlayerInput();
             if(playing && panel is Panel.Map or Panel.Room or Panel.Mine or Panel.Knowledge or Panel.Cave)
                 AdvanceFrame(Min(.25f,Time.unscaledDeltaTime));
-            else if(playing) world.StepSill(Min(.1f,Time.unscaledDeltaTime),reduced);
+            else if(playing) world.ClearDoorway();
         }
 
         void ReadPlayerInput()
@@ -942,7 +947,7 @@ namespace Hills
                 world.Focus(point.x,point.y);
             }
             if(panel==Panel.Room) AdvanceRoom(elapsed);
-            world.StepSill(elapsed,reduced);
+            world.ClearDoorway();
             if(panel==Panel.Cave)
             {
                 if(!town.Cave.Active) EndExpedition();

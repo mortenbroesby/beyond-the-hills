@@ -1,0 +1,23 @@
+## ADDED Requirements
+### Requirement: Hall timber and hearth
+The hall SHALL represent shared timber with outdoor-sized logs in open four-post stacks and keep the hearth and logs clear of furniture and feet.
+#### Scenario: Loading shared logs
+- **WHEN** a resident stores or takes logs
+- **THEN** up to sixteen appear at outdoor length with the cut ends facing into the room and four upright posts around each stack
+- **AND** the door, inspection and shared inventory rules still work
+#### Scenario: Walking by the fire
+- **WHEN** Runa walks past the hall hearth
+- **THEN** flames rise behind burning timber over coals within stonework and the hearth and stack footprints stay blocked
+- **AND** the central aisle remains open
+
+### Requirement: Closed thresholds
+Runa SHALL cross the closed doorway under a fade through black on Enter and Exit.
+#### Scenario: Explicit return
+- **WHEN** Runa enters from nearby
+- **THEN** the scene fades out, switches to the indoor threshold at black and fades back in
+- **WHEN** Runa exits from anywhere inside
+- **THEN** the same transition returns her to the matching outdoor gate
+- **AND** the hall shows closed leaves and reduced motion skips the transition
+#### Scenario: Reverse view
+- **WHEN** a resident turns the camera to reveal the entrance wall of a home, windmill or hall
+- **THEN** a closed timber leaf fills the doorway behind the resident, leaving the cutaway view unobstructed when facing away

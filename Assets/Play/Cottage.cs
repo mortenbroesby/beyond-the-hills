@@ -19,7 +19,12 @@ namespace Hills
         void EnterRoom(Site house)
         {
             if(!town.AtDoor(house)) return;
-            OpenRoom(new RoomVisit(house,town.EntranceIndex(house)));
+            var room=new RoomVisit(house,town.EntranceIndex(house));
+            if(!BuildingModel.Cutaway(room)) { OpenRoom(room); return; }
+            CrossThreshold(()=>
+            {
+                if(town.CrossDoor(house)) OpenRoom(room);
+            });
         }
 
         void SwitchRoomLevel(int level)

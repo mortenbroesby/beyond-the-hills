@@ -19,7 +19,16 @@ static class LargeRoomChecks
         var inside=new RoomVisit(villageHall);
         Check(inside.Width==17 && inside.Rows==16 && RoomVisit.Valid(villageHall),"Hall floor and storage");
         Check(inside.Step(inside.Door+1) && inside.Feet>=17*15 && inside.Step(inside.Door),"Walk the extra hall row");
-        int far=inside.Width*14+3;
+        for(int row=12;row<16;row++)
+            for(int col=0;col<17;col++)
+            {
+                int cell=row*inside.Width+col;
+                bool rack=col<5 || col>=12;
+                Check(inside.HallRack(cell)==rack && inside.Open(cell)!=rack,"Hall stacks and entrance aisle");
+            }
+        Check(!inside.Place(inside.Width*14+3,Furnishing.Chest),"Keep timber clear");
+        Check(!inside.Open(inside.Width*8+16) && inside.Open(inside.Width*8+15),"Hearth edge");
+        int far=inside.Width*14+5;
         Check(inside.Place(far,Furnishing.Chest),"Furnish the expanded hall");
         var options=new JsonSerializerOptions { IncludeFields=true,IgnoreReadOnlyProperties=true };
         var recovered=JsonSerializer.Deserialize<Site>(JsonSerializer.Serialize(villageHall,options),options);

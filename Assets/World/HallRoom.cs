@@ -37,46 +37,19 @@ namespace Hills
 
         internal Mesh HallCradle()
         {
-            // Iron shoes keep the log ends off the floorboards.
+            // Four freestanding oak stakes, with iron shoes set into the floor.
             for(int side=-1;side<=1;side+=2)
+            for(int end=-1;end<=1;end+=2)
             {
-                float x=.535f*side;
-                Block(x,.055f,0,.165f,.11f,.41f,Bark);
-                Block(x,.12f,0,.177f,.047f,.42f,Iron);
-                // Keep the end grain visible past the paired side stakes.
-                for(int face=-1;face<=1;face+=2)
-                {
-                    float z=face*.19f;
-                    Post(x,.413f,z,.102f,.58f,.056f,Oak);
-                    for(int band=0;band<2;band++)
-                    {
-                        float y=.214f+.393f*band;
-                        Block(x,y,z,.118f,.072f,.068f,Iron);
-                        Nodule(new(x,y,face*.225f),new(.023f,.023f,.014f),Gold);
-                    }
-                    Block(x,.703f,z,.123f,.038f,.072f,CutOak);
-                }
-                Block(0,.15f,side*.108f,1.42f,.086f,.095f,Oak);
-                Block(0,.193f,side*.108f,1.38f,.016f,.09f,CutOak);
+                float x=side*1.03f,z=end*.57f;
+                Post(x,.75f,z,.154f,1.5f,.154f,Oak);
+                Block(x,.078f,z,.193f,.156f,.196f,Iron);
+                Nodule(new(x,.085f,z+end*.101f),new(.033f,.033f,.014f),Ochre);
+                Block(x,1.463f,z,.171f,.065f,.171f,Bark);
+                Block(x,1.524f,z,.18f,.077f,.18f,CutOak);
+                Block(x,1.57f,z,.142f,.018f,.142f,Heart);
             }
-            return Join("Hall timber cradle");
-        }
-
-        internal Mesh HallBillet()
-        {
-            Log(Vector3.left*.64f,Vector3.right*.64f,.083f,Bark,Heart,.94f);
-            for(int side=-1;side<=1;side+=2)
-            {
-                var end=Vector3.right*(side*.64f);
-                Log(end,end+Vector3.right*(side*.004f),.048f,CutOak,Pine);
-            }
-            // Long splits catch the window light along the bark.
-            for(int j=0;j<6;j++)
-            {
-                var rim=new Vector3(0,Sin(j*PI/3),Cos(j*PI/3))*.078f;
-                Beam(rim+Vector3.left*(.48f-.045f*j),rim+Vector3.right*(.31f+.039f*j),.012f,Oak);
-            }
-            return Join("Hall log");
+            return Join("Hall fir stakes");
         }
 
         void CutawaySill(float x,float z)
@@ -228,18 +201,44 @@ namespace Hills
                 float lamp=sign*(side%2==0 ? .98f : .82f);
                 CageLamp(lamp);
             }
-            if(side!=1) return;
-            Block(0,.43f,-.12f,1.25f,.85f,.12f,Iron);
-            for(int row=0;row<5;row++)
-                for(int sign=-1;sign<=1;sign+=2)
-                    SplitStone(sign*.567f,.178f+row*.178f,-.282f,.22f,.174f,.373f,Weather(Ash));
-            Block(0,.909f,-.293f,1.42f,.139f,.425f,Slate);
-            Block(0,1.011f,-.307f,1.56f,.085f,.48f,Oak);
-            for(int i=-2;i<=2;i++)
+            if(side==1) HallHearth();
+        }
+
+        void HallHearth()
+        {
+            // Soot-dark firebrick, staggered joints and a stone throat below the shield.
+            Block(0,.46f,-.127f,1.24f,.87f,.1f,Tar);
+            for(int row=0;row<6;row++)
+            for(int col=0;col<4;col++)
             {
-                SplitStone(i*.269f,.12f,-.33f,.266f,.12f,.54f,Weather(Slate));
-                Log(new(i*.154f,.192f,-.197f),new(i*.154f,.192f,-.461f),.066f,Tar,Ochre);
+                float x=(col-1.5f)*.278f+(row%2)*.139f;
+                Block(x,.18f+row*.118f,-.189f,.27f,.11f,.039f,Weather(Dye(row<3 ? 0x7d3523 : 0x392622)));
             }
+            for(int sign=-1;sign<=1;sign+=2)
+            {
+                for(int row=0;row<5;row++)
+                    SplitStone(sign*.567f,.106f+row*.162f,-.28f,.23f,.16f,.38f,Weather(Ash));
+                Block(.53f*sign,.88f,-.315f,.3f,.127f,.40f,Slate);
+                // Iron dogs lift the burning wood above the coals.
+                float x=sign*.29f;
+                Block(x,.204f,-.348f,.046f,.042f,.32f,Iron);
+                Post(x,.241f,-.493f,.048f,.294f,.048f,Iron);
+                Nodule(new(x,.395f,-.493f),new(.039f,.046f,.039f),Iron);
+            }
+            SplitStone(0,.867f,-.287f,1.41f,.183f,.445f,Slate);
+            Block(0,.99f,-.31f,1.55f,.098f,.49f,Oak);
+            Block(0,1.051f,-.322f,1.61f,.041f,.522f,CutOak);
+            for(int i=-2;i<=2;i++)
+                SplitStone(i*.303f,.059f,-.27f,.3f,.118f,.526f,Weather(Slate));
+            for(int i=-5;i<=5;i++)
+            {
+                float x=i*.076f;
+                Nodule(new(x,.136f,-.41f+.047f*Sin(i*5)),new(.057f,.038f,.072f),Dye(i%3==0 ? 0xffac38 : 0xbb4420));
+            }
+            Log(new(-.401f,.28f,-.41f),new(.404f,.295f,-.404f),.062f,Tar,Ochre);
+            Log(new(-.354f,.399f,-.29f),new(.354f,.301f,-.31f),.069f,Bark,Heart);
+            for(int i=-3;i<=3;i++)
+                Beam(new(i*.103f,.302f,-.466f),new(i*.103f+.055f,.289f,-.47f),.013f,Dye(0xff7621));
         }
 
         void CageLamp(float lamp)

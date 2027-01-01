@@ -90,7 +90,7 @@ namespace Hills
                     Post(x+sign*radius,1.075f,-.018f,.099f,2.15f,.2f,Trim);
                 Block(x,1.986f,0,.92f,.408f,.134f,Oak);
                 Block(x,1.813f,-.083f,1.105f,.098f,.169f,Trim);
-                if(door) return;
+                if(door) { ClosedLeaf(x,.92f,1.77f,trim); return; }
                 Block(x,.43f,0,.92f,.86f,.129f,trim);
                 Block(x,.81f,-.054f,1.11f,.093f,.263f,Trim);
                 Block(x,1.3f,-.016f,.04f,.93f,.094f,Trim);
