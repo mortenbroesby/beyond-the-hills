@@ -343,7 +343,9 @@ namespace Hills
                     GuestAction("Pack");
                     if(minePage!=MinePage.Runa) throw new Exception("Mine pack");
                     GuestAction("Back");
-                    GuestAction("Gallery map"); GuestAction("Back");
+                    GuestAction("Chart");
+                    if(minePage!=MinePage.Chart) throw new Exception("Mine chart");
+                    GuestAction("Back");
                     GuestAction("Actions"); GuestAction("Gemstones"); GuestAction("Runa’s pack");
                     GuestAction("Back"); GuestAction("Back");
                     if(panel!=Panel.CaveBook || minePage!=MinePage.Actions) throw new Exception("Lost mine actions");
@@ -359,8 +361,14 @@ namespace Hills
                         if(bounds.y+1!=top+8 || bounds.yMax-4!=top+50)
                             throw new Exception("Align mine controls inside the header");
                     }
-                    if(fieldKit && !hitLayer.Q<ScreenAction>("Gallery map").ClassListContains("medallion"))
-                        throw new Exception("The round mine key needs a matching press cue");
+                    int slot=0;
+                    float pitch=(DockWidth-8)/3;
+                    foreach(string name in new[]{"Pack","Actions","Chart"})
+                    {
+                        var shortcut=hitLayer.Q<ScreenAction>(name);
+                        if(shortcut==null || shortcut.key.Item1!=new Rect(DockLeft+5+pitch*slot++,H-75,pitch-2,62))
+                            throw new Exception("Mine needs field shortcut "+name);
+                    }
                     Shot("Arrival"); break;
                 case 3:
                     GuestAction("Map"); Shot("Chart"); break;
@@ -476,6 +484,10 @@ namespace Hills
                             if(!paused || !c.Ready || c.VeinGem!=level) throw new Exception("Pack changed paused seam");
                             GuestAction("Resume");
                             if(paused) throw new Exception("Resume in cave");
+                            var mine=hitLayer.Q<ScreenAction>("Mine quartz");
+                            if(mine==null || mine.key.Item1!=FieldRow(DockLeft,H-150,DockWidth) ||
+                                artLayer.Q<GamePlate>(className:"field-command")==null)
+                                throw new Exception("Use the outdoor action row for mining");
                         }
                         if(ShowProofStick)
                         {

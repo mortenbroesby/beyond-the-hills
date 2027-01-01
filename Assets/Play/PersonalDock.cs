@@ -79,9 +79,9 @@ namespace Hills
         }
 
         // A ready verb and its consequence share one target. Drop the badge before wrapping text.
-        void FieldCommand(Rect r,string verb,string detail,MarkArt art,Crop crop=Crop.None)
+        void FieldCommand(Rect r,string verb,string detail,MarkArt art,Crop crop=Crop.None,int gem=-1,bool enabled=true)
         {
-            ActionPlate(r,r.Contains(pointer),true);
+            ActionPlate(r,enabled && r.Contains(pointer),enabled);
             float mid=r.center.y-1.5f;
             float left=r.x+6,span=r.width-12;
             float verbWidth=Measure(verb,20,600).x;
@@ -90,23 +90,24 @@ namespace Hills
             if(detail!=null && needed<=r.width-64)
             {
                 Visual<FieldBadge>(new Rect(r.x+8,mid-22,44,44));
-                FieldSubject(r.x+10,mid-20,art,crop);
+                if(gem>=0) GemIcon(gem,r.x+30,mid,40,true);
+                else FieldSubject(r.x+10,mid-20,art,crop);
                 left=r.x+54;
                 span=r.width-64;
-                if(r.width>=205 && needed<=span-34)
+                if(enabled && r.width>=205 && needed<=span-34)
                 {
                     span-=34;
                     Visual<FieldSpark>(new Rect(r.xMax-44,mid-8,28,16));
                 }
             }
-            else if(detail==null && needed<=r.width-100)
+            else if(enabled && detail==null && needed<=r.width-100)
             {
                 Visual<FieldSpark>(new Rect(r.x+16,mid-8,28,16));
                 Visual<FieldSpark>(new Rect(r.xMax-44,mid-8,28,16));
             }
             int size=verbWidth<=span ? 20 : 16;
-            Label(left,mid-(detail==null ? 15 : 26),span,30,verb,size,true,Ink,titleFont);
-            if(detail!=null) Label(left,mid+1,span,21,detail,14,true,Ink);
+            Label(left,mid-(detail==null ? 15 : 26),span,30,verb,size,true,enabled ? Ink : Cream,titleFont);
+            if(detail!=null) Label(left,mid+1,span,21,detail,14,true,enabled ? Ink : Cream);
         }
 
         // The hit element is replaced when its subject changes, even for two identical labels.
@@ -176,7 +177,7 @@ namespace Hills
         }
 
         bool fieldKit;
-        bool TwoKitCommands => panel==Panel.Cave || town.SoloJourney;
+        bool TwoKitCommands => town.SoloJourney;
         float KitPitch=>TwoKitCommands ? (DockWidth-80)/2 : (DockWidth-2)/3;
 
         sealed class KitSurface : VisualElement
@@ -281,6 +282,14 @@ namespace Hills
                 Label(hit.x,hit.y+41,hit.width,21,name,15,true,Cream,titleFont);
                 return ActionAt(hit,name);
             }
+            if(panel==Panel.Cave)
+            {
+                if(Key(0,MarkArt.Pack,"Pack")) InspectMine(MinePage.Runa);
+                else if(Key(1,MarkArt.Tools,"Actions")) InspectMine(MinePage.Actions);
+                else if(Key(2,MarkArt.Compass,"Chart")) InspectMine(MinePage.Chart);
+                else return false;
+                return true;
+            }
             if(Key(0,MarkArt.Pack,"Pack")) { Open(Panel.Pack); return true; }
             bool build=Key(1,MarkArt.Tools,"Build");
             if(!build && !Key(2,town.SoloJourney ? MarkArt.Home : MarkArt.Hall,FieldBook)) return false;
@@ -318,19 +327,15 @@ namespace Hills
             hit=fieldKit ? KitAction : new Rect(x+buttons+5,y-1,DockWidth-buttons-10,Max(60,44/scale));
             if(CommandSlot(x+(fieldKit ? 0 : 5),y,MarkArt.Pack,"Pack"))
             {
-                if(panel==Panel.Cave) InspectMine(MinePage.Runa);
-                else { ClearWorldChoice(); Open(Panel.Pack); }
+                ClearWorldChoice();
+                Open(Panel.Pack);
                 return true;
             }
             if(!CommandSlot(x+(fieldKit ? KitPitch : narrow ? 55 : 63),y,MarkArt.Tools,"Actions")) return false;
-            if(panel==Panel.Cave) InspectMine(MinePage.Actions);
-            else
-            {
-                ClearWorldChoice();
-                skyMenu=choosingWork=false;
-                neighbourPage=-1;
-                trailPage=TrailPage.Actions;
-            }
+            ClearWorldChoice();
+            skyMenu=choosingWork=false;
+            neighbourPage=-1;
+            trailPage=TrailPage.Actions;
             return true;
         }
 
