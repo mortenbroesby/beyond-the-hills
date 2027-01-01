@@ -1,0 +1,4 @@
+## Why
+The owner approved open four-post hall stacks using the actual stored fir, perpendicular to the entrance wall. The former side cradles and short billets obscure the ends. Flames need a convincing hearth.
+## What Changes
+Under decisions 18 and 27, fit the approved stacks beside the door and rebuild the hearth beneath the shield. Keep transfer rules, counts, outer dimensions, walking pace and other rooms.
