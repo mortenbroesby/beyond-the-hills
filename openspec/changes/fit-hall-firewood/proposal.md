@@ -5,3 +5,6 @@ Under decisions 18 and 27, fit the approved stacks beside the door and rebuild t
 
 ## Owner amendment
 On Enter or Exit fade to black, place Runa just inside or outside the selected threshold, then fade back. Replace the hall’s open leaves with closed timber doors. This supersedes walking the hall stairs and peeling the roof on entry.
+
+## Owner floor refinement
+Bring the hall floor closer to the warm, saturated wood in the rack concept. Limit this pass to floor colour and surface detail.

@@ -11,3 +11,6 @@
 - [Door loop](../../../captures/HallFir/Crossing.gif) assembled from 14 scripted player frames with pauses at each end. The dock and lower-left stick fade with the whole screen. Scene swaps occur at black. Reduced motion skips the shade. Checked [outside](../../../captures/HallFir/Lane.jpg), [inside](../../../captures/HallFir/Resting.jpg), [reverse](../../../captures/HallFir/ClosedDoor.jpg), room turns and an oblique view. Indoor speed measured 1.852 tiles/s. Runa can reach the [chest](../../../captures/HallFir/BesideChest.jpg) and [hearth](../../../captures/HallFir/Hearth.jpg) then exit to the gate.
 - Compared [empty](../../../captures/HallFir/EmptyRacks.jpg), [one log](../../../captures/HallFir/FirstLog.jpg), [full](../../../captures/HallFir/StockedHall.jpg) and [Village inspection](../../../captures/HallFir/Council.jpg). Checked 16 → 15 → 16, mesh identity, length 0.66 and axis toward the aisle.
 - Strict OpenSpec and cumulative coverage checked against origin/main. No WebGL or physical phone run. Owner visual acceptance of the in-game result remains open.
+
+## Floor refinement
+- [ ] 5. Warm the hall boards and compare matching daylight and night views in the packaged player.
