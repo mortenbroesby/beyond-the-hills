@@ -13,3 +13,5 @@ Check short and narrow screens, long names, press visibility, journal interrupti
 Check visual padding at rest, press and focus. Use constant local offsets independent of the width and leave pointer bounds unchanged.
 
 The first packaged pass showed the side markers on top of the held border. Suppress the extra focus decoration for pointer input. Restore one rounded outline on keyboard navigation while leaving actual focus, picking and activation unchanged.
+
+The owner identified Campfire · Cook as a flush edge. Check both the outside space from the frame to the action and the inside space from the button edge to the pressed decoration. Share the outer margin across field services and the neighbour choice. Audit the other framed player controls at capture time, including menus, crafting, journal and village journeys. Inspect exceptions visually before changing a layout.
