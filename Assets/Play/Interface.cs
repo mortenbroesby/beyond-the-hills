@@ -7,7 +7,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        static readonly Color Pine=new Color32(31,55,74,255), Cream=new Color32(255,248,231,255),
+        static readonly Color Pine=new Color32(36,62,80,255), Cream=new Color32(255,248,231,255),
             Moss=new Color32(57,87,109,255), Gold=new Color32(255,222,161,255);
         Texture2D morning,morningWide;
         Texture2D TitlePainting => Screen.height>=Screen.width
@@ -261,12 +261,12 @@ namespace Hills
             bool hot=enabled && r.Contains(pointer);
             bool clicked=enabled && ActionAt(r,s);
             bool primary=active && enabled && !destructive;
-            // Match the visible face of the satin artwork, excluding the lower shadow.
+            // Match the visible face of the satin artwork, excluding clear margins.
             if(!enabled) Outline(new Rect(x+2,y+1,w-4,h-5),Ink,new Color32(68,91,109,255),Min(10,h/2));
-            else if(destructive) Outline(r,Warning,new Color32(222,143,122,255),Min(24,h/2));
+            else if(destructive) Box(new Rect(x+2,y+1,w-4,h-5),Warning,Min(10,h/2));
             else ActionPlate(r,hot,primary);
             Color text=!enabled ? new Color32(171,190,201,255) : primary ? Ink : hot ? Gold : Cream;
-            Label(x,y,w,destructive ? h : h-3,s,size,true,text);
+            Label(x,y,w,h-3,s,size,true,text);
             return clicked;
         }
         void ComposeScreen()
@@ -595,10 +595,9 @@ namespace Hills
         {
             var c=hit.center;
             bool hover=hit.Contains(pointer) && !Input.touchSupported;
-            Box(new Rect(c.x-17,c.y-17,34,34),Brass,17);
-            Box(new Rect(c.x-15,c.y-15,30,30),hover?Moss:Pine,15);
+            Box(new Rect(c.x-17,c.y-17,34,34),hover ? Moss : Pine,17);
             Mark(c,true,true);
-            return ActionAt(hit,caption,insetPress:false);
+            return ActionAt(hit,caption);
         }
 
         bool ZoomKey(float x,float y,bool plus)

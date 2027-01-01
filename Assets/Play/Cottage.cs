@@ -425,9 +425,11 @@ namespace Hills
             {
                 bool home=s.IsHome;
                 bool full=home && visit.Beds>=visit.BedLimit;
+                string activity=ManagingBuilding || GroupActivity ? BuildingActivity() : null;
                 hint=s.Suspended ? "Resume work outside to order furniture" :
                     full ? "Select a bed to free space" :
-                    !space ? "Room full" : ManagingBuilding ? BuildingActivity() ?? "Choose furniture to order" : "Choose furniture, then tap the floor";
+                    !space ? "Room full" :
+                    activity ?? (ManagingBuilding ? "Choose furniture to order" : "Choose furniture, then tap the floor");
                 if(home && Button(x+8,y+8,102,"Plan bed",false,space && !full && !s.Suspended,16))
                     BeginFurnishing(Furnishing.Bed);
                 if(Button(x+(home?116:8),y+8,home?122:230,plank ? "Plan chest" : "Need 1 plank",true,

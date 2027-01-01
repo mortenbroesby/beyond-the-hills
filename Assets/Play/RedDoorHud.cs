@@ -80,9 +80,10 @@ namespace Hills
                 "Find "+GemMine.GemNames[gem].ToLowerInvariant();
             Label(x,y+29,w,23,hint,15,false,Gold);
             var key=new Rect(x+10,face.yMax-46,w-20,42);
-            ActionPlate(key,r.Contains(pointer),available && v.visitor.Coins>=price);
-            Label(key.x,key.y,key.width,key.height,available ? CoinPrice(price) : "Locked",16,true,
-                available && v.visitor.Coins>=price ? Ink : Cream);
+            // The whole drawer opens details. Reserve the gold face for confirming payment.
+            ActionPlate(key,r.Contains(pointer),quiet:true);
+            Label(key.x,key.y,key.width,key.height-3,available ? CoinPrice(price) : "Locked",16,true,
+                available && v.visitor.Coins>=price ? Gold : Cream);
             if(ActionAt(r,DoorVisit.Names[gem])) v.Inspect(gem);
         }
 

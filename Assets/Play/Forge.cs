@@ -262,7 +262,7 @@ namespace Hills
                 int count=town.MineYield(ore);
                 string caption=town.Depth<level ? $"{label} · Lv {level}" : count==0 ? label+(town.Veins[town.Depth-1]>0 ? " · Full" : "") :
                     count<town.Depth ? $"Chip 1 {label}" : $"{label} ×{count}";
-                if(Button(dx,dy,half,caption,true,!busy && count>0,16)) town.StartMining(ore);
+                if(Button(dx,dy,half,caption,false,!busy && count>0,16)) town.StartMining(ore);
             }
             Extract(Good.None,"Iron",x,y+264,1);
             Extract(Good.Copper,"Copper",x+half+6,y+264,1);

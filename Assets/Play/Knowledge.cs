@@ -46,7 +46,7 @@ namespace Hills
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
             Label(x+40,y,width-80,48,"Fish smoking",23,true,Gold);
-            if(Button(x+width-44,y,44,"×",size:24)) { Back(); return; }
+            if(Dismiss(new Rect(x+width-44,y,44,44),"×")) { Back(); return; }
             Rule(x+6,y+48,width-12);
             Label(x,y+56,width,32,"2 fish + 1 log make 3 portions",17,true);
             int logs=town.Available(Good.Log);

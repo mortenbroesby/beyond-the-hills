@@ -297,7 +297,9 @@ namespace Hills
                     break;
                 case 4:
                     Advance(.05f);
-                    if(BuildingActivity()?.Contains("Sharing a loaf")!=true) throw new Exception("Show both guests");
+                    var guests=BuildingActivity();
+                    if(guests==null || !guests.Contains(" & ") || !guests.Contains("Sharing a loaf"))
+                        throw new Exception("Show both guests");
                     Shot("Guests");
                     break;
                 case 5:

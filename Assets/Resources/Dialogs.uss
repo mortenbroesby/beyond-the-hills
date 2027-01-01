@@ -1,9 +1,9 @@
 .dialog { position: absolute; padding: 69px 15px 0; }
 .caption { color: #fff8e7; -unity-text-align: middle-center; }
 .face { flex-direction: row; align-items: center; justify-content: center; height: 46px; }
-.secondary, .primary, .warning { border-width: 1px; border-radius: 20px; border-color: #758996; background-color: #1f374a; }
+.secondary, .primary, .warning { border-width: 0; border-radius: 10px; background-color: #243e50; }
 .primary { background-color: #30526b; border-color: #dab06b; }
-.warning { background-color: #6a2c2b; border-color: #de8f7a; }
+.warning { background-color: #783c40; }
 .secondary:hover, .primary:hover { background-color: #39576d; }
 .secondary:hover, .primary:hover, .warning:hover, .face:focus { border-color: #ffdea1; }
 .face:disabled { opacity: 0.48; }
@@ -34,7 +34,7 @@
 .site-action:disabled { background-color: #0a1826; color: #a3adbd; border-color: #758996; }
 .site-action:focus { border-color: #ffde97; }
 
-.face.primary { background-color: #ffdea1; border-color: #ffdea1; }
+.face.primary { background-color: #ffd48a; border-color: #ffdea1; }
 .face.primary:hover { background-color: #ffeac0; }
 .face.primary:focus { border-color: #795225; }
 .face.primary > .caption, .face.primary:focus > .caption, .face.primary:hover > .caption { color: #0a1826; }

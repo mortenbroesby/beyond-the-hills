@@ -351,6 +351,16 @@ namespace Hills
                 case 2:
                     GuestAction("Back");
                     if(panel!=Panel.Cave || !town.Cave.AtArrival || !town.Cave.Ready) throw new Exception("Dock moved Runa");
+                    foreach(string command in new[]{"Return home","Pause"})
+                    {
+                        var key=hitLayer.Q<ScreenAction>(command) ?? throw new Exception("Missing "+command);
+                        var bounds=key.key.Item1;
+                        float top=W>=850 ? 6 : 71;
+                        if(bounds.y+1!=top+8 || bounds.yMax-4!=top+50)
+                            throw new Exception("Align mine controls inside the header");
+                    }
+                    if(fieldKit && !hitLayer.Q<ScreenAction>("Gallery map").ClassListContains("medallion"))
+                        throw new Exception("The round mine key needs a matching press cue");
                     Shot("Arrival"); break;
                 case 3:
                     GuestAction("Map"); Shot("Chart"); break;

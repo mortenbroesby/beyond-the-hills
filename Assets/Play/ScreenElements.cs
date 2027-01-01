@@ -343,10 +343,19 @@ namespace Hills
             if(key.panel?.focusController.focusedElement!=key || key.ClassListContains("role-tab")) return;
             var pen=context.painter2D;
             if(key.panel.visualTree.ClassListContains("pointer-focus")) return;
+            bool round=key.ClassListContains("medallion") || key.ClassListContains("dismiss");
             float left=4,top=3,right=key.layout.width-4,bottom=key.layout.height-6;
+            if(round)
+            {
+                float half=key.ClassListContains("dismiss") ? 15 : 33.5f;
+                left=key.layout.width/2-half;
+                top=key.layout.height/2-half;
+                right=left+2*half;
+                bottom=top+2*half;
+            }
             if(right<=left || bottom<=top) return;
             float radius=Mathf.Min((right-left)/2,(bottom-top)/2);
-            if(!key.ClassListContains("close")) radius=Mathf.Min(9,radius);
+            if(!round && !key.ClassListContains("close")) radius=Mathf.Min(9,radius);
             pen.BeginPath();
             pen.MoveTo(new Vector2(left+radius,top));
             pen.LineTo(new Vector2(right-radius,top));
@@ -404,6 +413,8 @@ namespace Hills
                 // Scrollable inventory and list rows draw selection on their own surface.
                 button=new ScreenAction(this,insetPress && canvas!=viewport)
                     { key=key, name=caption??caller, subject=subject, generation=pressGeneration };
+                if(caller==nameof(Dismiss)) button.AddToClassList("dismiss");
+                else if(fieldKit && bounds==KitAction) button.AddToClassList("medallion");
                 PositionAt(button,bounds);
                 hitLayer.Insert(i,button);
             }

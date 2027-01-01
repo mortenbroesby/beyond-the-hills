@@ -82,7 +82,7 @@ namespace Hills
             int current=chapters.FindLastIndex(c=>c.top<=readOffset+1);
             Label(x+4,y,width-48,31,contents?"Contents":"About & roadmap",20,true,Gold);
             Label(x+4,y+29,width-48,22,contents?"Choose a chapter":chapters[current].status,14);
-            if(Button(x+width-44,y+2,44,"×",size:24)) { Back(); return; }
+            if(Dismiss(new Rect(x+width-44,y+2,44,44),"×")) { Back(); return; }
             Box(new Rect(x,y+53,width,1),Brass,0);
             if(contents)
             {
