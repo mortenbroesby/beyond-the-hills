@@ -576,7 +576,8 @@ namespace Hills
                     Press(FieldBook);
                     Press("Find Runa");
                     if(!framingResident || town.HasTarget || town.InvitationSent) throw new Exception("Recenter only");
-                    world.Focus(0,1);
+                    var feet=world.Feet(town.Workers[town.Controlled]);
+                    world.Focus(feet.x,feet.y);
                     Press(FieldBook);
                     if(hitLayer.Q<ScreenAction>("Find Runa")!=null) throw new Exception("Hide recenter in view");
                     break;
