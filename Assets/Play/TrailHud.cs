@@ -142,8 +142,14 @@ namespace Hills
                 TrailPage.Actions=>FieldBook, TrailPage.Build=>"Build", TrailPage.Contacts=>"People",
                 TrailPage.Cabin=>"Permanent cabin", TrailPage.Camp=>"Camp", _=>"Gather"
             };
-            Label(x,y+5,370,31,heading,22,true,Gold);
-            Label(x+4,y+36,362,26,!town.SoloJourney ? (hints && !town.WelcomedNeighbour ? "Village view · Village hints" : "Return to the map for Village view") : ready
+            bool illustrated=root && PhoneField;
+            if(illustrated)
+            {
+                BookHeading(new Rect(x+10,y+6,350,34),town.SoloJourney ? BookScene.People : BookScene.Village,heading);
+                Rule(x+28,y+294,314);
+            }
+            else Label(x,y+5,370,31,heading,22,true,Gold);
+            Label(x+4,y+(illustrated ? 40 : 36),362,26,!town.SoloJourney ? (hints && !town.WelcomedNeighbour ? "Village view · Village hints" : "Return to the map for Village view") : ready
                 ? $"Logs {town.Timber}    Fish {town.PersonalFish}    Grain {town.CarriedGrain+town.CampGrain}    Meals {town.GrilledFish+town.Porridge}"
                 : "Wait for Runa to finish moving",16,true,Cream);
             bool Row(int row,string verb,string detail,MarkArt? emblem,bool enabled=true)
@@ -151,13 +157,14 @@ namespace Hills
                 float top=y+(root ? 153 : build ? 123 : 67)+row*66;
                 var hit=new Rect(x+10,top,350,60);
                 bool hot=enabled && hit.Contains(pointer);
-                if(camp && enabled) ActionPlate(hit,hot);
+                if((camp || illustrated) && enabled) ActionPlate(hit,hot,quiet:illustrated);
                 else Box(hit,enabled ? hot ? Moss : Pine : Ink,13);
-                if(emblem.HasValue) ActionIcon(x+20,top+9,42,emblem.Value);
+                if(illustrated && emblem.HasValue) FieldIcon(x+41,top+30,48,emblem.Value);
+                else if(emblem.HasValue) ActionIcon(x+20,top+9,42,emblem.Value);
                 else StoryFace(x+20,top+9,42,verb);
                 var prior=alignment;
                 alignment=TextAnchor.MiddleLeft;
-                Label(x+72,top+4,274,26,verb,19,true,enabled ? Gold : Line);
+                Label(x+72,top+4,274,26,verb,19,true,enabled ? Gold : Line,illustrated ? titleFont : null);
                 Label(x+72,top+29,279,26,detail,16,false,Cream);
                 alignment=prior;
                 return enabled && ActionAt(hit,verb);
@@ -185,9 +192,15 @@ namespace Hills
                 bool Tile(int index,MapCommand command,string name)
                 {
                     var r=new Rect(x+10+index*118,y+67,114,78);
-                    Box(r,r.Contains(pointer) ? Moss : Pine,13);
-                    if(command==MapCommand.Knowledge) ActionIcon(r.center.x-19,r.y+5,38,MarkArt.Mastery);
-                    else Emblem(r.center.x-19,r.y+5,38,VillageTile(command));
+                    if(illustrated)
+                    {
+                        ActionPlate(r,r.Contains(pointer));
+                        Outline(new Rect(r.center.x-22,r.y+4,44,44),Enamel,SeaGlass,22);
+                    }
+                    else Box(r,r.Contains(pointer) ? Moss : Pine,13);
+                    float iconY=r.y+(illustrated ? 7 : 5);
+                    if(command==MapCommand.Knowledge) ActionIcon(r.center.x-19,iconY,38,MarkArt.Mastery);
+                    else Emblem(r.center.x-19,iconY,38,VillageTile(command));
                     Label(r.x,r.y+44,114,29,name,17,true,Gold);
                     return ActionAt(r,name);
                 }

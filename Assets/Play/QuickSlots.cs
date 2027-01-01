@@ -54,6 +54,12 @@ namespace Hills
         {
             bool quick=pack && index<QuickCount;
             if(interactive) Well(r,chosen ? Moss : quick ? Pine : Walnut);
+            else if(TouchControls && panel==Panel.Pack)
+            {
+                var fill=chosen ? Selected : item.Empty ? Ink : Enamel;
+                var rim=chosen ? Gold : item.Empty ? Pine : SeaGlass;
+                Outline(r,fill,rim,12,chosen ? 3 : 1);
+            }
             else Outline(r,chosen ? Pine : Ink,chosen ? Gold : Line,12,chosen ? 3 : 1);
             float size=Min(r.width,r.height)-9;
             ItemPicture(item,r.center.x-size/2,r.center.y-size/2-1,size);

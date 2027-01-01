@@ -176,6 +176,15 @@ namespace Hills
             Label(left,y+23,span,32,note,14,true,Cream);
         }
 
+        // Repeat the dial's brass rim on the smaller painted field icons.
+        static readonly Color Enamel=new Color32(20,54,67,255), SeaGlass=new Color32(93,165,157,255);
+        void FieldIcon(float cx,float cy,float size,MarkArt art)
+        {
+            float radius=size/2;
+            Outline(new Rect(cx-radius,cy-radius,size,size),Ink,Brass,radius);
+            ActionIcon(cx-radius+3,cy-radius+3,size-6,art);
+        }
+
         bool PhoneField => TouchControls && panel==Panel.Map && MeadowControls;
         string FieldBook => !PhoneField ? "Actions" : town.SoloJourney ? "Overview" : "Ledger";
 
@@ -187,9 +196,10 @@ namespace Hills
             bool Key(int index,MarkArt art,string name)
             {
                 var hit=new Rect(x+5+pitch*index,H-75,pitch-2,62);
-                ActionPlate(hit,hit.Contains(pointer),quiet:true);
-                ActionIcon(hit.center.x-17,hit.y+1,34,art);
-                Label(hit.x,hit.y+35,hit.width,23,name,14,true,Cream);
+                bool hot=hit.Contains(pointer);
+                ActionPlate(hit,hot,quiet:true);
+                FieldIcon(hit.center.x,hit.y+21,40,art);
+                Label(hit.x,hit.y+39,hit.width,22,name,14,true,hot ? Gold : Cream,titleFont);
                 return ActionAt(hit,name);
             }
             if(Key(0,MarkArt.Pack,"Pack")) { Open(Panel.Pack); return true; }

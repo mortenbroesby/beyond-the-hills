@@ -180,6 +180,7 @@ namespace Hills
                 void Supply(int column,MarkArt art,string value)
                 {
                     float start=left+8+column*110;
+                    if(TouchControls) Box(new Rect(start,packTop+54,106,36),Enamel,12);
                     ActionIcon(start,packTop+55,34,art);
                     Label(start+34,packTop+50,74,44,value,15,true,Cream);
                 }
@@ -278,7 +279,9 @@ namespace Hills
             EndList();
             ScrollBar(area,limit,packOffset);
             y+=PackExtra;
-            Box(new Rect(x,y+182,324,48),Binding,10);
+            var detail=new Rect(x,y+182,324,48);
+            if(TouchControls) Outline(detail,Enamel,Brass,10);
+            else Box(detail,Binding,10);
             var item=w.Slots[w.Selected];
             string text=item.Empty ? !ShowSlotKeys ? "Empty slot" : town.SoloJourney ? $"Slot {w.Selected+1}  ·  empty" : w.Packed==0 ? "Pack a harvest or take hall supplies" : "Slots 1–6 appear on your quick bar" :
                 item.Tool!=Gear.None ? ItemName(item)+(w.Selected==w.Equipped ? "  ·  equipped" : "  ·  tap to equip") :
