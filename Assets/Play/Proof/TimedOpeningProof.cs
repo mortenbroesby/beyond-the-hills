@@ -43,7 +43,7 @@ namespace Hills
             }
             void Cast()
             {
-                GuestAction("Actions");
+                GuestAction(FieldBook);
                 GuestAction("Tools");
                 GuestAction($"Fish once  ·  Skill {town.Workers[town.Player].FishingSkill}/3");
             }
@@ -88,7 +88,7 @@ namespace Hills
                     {
                         ResumeMorning();
                         Check(!town.SupperPromised && town.SeekingHome && town.Timber==1,"free morning");
-                        GuestAction("Actions");
+                        GuestAction(FieldBook);
                         GuestAction("Gather");
                         GuestAction("Fish");
                         Advance(20);
@@ -104,7 +104,7 @@ namespace Hills
                 {
                     for(int i=0;i<800 && !town.HallReady;i++) Advance(.05f);
                     Check(town.HallReady && town.SupperShared && town.GuidingHero && town.CanArrangePack,"home "+town.Workers[town.Player].Status);
-                    GuestAction("Actions");
+                    GuestAction(FieldBook);
                     GuestAction("Tools");
                     GuestAction("Village life");
                     GuestAction("My supper");

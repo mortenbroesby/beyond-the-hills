@@ -20,6 +20,16 @@ namespace Hills
             switch(step)
             {
                 case 3:
+                    if(PhoneField)
+                    {
+                        GuestAction("Build");
+                        GuestAction("Found village");
+                        if(!placingHall || town.InvitationSent) throw new Exception("Preview from Build");
+                        GuestAction("Cancel");
+                        GuestAction("Build");
+                        GuestAction("Back");
+                        CheckDock();
+                    }
                     var clearing=Town.NewJourney(9);
                     var runa=clearing.Workers[clearing.Player];
                     runa.X=-2; runa.Z=3;
@@ -68,11 +78,15 @@ namespace Hills
                         world.Focus(x,z);
                         Settle();
                         if(hitLayer.Q<ScreenAction>("Fish")!=null) throw new Exception("Fishing offered on proximity");
-                        if(hitLayer.Q<ScreenAction>("Gather")==null || !InWorkView(x,z)) continue;
+                        if(hitLayer.Q<ScreenAction>(PhoneField ? "Build" : "Gather")==null || !InWorkView(x,z)) continue;
+                        var pack=hitLayer.Q<ScreenAction>("Pack").key.Item1;
                         if(!OfferResource(new Vector2Int(x,z))) continue;
                         Settle();
                         if(hitLayer.Q<ScreenAction>("Fish")==null || town.PersonalCast || markedWork.HasValue)
                             throw new Exception("Expected unmarked shore preview");
+                        if(PhoneField && (hitLayer.Q<ScreenAction>("Pack").key.Item1!=pack ||
+                            hitLayer.Q<ScreenAction>("Fish").key.Item1.yMax>pack.y))
+                            throw new Exception("Fishing moved or covered the navigation row");
                         Shot("ReadyBank");
                         return ProofAction.Hold;
                     }
@@ -113,12 +127,34 @@ namespace Hills
                     garden.Finds.Clear();
                     StartValley(null,garden);
                     ExecuteMap(MapCommand.Role,0);
+                    if(PhoneField)
+                    {
+                        GuestAction("Ledger");
+                        GuestAction("Research");
+                        if(panel!=Panel.Knowledge) throw new Exception("Study from the field");
+                        Back();
+                        GuestAction("Ledger");
+                        GuestAction("Supplies");
+                        if(panel!=Panel.Goods) throw new Exception("Supplies from the field");
+                        Back();
+                        GuestAction("Build");
+                        if(panel!=Panel.Construct || !Personal) throw new Exception("Build as Runa");
+                        Back();
+                    }
                     var grower=town.Workers[town.Player];
                     grower.X=Town.Parent(root.GX); grower.Z=Town.Parent(root.GZ);
                     grower.SetPreviousFoot(grower.X,grower.Z,false);
                     world.Focus(grower.X,grower.Z);
                     world.Refresh(.1f);
                     Settle();
+                    if(PhoneField)
+                    {
+                        var harvest=hitLayer.Q<ScreenAction>("Harvest");
+                        var work=hitLayer.Q<ScreenAction>("Choose work");
+                        if(harvest==null || work==null || harvest.key.Item1.Overlaps(work.key.Item1) ||
+                            hitLayer.Q<ScreenAction>("Ledger")==null)
+                            throw new Exception("Keep the crop and work controls separate above the ledger");
+                    }
                     if(town.HasTarget || suggestion?.CropPlot!=root) throw new Exception("Offer the ready turnip");
                     Shot("ReadyCrop");
                     break;

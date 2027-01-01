@@ -257,7 +257,7 @@ namespace Hills
             if(step<=2) return CheckMeadow(step);
             if(step==3)
             {
-                GuestAction("Actions");
+                GuestAction(FieldBook);
                 GuestAction("Gather");
                 GuestAction("Fish");
                 var runa=town.Workers[town.Player];

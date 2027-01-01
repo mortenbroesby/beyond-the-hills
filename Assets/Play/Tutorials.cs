@@ -47,7 +47,7 @@ namespace Hills
                 Topic(65,Lesson.Village,MarkArt.Hall,"Run the village","Found the hall, make planks and plan a crossing.");
                 if(town.Adventurer>=0) Portrait(town.Adventurer,x+width/2-31,y+166,62);
                 else ActionIcon(x+width/2-31,y+166,62,MarkArt.Boot);
-                Label(x+14,y+234,width-28,88,"For fishing, farming and mining, guide Runa and open Actions → Tools → View and help → Tutorials.",16);
+                Label(x+14,y+234,width-28,88,$"For fishing, farming and mining, guide Runa and open {(TouchControls ? "Ledger" : "Actions")} → Tools → View and help → Tutorials.",16);
             }
             if(Button(x,y+353,width,town.Tutorial==Lesson.Off ? "Back to free play" : "End tutorial",size:17))
                 StartTutorial(Lesson.Off);
@@ -95,15 +95,15 @@ namespace Hills
                         return (MarkArt.Fish,"Your first catch","Each fish feeds one villager. Your next cast will be faster.",true);
                     if(w.Task==Work.Fishing)
                         return (MarkArt.Fish,"Fishing","Wait for a bite or move to stop. You’ll bring the catch home.",true);
-                    return (MarkArt.Fish,"Fish from shore","At a riverbank, choose Actions → Tools → Fish once.",false);
+                    return (MarkArt.Fish,"Fish from shore",$"At a riverbank, choose {(TouchControls ? "Ledger" : "Actions")} → Tools → Fish once.",false);
                 case 2:
-                    return (town.FoundSeeds ? MarkArt.Seed : MarkArt.Gather,"Wild seeds",town.FoundSeeds ? "Choose Actions → Tools → Sow to preview a planting spot." :
-                        "Choose Actions → Tools → Gather, then confirm. Walking is safe.",town.FoundSeeds);
+                    return (town.FoundSeeds ? MarkArt.Seed : MarkArt.Gather,"Wild seeds",town.FoundSeeds ? $"Choose {(TouchControls ? "Ledger" : "Actions")} → Tools → Sow to preview a planting spot." :
+                        $"Choose {(TouchControls ? "Ledger" : "Actions")} → Tools → Gather, then confirm. Walking is safe.",town.FoundSeeds);
                 case 3:
                     return (MarkArt.Pack,"Carry a load",w.Packed>0 ? "The first six slots are on your quick bar. Select a tool there to equip it." :
                         "At home, open Pack. Choose stone in Hall stores and take one.",w.Packed>0);
                 default:
-                    return (MarkArt.Tools,"Choose your day","Open Actions → Build to plan. Tap the cottage icon to manage staff.",true);
+                    return (MarkArt.Tools,"Choose your day",TouchControls ? "Open Build to plan. Tap the cottage icon to manage staff." : "Open Actions → Build to plan. Tap the cottage icon to manage staff.",true);
             }
         }
 

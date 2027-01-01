@@ -18,7 +18,7 @@ namespace Hills
             {
                 world.RotateMap(-world.Yaw);
                 world.Size=zoom=narrow ? 4.7f : 3.1f;
-                GuestAction("Actions");
+                GuestAction(FieldBook);
                 GuestAction("Harbour");
                 world.Refresh(0,true);
                 toast="";

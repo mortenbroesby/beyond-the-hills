@@ -41,14 +41,14 @@ namespace Hills
             }
             void Orders()
             {
-                GuestAction("Actions");
+                GuestAction(FieldBook);
                 GuestAction("Harbour");
             }
             var runa=town.Workers[town.Player];
             switch(step)
             {
                 case 5:
-                    GuestAction("Actions");
+                    GuestAction(FieldBook);
                     Shot("Actions");
                     break;
                 case 6:

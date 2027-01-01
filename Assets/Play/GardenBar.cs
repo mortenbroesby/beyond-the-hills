@@ -83,6 +83,9 @@ namespace Hills
             return enabled && ActionAt(hit,action);
         }
 
+        // The finger-sized Work key shares the second row with a nearby task.
+        const float WorkTabWidth=72;
+        bool workTab;
         bool WorkKey(float x)
         {
             var nearby=WalkingHud ? null : town.NearbyBuilding();
@@ -100,9 +103,16 @@ namespace Hills
                 HudPanel(DockLeft,H-80,DockWidth,73);
                 if(alone) Label(DockLeft+122,y,192,54,"Playing as Runa",15,true,Gold);
             }
-            fieldKit=MeadowControls && !inlineWork;
+            fieldKit=MeadowControls && !inlineWork && !PhoneField;
             var hit=new Rect(x+178,y,54,inlineWork ? 60 : 54);
-            if(fieldKit)
+            if(PhoneField)
+            {
+                stackedWork=true;
+                workTab=alone;
+                HudPanel(DockLeft,H-150,alone ? WorkTabWidth : DockWidth,70);
+                hit=new Rect(DockLeft+5,y,WorkTabWidth-10,54);
+            }
+            else if(fieldKit)
             {
                 stackedWork=true;
                 KitFrame();
@@ -155,6 +165,11 @@ namespace Hills
             }
             float left=inlineWork ? DockLeft+124 : MeadowControls ? DockLeft+5 : x;
             float width=fieldKit ? DockWidth-91 : hit.x-left-8;
+            if(PhoneField)
+            {
+                left+=WorkTabWidth;
+                width=DockWidth-WorkTabWidth-10;
+            }
             if(WalkingHud)
             {
                 bool hall=BuildingModel.VillageHall(visit);
