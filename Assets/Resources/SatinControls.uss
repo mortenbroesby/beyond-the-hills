@@ -28,6 +28,14 @@
 }
 .satin .settings-actions .face.secondary { background-image: url("SatinQuiet.png"); }
 .satin .face.primary, .mail-plate.honey, .game-plate.honey { background-image: url("SatinHoney.png"); }
+/* Only the world kit gets lit gold. Panels keep the flat honey surface. */
+.game-plate.field-command {
+    background-image: url("FieldCommand.png");
+    -unity-slice-scale: 0.5px;
+}
+.field-spark { background-image: url("FieldSpark.png"); }
+.field-badge { background-image: url("FieldBadge.png"); }
+.field-medallion { background-image: url("FieldMedallion.png"); }
 .satin .face.primary > .caption { color: #3e2d17; }
 .satin .face:active { -unity-background-image-tint-color: #dbdbdb; }
 .satin .face.primary:hover > .caption, .satin .face.primary:focus > .caption { color: #0a1826; }

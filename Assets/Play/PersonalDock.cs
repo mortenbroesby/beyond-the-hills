@@ -63,20 +63,60 @@ namespace Hills
             ActionIcon(x,y,40,art);
         }
 
+        sealed class FieldBadge : VisualElement
+        {
+            public FieldBadge() => AddToClassList("field-badge");
+        }
+
+        sealed class FieldMedallion : VisualElement
+        {
+            public FieldMedallion() => AddToClassList("field-medallion");
+        }
+
+        sealed class FieldSpark : VisualElement
+        {
+            public FieldSpark() => AddToClassList("field-spark");
+        }
+
+        // A ready verb and its consequence share one target. Drop the badge before wrapping text.
+        void FieldCommand(Rect r,string verb,string detail,MarkArt art,Crop crop=Crop.None)
+        {
+            ActionPlate(r,r.Contains(pointer),true);
+            float mid=r.center.y-1.5f;
+            float left=r.x+6,span=r.width-12;
+            float verbWidth=Measure(verb,20,600).x;
+            float needed=Max(verbWidth,detail==null ? 0 : Measure(detail,14,600).x);
+            // Single-line actions already show the subject in the selection heading.
+            if(detail!=null && needed<=r.width-64)
+            {
+                Visual<FieldBadge>(new Rect(r.x+8,mid-22,44,44));
+                FieldSubject(r.x+10,mid-20,art,crop);
+                left=r.x+54;
+                span=r.width-64;
+                if(r.width>=205 && needed<=span-34)
+                {
+                    span-=34;
+                    Visual<FieldSpark>(new Rect(r.xMax-44,mid-8,28,16));
+                }
+            }
+            else if(detail==null && needed<=r.width-100)
+            {
+                Visual<FieldSpark>(new Rect(r.x+16,mid-8,28,16));
+                Visual<FieldSpark>(new Rect(r.xMax-44,mid-8,28,16));
+            }
+            int size=verbWidth<=span ? 20 : 16;
+            Label(left,mid-(detail==null ? 15 : 26),span,30,verb,size,true,Ink,titleFont);
+            if(detail!=null) Label(left,mid+1,span,21,detail,14,true,Ink);
+        }
+
         // The hit element is replaced when its subject changes, even for two identical labels.
         bool WorkButton(Rect r,string title,NearbyActionTarget t,bool primary,string result=null)
         {
-            if(PhoneField && primary && result!=null)
+            if(PhoneField && primary)
             {
                 var art=t.IsFish ? MarkArt.Fish : t.CropPlot!=null ? MarkArt.Wheat :
                     t.Patch!=null ? MarkArt.Seed : MarkArt.Axe;
-                ActionPlate(r,r.Contains(pointer),true);
-                float left=r.x+54, available=r.width-62;
-                bool fits=Measure(title,18,available).y<=25 && Measure(result,14,available).y<=21;
-                if(fits) FieldSubject(r.x+10,r.center.y-22,art,t.CropPlot?.Crop ?? Crop.None);
-                else { left=r.x+4; available=r.width-8; }
-                Label(left,r.y+5,available,26,title,18,true,Ink,titleFont);
-                Label(left,r.y+29,available,21,result,14,true,Ink);
+                FieldCommand(r,title,result,art,t.CropPlot?.Crop ?? Crop.None);
             }
             else if(t.IsFish && !PhoneField) DockKey(r,MarkArt.Fish,TouchControls ? title : title+"  [F]");
             else WorkPlate(r,title,primary,result);
@@ -184,8 +224,9 @@ namespace Hills
 
         void KitMedallion(Rect hit,bool enabled)
         {
-            var face=new Rect(hit.x+3,hit.y+3,hit.width-6,hit.height-6);
-            Box(face,!enabled ? Pine : hit.Contains(pointer) ? Cream : new Color32(255,212,138,255),face.width/2);
+            var face=new Rect(hit.x+2,hit.y+2,hit.width-4,hit.height-4);
+            if(enabled) Visual<FieldMedallion>(face);
+            else Box(face,Pine,face.width/2);
         }
 
         void DockKey(Rect hit,MarkArt icon,string caption)
@@ -213,8 +254,8 @@ namespace Hills
         void FieldIcon(float cx,float cy,float size,MarkArt art)
         {
             float radius=size/2;
-            Outline(new Rect(cx-radius,cy-radius,size,size),Ink,Brass,radius);
-            ActionIcon(cx-radius+3,cy-radius+3,size-6,art);
+            Visual<FieldBadge>(new Rect(cx-radius,cy-radius,size,size));
+            ActionIcon(cx-radius+1,cy-radius+1,size-2,art);
         }
 
         // Expand a visible face to include the satin artwork's clear margins.
@@ -236,8 +277,8 @@ namespace Hills
             {
                 var hit=new Rect(x+5+pitch*index,H-75,pitch-2,62);
                 if(index>0) Box(new Rect(hit.x-1,hit.y+10,1,42),Moss,0);
-                FieldIcon(hit.center.x,hit.y+22,39,art);
-                Label(hit.x,hit.y+41,hit.width,21,name,14,true,Cream,titleFont);
+                FieldIcon(hit.center.x,hit.y+21,42,art);
+                Label(hit.x,hit.y+41,hit.width,21,name,15,true,Cream,titleFont);
                 return ActionAt(hit,name);
             }
             if(Key(0,MarkArt.Pack,"Pack")) { Open(Panel.Pack); return true; }

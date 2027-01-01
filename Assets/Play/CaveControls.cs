@@ -133,12 +133,12 @@ namespace Hills
                 KitMedallion(hit,enabled);
                 if(gem && !cover) GemIcon(c.VeinGem,hit.center.x,hit.y+27,42,true);
                 else ActionIcon(hit.center.x-22,hit.y+5,44,icon);
-                Label(hit.x,hit.y+45,hit.width,21,verb,15,true,enabled ? Ink : Cream);
+                Label(hit.x,hit.y+44,hit.width,21,verb,enabled ? 16 : 14,true,enabled ? Ink : Cream,titleFont);
             }
             else
             {
                 ActionPlate(hit,enabled && hit.Contains(pointer),enabled);
-                Label(hit.x,hit.y+3,hit.width,28,caption,16,true,enabled ? Ink : Cream);
+                Label(hit.x,hit.y+3,hit.width,28,caption,17,true,enabled ? Ink : Cream,titleFont);
                 Label(hit.x,hit.y+31,hit.width,23,hint,14,false,enabled ? Ink : Cream);
             }
             if(working)

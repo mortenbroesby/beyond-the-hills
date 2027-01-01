@@ -98,10 +98,43 @@ async function inspector(page){
   }
 }
 
+// The travelling kit is separate from both the front door and the flat menu controls.
+// At 2x, Command has the same 2/1/2/4 clear margins as the compact field hit area.
+async function field(page){
+  const rays='repeating-conic-gradient(from 6deg,#fff8c214 0 6deg,transparent 6deg 18deg)'
+  const brass='linear-gradient(142deg,#fff2bd 5%,#bf792d 24%,#ffda82 45%,#97501c 71%,#ffdd8b 94%)'
+  const amber='linear-gradient(103deg,#ffc66050,transparent 32%,#fff5cd50 47%,transparent 71%,#d98a2826),linear-gradient(#fff0b7,#ffda88 54%,#edaf54)'
+  await page.setContent(`<style>
+    body{margin:0}
+    section{position:relative;margin:0 0 8px}
+    i,b{position:absolute;display:block;box-sizing:border-box}
+    #Command{width:218px;height:59px}
+    #Command i{inset:1px 2px 4px;border-radius:11px;background:${brass};box-shadow:0 1px 0 #79401a,0 2px 2px #02132299}
+    #Command b{inset:1.5px;border-radius:10px;background:${amber};
+      box-shadow:inset 0 1px 1px #fffbd9,inset 0 -2px 2px #b75e2188}
+    #Command b:after{content:"";position:absolute;inset:3px;border:1px solid #91441645;border-radius:7px}
+    #Badge,#Medallion{width:80px;height:80px}
+    #Badge i,#Medallion i{inset:1px;border-radius:50%;background:${brass};
+      box-shadow:inset 0 1px #fff3c9,0 1px #05131e}
+    #Badge b,#Medallion b{inset:3px;border-radius:50%;background:${rays},radial-gradient(ellipse at 50% 25%,#3b827e,#103d49 66%,#061f35);
+      box-shadow:inset 0 0 0 2px #3a260f,inset 0 3px 6px #030e1580,inset 0 -2px 4px #b3ffe773}
+    #Medallion b{inset:2px;background:${rays},${amber};
+      box-shadow:inset 0 0 0 1px #8b4617,inset 0 0 0 3px #fff2bd,inset 0 0 0 4px #b97831}
+    #Spark{width:28px;height:16px}
+  </style><section id="Spark"><svg width="28" height="16" fill="#9b551f">
+    <path d="M14 0Q15 7 21 8Q15 9 14 16Q13 9 7 8Q13 7 14 0"/>
+    <circle cx="3" cy="8" r="1.5"/><circle cx="25" cy="8" r="1.5"/>
+  </svg></section>`+['Command','Badge','Medallion'].map(id=>`<section id="${id}"><i><b></b></i></section>`).join(''))
+  for(const name of ['Command','Badge','Medallion','Spark']){
+    await page.locator('#'+name).screenshot({path:'Assets/Resources/Field'+name+'.png',omitBackground:true})
+  }
+}
+
 async function render(){
   const browser=await chromium.launch({channel:'chrome'})
   try{
     const page=await browser.newPage({viewport:{width:352,height:852},deviceScaleFactor:2})
+    if(process.argv.includes('--field')) return await field(page)
     if(process.argv.includes('--inspector')) return await inspector(page)
     if(process.argv.includes('--controls')) return await controls(page)
     await page.setContent(html)

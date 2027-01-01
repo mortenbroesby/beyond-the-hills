@@ -121,6 +121,7 @@ namespace Hills
         {
             var plate=Visual<GamePlate>(bounds);
             plate.EnableInClassList("honey",primary);
+            plate.EnableInClassList("field-command",primary && panel is Panel.Map or Panel.Cave);
             plate.EnableInClassList("quiet",quiet && !hot);
         }
 
