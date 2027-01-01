@@ -266,30 +266,25 @@ namespace Hills
 
         void Entry()
         {
-            // A dark recess, lit rails and a hanging light between open doors.
-            Block(0,.753f,-.41f,.84f,1.22f,.054f,Dye(0x381c0d));
-            for(int i=0;i<3;i++)
-                Block(0,.285f+i*.15f,-.445f,.72f,.052f,.025f,Weather(Pine));
-            Block(0,1.31f,-.448f,.029f,.10f,.025f,Iron);
-            Block(0,1.205f,-.465f,.255f,.047f,.057f,Gold);
-            for(int i=-1;i<=1;i++) Block(.098f*i,1.277f,-.467f,.042f,.10f,.04f,Glass);
+            // Closed double leaves sit behind the arch, with a narrow meeting seam.
+            Block(0,.753f,-.41f,.84f,1.22f,.054f,Tar);
             for(int side=-1;side<=1;side+=2)
             {
                 Post(.468f*side,.80f,-.474f,.11f,1.26f,.116f,Oak);
                 Block(.468f*side,.301f,-.48f,.147f,.157f,.148f,Stone);
                 Board(new Vector3(.315f*side,1.245f,-.485f),new Vector3(.33f,.081f,.097f),
                     Oak,Quaternion.Euler(0,0,-side*43));
-                var turn=Quaternion.Euler(0,-side*49,0);
-                void Door(float x,float y,float z,float w,float h,float d,Color c) =>
-                    Board(new Vector3(.39f*side,y,-.485f)+turn*new Vector3(-side*x,0,z),new Vector3(w,h,d),c,turn);
-                for(int i=0;i<4;i++)
-                    Door(.035f+.07f*i,HallFloor+DoorLeaf/2,0,.068f,DoorLeaf,.043f,Weather(Pine));
+                for(int i=0;i<5;i++)
+                    Block((.044f+.081f*i)*side,HallFloor+DoorLeaf/2,-.474f,.078f,DoorLeaf,.055f,Weather(Oak));
                 for(int row=0;row<2;row++)
                 {
-                    Door(.14f,.34f+row*.635f,-.029f,.28f,.043f,.027f,Tar);
-                    Door(.22f,.34f+row*.635f,-.053f,.035f,.035f,.028f,Gold);
+                    float y=.413f+row*.635f;
+                    Block(.21f*side,y,-.519f,.38f,.06f,.036f,Iron);
+                    for(int pin=0;pin<3;pin++)
+                        Nodule(new((.069f+.14f*pin)*side,y,-.54f),new(.014f,.014f,.012f),Gold);
                 }
-                Door(.236f,.682f,-.043f,.038f,.108f,.044f,Iron);
+                Block(.068f*side,.682f,-.514f,.066f,.132f,.041f,Iron);
+                Nodule(new(.068f*side,.69f,-.56f),new(.037f,.043f,.044f),Gold);
             }
             Block(0,1.39f,-.47f,1.07f,.105f,.18f,Oak);
             Block(0,1.466f,-.49f,1.15f,.065f,.26f,Tar);

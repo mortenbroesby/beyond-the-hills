@@ -173,6 +173,23 @@ namespace Hills
                 Board(new Vector3(x+i*.18f,.027f,entry),new Vector3(.105f,.014f,.105f),Trim,Quaternion.Euler(0,45,0));
         }
 
+        void ClosedLeaf(float x,float width,float height,Color stain)
+        {
+            Block(x,height*.5f,0,width,height,.104f,Tar);
+            float pitch=width/7;
+            for(int i=-3;i<=3;i++)
+                Block(x+i*pitch,height*.5f,-.062f,pitch-.009f,height,.045f,Weather(stain));
+            for(int side=-1;side<=1;side+=2)
+            {
+                float y=height*(.5f+side*.331f);
+                Block(x-width*.174f,y,-.101f,width*.63f,.076f,.04f,Iron);
+                for(int pin=0;pin<3;pin++)
+                    Nodule(new(x+width*(pin*.22f-.407f),y,-.126f),new(.019f,.019f,.012f),Ochre);
+            }
+            Block(x+width*.328f,height*.46f,-.106f,.092f,.173f,.035f,Iron);
+            Nodule(new(x+width*.328f,height*.47f,-.152f),new(.052f,.052f,.041f),Gold);
+        }
+
         internal Mesh RoomWall(RoomVisit room,int side)
         {
             float half=(side%2==0 ? room.Width : room.Rows)*.25f;

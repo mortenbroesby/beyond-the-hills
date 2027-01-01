@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
@@ -13,6 +14,47 @@ namespace Hills
             else Map();
         }
 
+        VisualElement doorShade;
+        System.Action doorChange;
+        float doorOpacity;
+#if VALLEY_PROOF
+        bool sampleDoor;
+#endif
+        void CrossThreshold(System.Action change)
+        {
+            if(doorShade!=null) return;
+            ResetDoorInput();
+            if(reduced) { change(); return; }
+            doorShade=Layer(screen.parent);
+            doorShade.pickingMode=PickingMode.Position;
+            doorShade.style.backgroundColor=Color.black;
+            doorShade.style.opacity=0;
+            doorChange=change;
+#if VALLEY_PROOF
+            // Single-step proofs submit their next action immediately.
+            if(proof && !sampleDoor) { StepDoor(.2f); StepDoor(.2f); }
+#endif
+        }
+
+        void StepDoor(float seconds)
+        {
+            bool enteringBlack=doorChange!=null;
+            doorOpacity=Mathf.MoveTowards(doorOpacity,enteringBlack ? 1 : 0,seconds/.18f);
+            doorShade.style.opacity=Mathf.SmoothStep(0,1,doorOpacity);
+            if(enteringBlack && doorOpacity==1)
+            {
+                var change=doorChange;
+                doorChange=null;
+                change();
+                world.ClearDoorway();
+            }
+            else if(!enteringBlack && doorOpacity==0)
+            {
+                doorShade.RemoveFromHierarchy();
+                doorShade=null;
+            }
+        }
+
         void ResetDoorInput()
         {
             steering=dragging=false;
@@ -24,7 +66,7 @@ namespace Hills
         void WalkOutside()
         {
             ResetDoorInput();
-            world.LeaveSill(!reduced && Personal && WalkingHud);
+            world.LeaveSill();
             visit=null;
         }
 

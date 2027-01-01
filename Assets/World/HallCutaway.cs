@@ -16,11 +16,10 @@ namespace Hills
         MeshRenderer softValley;
         float hallBearing,hallExtent;
         Vector2 hallAnchor;
-        Vector3 roomOrigin,thresholdFeet,approachOffset;
-        Vector3 WalkingPoint(int cell) => cell==layout.Door && BuildingModel.VillageHall(layout) && roomWalker.gameObject.activeSelf ? thresholdFeet : RoomPoint(cell);
+        Vector3 roomOrigin,thresholdFeet;
 #if VALLEY_PROOF
         public bool LiveValleyVisible => hallView && hallView.enabled && !hallImage &&
-            inside.clearFlags==(opening==1 ? CameraClearFlags.Depth : CameraClearFlags.Nothing) && !hallGround.enabled &&
+            inside.clearFlags==CameraClearFlags.Depth && !hallGround.enabled &&
             outsideShell.Count>0 && outsideVisitor.Count>0;
         internal bool DoorwayScreened => byDoor.Count!=0;
         internal float HallCornerError
@@ -41,8 +40,16 @@ namespace Hills
                     throw new System.Exception($"Rack outside inspection {point}");
             }
             int active=0;
-            foreach(var log in hallLogs) if(log && log.gameObject.activeInHierarchy) active++;
-            if(active!=expected || opening!=1) throw new System.Exception($"Visible hall logs {active}/{expected} reveal {opening}");
+            foreach(var piece in hallLogs)
+            {
+                if(!piece.gameObject.activeInHierarchy) continue;
+                var mesh=piece.GetComponent<MeshFilter>().sharedMesh;
+                float length=mesh.bounds.size.x*piece.localScale.x*CutawayUnit;
+                if(mesh!=log || Abs(length-CutLength)>.001f || Vector3.Dot(piece.localRotation*Vector3.right,Vector3.back)<.999f)
+                    throw new System.Exception($"Hall fir {mesh==log} length {length}, axis {piece.localRotation*Vector3.right}");
+                active++;
+            }
+            if(active!=expected || !LiveValleyVisible) throw new System.Exception($"Visible hall logs {active}/{expected}");
         }
         internal Vector3 IndoorFeet => roomWalker.localPosition/roomWalker.localScale.y;
         internal void CheckIndoorStep(Vector3 start,float seconds)
@@ -74,46 +81,26 @@ namespace Hills
         readonly Transform[] hallLogs=new Transform[16];
         int visibleHallLogs;
 
-        // Follow a short ramp across the three treads. The visitor is upright
-        // and reaches board height before the first indoor cell.
-        Vector3 RoomStride(Vector3 target,float distance)
-        {
-            var here=roomWalker.localPosition;
-            if(BuildingModel.VillageHall(layout) && thresholdFeet.y!=0)
-            {
-                float start=thresholdFeet.z*CutawayUnit+BuildingModel.HallCentre;
-                float low=Max(start,BuildingModel.FirstTread-.06f);
-                float high=BuildingModel.FirstTread+3*BuildingModel.TreadRun;
-                if(low<high)
-                {
-                    target.y=here.y;
-                    var next=Vector3.MoveTowards(here,target,distance);
-                    float z=next.z*CutawayUnit+BuildingModel.HallCentre;
-                    next.y=Lerp(thresholdFeet.y,0,InverseLerp(low,high,z));
-                    return next;
-                }
-            }
-            return Vector3.MoveTowards(here,target,distance);
-        }
-
         void ShowHallLogs()
         {
             if(!hallCradles[0])
             {
                 var frame=Keep(new BuildingModel().HallCradle());
-                var log=Keep(new BuildingModel().HallBillet());
                 for(int i=0;i<hallCradles.Length;i++)
                 {
                     var rack=hallCradles[i]=Draw("Log rack",frame,equipment,interior);
-                    rack.transform.localRotation=Quaternion.Euler(0,90,0);
-                    rack.transform.localScale=new Vector3(1.12f,1.26f,1.26f);
-                    rack.transform.localPosition=new Vector3((i==0 ? -1 : 1)*(HalfWidth-.36f),0,1.12f-HalfDepth);
+                    rack.transform.localPosition=new Vector3((i==0 ? -1 : 1)*(HalfWidth-1.25f),0,1.1f-HalfDepth);
                 }
+                // Outdoor fir in room coordinates. Fill the base before nesting the next course.
                 for(int i=0;i<hallLogs.Length;i++)
                 {
-                    var part=hallLogs[i]=Draw("Log",log,equipment,hallCradles[1-i%2].transform).transform;
-                    part.localPosition=new Vector3(.016f*Sin(i*3.7f),.283f+.158f*(i/4),i%4<2 ? -.082f : .082f);
-                    part.localRotation=Quaternion.Euler(37*i,0,0);
+                    var part=hallLogs[i]=Draw("Stored fir",log,equipment,hallCradles[1-i%2].transform).transform;
+                    int slot=i/2;
+                    int row=slot<4 ? 0 : slot<7 ? 1 : 2;
+                    float column=slot switch { 0=>-.5f,1=>.5f,2=>-1.5f,3=>1.5f,5=>-1,6=>1,_=>0 };
+                    part.localScale=Vector3.one/CutawayUnit;
+                    part.localPosition=new Vector3(column*.208f,.104f+row*.18f,.008f*Sin(i*3.7f))/CutawayUnit;
+                    part.localRotation=Quaternion.Euler(0,90,0)*Quaternion.AngleAxis(37*i,Vector3.right);
                     part.gameObject.SetActive(false);
                 }
             }
@@ -162,11 +149,11 @@ namespace Hills
         // Suppress the whole figure and its load together, without stopping work.
         readonly List<Renderer> byDoor=new(),figureParts=new();
 
-        void ClearDoorway()
+        public void ClearDoorway()
         {
             foreach(var part in byDoor) if(part) part.forceRenderingOff=false;
             byDoor.Clear();
-            if(opening<.5f) return;
+            if(!visitorRoot) return;
             var inverse=Quaternion.Inverse(doorFacing);
             float across=HalfWidth*CutawayUnit+.32f,along=HalfDepth*CutawayUnit+.55f;
             void Check(Transform root)
@@ -189,67 +176,7 @@ namespace Hills
             foreach(var child in young) Check(child);
         }
 
-        float opening,roofHeight;
-        bool closing;
         Quaternion doorFacing;
-        MaterialPropertyBlock sillProps;
-        static readonly int Sill=Shader.PropertyToID("_Sill");
-#if VALLEY_PROOF
-        internal float DoorOpening => opening;
-#endif
-
-        void Shell(float amount)
-        {
-            // Keep the roof depth through the cut. At rest no outdoor silhouette should eat into the floor.
-            inside.clearFlags=opening==1 ? CameraClearFlags.Depth : CameraClearFlags.Nothing;
-            softValley.enabled=amount>0;
-            softValley.sharedMaterial.SetFloat("_Focus",amount);
-            if(!shellRoot) return;
-            foreach(var part in outsideShell)
-            {
-                if(!part) continue;
-                part.forceRenderingOff=amount>=1 || amount>0 && part.sharedMaterial!=solidSurface;
-                if(part.sharedMaterial!=solidSurface) continue;
-                part.GetPropertyBlock(sillProps);
-                sillProps.SetVector(Sill,new Vector4(amount,shellRoot.position.y,roofHeight,0));
-                part.SetPropertyBlock(sillProps);
-            }
-        }
-
-        public void StepSill(float elapsed,bool reduced)
-        {
-            if(!shellRoot && !closing) return;
-            if(closing && !View.enabled)
-            {
-                ShowOutside();
-                View.enabled=false;
-                return;
-            }
-            float target=closing ? 0 : 1;
-            if(opening==target && !closing)
-            {
-                ClearDoorway();
-                return;
-            }
-            opening=reduced ? target : MoveTowards(opening,target,elapsed/.26f);
-            Shell(SmoothStep(0,1,opening));
-            ClearDoorway();
-            if(!closing) return;
-            if(opening==0 || !shellRoot)
-            {
-                ShowOutside();
-                return;
-            }
-            // Keep the empty cutaway on its plot while the outdoor camera and
-            // visitor are already free to move away.
-            var inverse=Quaternion.Inverse(doorFacing);
-            var centre=View.transform.position+View.transform.forward*105;
-            var focus=inverse*(centre-roomOrigin)/CutawayUnit;
-            inside.transform.rotation=inverse*View.transform.rotation;
-            inside.transform.localPosition=focus-inside.transform.forward*12;
-            inside.orthographicSize=Size/CutawayUnit;
-            FitBackdrop(softValley);
-        }
 
         void LiveApproach(RoomVisit room,Vector3 focus,Quaternion facing)
         {
@@ -270,14 +197,10 @@ namespace Hills
 
             int index=town.Sites.IndexOf(room.House);
             var shell=index>=0 && index<houses.Count ? houses[index] : null;
-            if(!ReferenceEquals(shellRoot,shell))
-            {
-                SetHiddenRoot(outsideShell,ref shellRoot,shell);
-                roofHeight=1;
-                foreach(var part in outsideShell)
-                    if(part) roofHeight=Max(roofHeight,part.bounds.max.y-shell.position.y+.5f);
-                Shell(SmoothStep(0,1,opening));
-            }
+            SetHiddenRoot(outsideShell,ref shellRoot,shell);
+            inside.clearFlags=CameraClearFlags.Depth;
+            softValley.enabled=true;
+            softValley.sharedMaterial.SetFloat("_Focus",1);
             SetHiddenRoot(outsideVisitor,ref visitorRoot,
                 town.Controlled>=0 && town.Controlled<walkers.Count ? walkers[town.Controlled].Root : null);
         }
@@ -311,8 +234,8 @@ namespace Hills
                 softValley=Draw("Outdoor focus",quad,Keep(new Material(Resources.Load<Shader>("OutdoorFocus"))),inside.transform);
                 softValley.enabled=false;
                 hallFire=DrawFire(roomWalls[1]).transform;
-                hallFire.localPosition=new Vector3(0,.27f,-.345f);
-                hallFire.localScale=new Vector3(.91f,.64f,1);
+                hallFire.localPosition=new Vector3(0,.29f,-.357f);
+                hallFire.localScale=new Vector3(.85f,.55f,1);
             }
             bool hall=BuildingModel.VillageHall(room);
             bool fitted=!hall && room.House.Kind!=Kind.Windmill;
@@ -334,10 +257,9 @@ namespace Hills
                 {
                     // Ease away from a panned approach without losing the walker near a side door.
                     var position=roomWalker.localPosition-Vector3.up*.6f;
-                    float ease=SmoothStep(0,1,opening);
                     float limit=Size*inside.aspect*.38f;
-                    x=Lerp(x,Clamp(Vector3.Dot(position,camera.right)*CutawayUnit,-limit,limit),ease);
-                    y=Lerp(y,Clamp(Vector3.Dot(position,camera.up)*CutawayUnit,-Size*.36f,Size*.36f),ease);
+                    x=Clamp(Vector3.Dot(position,camera.right)*CutawayUnit,-limit,limit);
+                    y=Clamp(Vector3.Dot(position,camera.up)*CutawayUnit,-Size*.36f,Size*.36f);
                 }
                 var focus=roomWalker.localPosition-(camera.right*x+camera.up*y)/CutawayUnit;
                 if(hall && inspectingRack)
@@ -424,13 +346,11 @@ namespace Hills
             inside.depth=0;
             inside.nearClipPlane=.3f;
             inside.farClipPlane=25;
-            closing=false;
-            opening=0;
-            ClearDoorway();
-            Shell(0);
+            softValley.enabled=false;
             inside.clearFlags=CameraClearFlags.SolidColor;
             SetHiddenRoot(outsideShell,ref shellRoot,null);
             SetHiddenRoot(outsideVisitor,ref visitorRoot,null);
+            ClearDoorway();
             foreach(var rack in hallCradles) if(rack) rack.gameObject.SetActive(false);
             hallGround.enabled=false;
             hallFire.gameObject.SetActive(false);
