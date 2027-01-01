@@ -14,3 +14,7 @@ The game SHALL visually group persistent phone navigation, planning and inventor
 #### Scenario: Return to work
 - **WHEN** Runa dismisses a panel and selects a resource
 - **THEN** the three shortcuts remain grouped opposite the anchored dial with a distinct explicit work action above them
+
+#### Scenario: Check recentering in portrait
+- **WHEN** the menu proof frames the actual resident after testing Find Runa off screen
+- **THEN** the menu hides Find Runa while she is in view even on a narrow screen

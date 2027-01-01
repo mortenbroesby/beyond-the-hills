@@ -11,3 +11,5 @@ Use the game's existing brass, deep teal, ivory type and paintings. Limit detail
 ## Risks
 
 Check for illegible icons, weak contrast, cropped titles, floating controls and stale styles after a panel change. Compare the same player routes in portrait and short landscape with a desktop control.
+
+The portrait actions proof used a fixed map coordinate for its in-view assertion. Use the same resident position as the camera for that setup, retaining both visibility assertions.
