@@ -582,12 +582,12 @@ namespace Hills
             {
                 var hit=fieldKit || PhoneField ? service : new Rect(DockLeft,y+8,DockWidth,54);
                 bool ready=town.CanArrangePack;
-                ActionPlate(hit,ready && hit.Contains(pointer),quiet:true);
-                string caption=hit.width<220 ? primary : place+"  ·  "+primary;
-                float label=Measure(caption,17,hit.width).x+6;
-                float iconLeft=hit.center.x-(label+43)/2;
-                ActionIcon(iconLeft,hit.center.y-21,38,MarkArt.Cook);
-                Label(iconLeft+43,hit.y,label,hit.height-3,caption,17,true,ready ? Cream : Line);
+                if(ready) FieldCommand(hit,primary,place,MarkArt.Cook);
+                else
+                {
+                    ActionPlate(hit,false,quiet:true);
+                    Label(hit.x,hit.y,hit.width,hit.height-3,primary,17,true,Line);
+                }
                 if(ready && ActionAt(hit,primary))
                 {
                     skyMenu=false;

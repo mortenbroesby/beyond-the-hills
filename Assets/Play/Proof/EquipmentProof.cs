@@ -26,6 +26,10 @@ namespace Hills
                     var cook=hitLayer.Q<ScreenAction>("Cook") ?? throw new Exception("Cook absent");
                     if(PhoneField)
                     {
+                        var face=artLayer.Q<GamePlate>(className:"field-command");
+                        if(face?.resolvedStyle.backgroundImage.texture?.name!="FieldCommand" ||
+                            !artLayer.Query<FieldBadge>().ToList().Exists(b=>face.worldBound.Contains(b.worldBound.center)))
+                            throw new Exception("Cook needs the ready field face and painted kit");
                         var bounds=cook.key.Item1;
                         // Compact satin face excludes transparent margins.
                         if(Mathf.Abs(bounds.xMin+2-DockLeft-8)>.1f ||

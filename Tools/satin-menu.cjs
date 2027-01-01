@@ -12,6 +12,21 @@ div{box-sizing:border-box;padding:12px}
 b{display:block;position:relative;width:216px;height:68px;border-radius:15px;background:#ffd48a}
 b svg{position:relative;fill:#97571d}
 .navy{height:48px;border-radius:12px;background:#243e50}
+.landing b{border-radius:17px;
+  background:linear-gradient(153deg,#fff1bc,#a36024 22%,#ffd486 34%,#9a5521 64%,#ffc564 84%,#975927);
+  box-shadow:0 1px 0 1px #46260f,0 4px 0 #804822,0 7px 7px #07111b90}
+.landing b:before{content:"";position:absolute;inset:2px;border-radius:15px;
+  background:linear-gradient(113deg,#ebba66,transparent 24%,#fff5ce80 37%,transparent 60%,#eabe70),linear-gradient(#fff5d5,#ffdb8d);
+  box-shadow:inset 0 2px 2px #fffada,inset 0 -3px 4px #bc7628}
+.landing b:after{content:"";position:absolute;inset:6px;border-radius:11px;border:1px solid #a369293e}
+.landing:has(.navy){overflow:hidden}
+.landing b.navy{height:48px;border-radius:13px;
+  background:linear-gradient(147deg,#aa8453,#ffe6ab 25%,#ac824c 51%,#e0bc81 85%,#8c612d);
+  box-shadow:0 1px 0 1px #172430,0 3px 0 #081621,0 5px 6px #02102385}
+.landing b.navy:before{inset:1.35px;border-radius:12px;
+  background:radial-gradient(ellipse at 48% -15%,#4a667b,transparent 77%),linear-gradient(#2c4254,#14283b);
+  box-shadow:inset 0 1px 1px #ffffff42,inset 0 -3px 4px #07172680}
+.landing b.navy:after{display:none}
 .row{display:flex}
 .row div{width:176px}
 .row b{width:152px;height:48px;border-radius:13px}
@@ -29,13 +44,13 @@ aside{position:relative;height:456px}
 .paths i+i{top:128px}
 </style>`
 const html=`${styles}
-<div><b><svg viewBox="0 0 216 68">
+<div class="landing"><b><svg viewBox="0 0 216 68">
 <g id="star" transform="translate(0 34)">
 <path d="M17 0L28 -1Q31 -2 32 -9Q33 -1 39 0Q33 1 32 9Q31 2 28 1Z"/><circle cx="42" r="1.4"/>
 </g><use href="#star" transform="translate(216 0) scale(-1 1)"/>
 </svg></b></div>
-<div><b></b></div>
-<div><b class="navy"></b></div>
+<div class="landing"><b></b></div>
+<div class="landing"><b class="navy"></b></div>
 <div class="icons"><span>${speaker}</span><span class="playing">${speaker}</span></div>
 <section class="row"><div><b class="navy"></b></div><div><b><i class="check"></i></b></div></section>
 <aside class="satin"><section class="paths"><i></i><i></i></section></aside>`
@@ -83,10 +98,43 @@ async function inspector(page){
   }
 }
 
+// The travelling kit is separate from both the front door and the flat menu controls.
+// At 2x, Command has the same 2/1/2/4 clear margins as the compact field hit area.
+async function field(page){
+  const rays='repeating-conic-gradient(from 6deg,#fff8c214 0 6deg,transparent 6deg 18deg)'
+  const brass='linear-gradient(142deg,#fff2bd 5%,#bf792d 24%,#ffda82 45%,#97501c 71%,#ffdd8b 94%)'
+  const amber='linear-gradient(103deg,#ffc66050,transparent 32%,#fff5cd50 47%,transparent 71%,#d98a2826),linear-gradient(#fff0b7,#ffda88 54%,#edaf54)'
+  await page.setContent(`<style>
+    body{margin:0}
+    section{position:relative;margin:0 0 8px}
+    i,b{position:absolute;display:block;box-sizing:border-box}
+    #Command{width:218px;height:59px}
+    #Command i{inset:1px 2px 4px;border-radius:11px;background:${brass};box-shadow:0 1px 0 #79401a,0 2px 2px #02132299}
+    #Command b{inset:1.5px;border-radius:10px;background:${amber};
+      box-shadow:inset 0 1px 1px #fffbd9,inset 0 -2px 2px #b75e2188}
+    #Command b:after{content:"";position:absolute;inset:3px;border:1px solid #91441645;border-radius:7px}
+    #Badge,#Medallion{width:80px;height:80px}
+    #Badge i,#Medallion i{inset:1px;border-radius:50%;background:${brass};
+      box-shadow:inset 0 1px #fff3c9,0 1px #05131e}
+    #Badge b,#Medallion b{inset:3px;border-radius:50%;background:${rays},radial-gradient(ellipse at 50% 25%,#3b827e,#103d49 66%,#061f35);
+      box-shadow:inset 0 0 0 2px #3a260f,inset 0 3px 6px #030e1580,inset 0 -2px 4px #b3ffe773}
+    #Medallion b{inset:2px;background:${rays},${amber};
+      box-shadow:inset 0 0 0 1px #8b4617,inset 0 0 0 3px #fff2bd,inset 0 0 0 4px #b97831}
+    #Spark{width:28px;height:16px}
+  </style><section id="Spark"><svg width="28" height="16" fill="#9b551f">
+    <path d="M14 0Q15 7 21 8Q15 9 14 16Q13 9 7 8Q13 7 14 0"/>
+    <circle cx="3" cy="8" r="1.5"/><circle cx="25" cy="8" r="1.5"/>
+  </svg></section>`+['Command','Badge','Medallion'].map(id=>`<section id="${id}"><i><b></b></i></section>`).join(''))
+  for(const name of ['Command','Badge','Medallion','Spark']){
+    await page.locator('#'+name).screenshot({path:'Assets/Resources/Field'+name+'.png',omitBackground:true})
+  }
+}
+
 async function render(){
   const browser=await chromium.launch({channel:'chrome'})
   try{
     const page=await browser.newPage({viewport:{width:352,height:852},deviceScaleFactor:2})
+    if(process.argv.includes('--field')) return await field(page)
     if(process.argv.includes('--inspector')) return await inspector(page)
     if(process.argv.includes('--controls')) return await controls(page)
     await page.setContent(html)
