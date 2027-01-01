@@ -47,7 +47,7 @@ namespace Hills
         float SatinPlate(Rect hit,float u,float v,float sourceWidth=0)
         {
             bool pressed=hit.Contains(pointer) && Input.GetMouseButton(0);
-            float top=hit.y;
+            float top=hit.y+(panel==Panel.Title && pressed && !reduced ? 2 : 0);
             var plate=new Rect(hit.x-12,top-12,hit.width+24,hit.height+24);
             Satin(plate,new Rect(u,v,sourceWidth>0 ? sourceWidth : plate.width,plate.height),pressed);
             return top;
@@ -67,10 +67,19 @@ namespace Hills
         bool LandingButton(Rect hit,string text,bool primary)
         {
             bool hot=hit.Contains(pointer);
+            if(panel!=Panel.Title)
+            {
+                // Journey and landscape Back keep their flat face.
+                Box(hit,hot && Input.GetMouseButton(0) ? Ink : Pine,12);
+                Label(hit.x,hit.y,hit.width,hit.height,text,19,true,hot ? Gold : Cream);
+                return ActionAt(hit,text);
+            }
             float top=SatinPlate(hit,0,primary ? (!TrialActive ? 0 : 92) : 184,240);
             bool resume=primary && !TrialActive && saved!=null;
             int size=resume ? 24 : primary ? 29 : hit.width<130 ? 16 : 19;
             float line=resume ? 44 : hit.height;
+            Label(hit.x,top+(primary ? 1 : 2),hit.width,line,text,size,true,
+                primary ? new Color(1,.96f,.78f,.7f) : new Color(0,.04f,.08f,.75f));
             Label(hit.x,top,hit.width,line,text,size,true,
                 primary ? new Color32(62,45,23,255) : hot ? Gold : Cream);
             if(resume) Label(hit.x,top+36,hit.width,22,SavedValleyLabel,15,true,new Color32(62,45,23,255));
