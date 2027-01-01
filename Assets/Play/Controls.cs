@@ -60,7 +60,7 @@ namespace Hills
         Font lettering, titleFont;
         static readonly Color Ink=new Color32(10,24,38,255), Brass=new Color32(218,176,107,255),
             Surface=new Color32(13,30,46,242), Line=new Color32(117,137,150,255),
-            Selected=new Color32(48,82,107,255), Warning=new Color32(106,44,43,255);
+            Selected=new Color32(48,82,107,255), Warning=new Color32(120,60,64,255);
 
         void LoadControls()
         {
@@ -123,8 +123,11 @@ namespace Hills
             else Outline(r,fill==Walnut ? Ink : fill,fill==Moss ? Gold : Line);
         }
 
-        void ToolFace(Rect r,bool hot,bool selected=false) =>
+        void ToolFace(Rect r,bool hot,bool selected=false)
+        {
             ActionPlate(r,hot,quiet:!selected);
+            if(selected) Outline(new Rect(r.x+2,r.y+1,r.width-4,r.height-5),Color.clear,Gold,9,2);
+        }
 
         void LandIcon(PlotKind kind,float x,float y,float side)
         {

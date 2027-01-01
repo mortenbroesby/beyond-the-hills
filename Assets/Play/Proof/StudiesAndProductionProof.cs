@@ -9,6 +9,12 @@ namespace Hills
     {
         ProofAction CheckKnowledge(int step)
         {
+            void CheckSchoolBar(string activity)
+            {
+                RefreshScreen();
+                if(!screen.Query<UnityEngine.UIElements.Label>().ToList().Exists(label=>label.text==activity))
+                    throw new Exception("Missing school room label: "+activity);
+            }
             float FisheryOffset() => PlanOffset(Array.IndexOf(Projects,(Kind?)Kind.Fishery));
             switch(step)
             {
@@ -67,7 +73,7 @@ namespace Hills
                     SelectSite(town.SchoolIndex,true);
                     PressOrder(MapCommand.Inside);
                     Advance(.1f);
-                    if(BuildingActivity()!="3 scholars at work") throw new Exception("Three scholars inside");
+                    CheckSchoolBar("3 scholars at work");
                     Shot("SchoolThree");
                     break;
                 case 5:
@@ -84,7 +90,7 @@ namespace Hills
                 case 6:
                     PressOrder(MapCommand.Inside);
                     Advance(.1f);
-                    if(BuildingActivity()!="2 scholars at work") throw new Exception("Two scholars inside");
+                    CheckSchoolBar("2 scholars at work");
                     Shot("SchoolTwo");
                     break;
                 case 7:

@@ -35,7 +35,7 @@ namespace Hills
         static float LanternLight(float time,bool still) => still ? .79f :
             .79f+.13f*Sin(5.1f*time)+.065f*Sin(12.7f*time)+.035f*Sin(19.2f*time);
 
-        // Logical source rectangles in Tools/satin-menu.cjs include the plate shadows.
+        // Logical source rectangles in Tools/satin-menu.cjs include transparent margins.
         void Satin(Rect bounds,Rect source,bool pressed=false)
         {
             if(!satinMenu) satinMenu=Resources.Load<Texture2D>("SatinMenu");
@@ -47,7 +47,7 @@ namespace Hills
         float SatinPlate(Rect hit,float u,float v,float sourceWidth=0)
         {
             bool pressed=hit.Contains(pointer) && Input.GetMouseButton(0);
-            float top=hit.y+(pressed && !reduced ? 2 : 0);
+            float top=hit.y;
             var plate=new Rect(hit.x-12,top-12,hit.width+24,hit.height+24);
             Satin(plate,new Rect(u,v,sourceWidth>0 ? sourceWidth : plate.width,plate.height),pressed);
             return top;
@@ -71,8 +71,6 @@ namespace Hills
             bool resume=primary && !TrialActive && saved!=null;
             int size=resume ? 24 : primary ? 29 : hit.width<130 ? 16 : 19;
             float line=resume ? 44 : hit.height;
-            Label(hit.x,top+(primary ? 1 : 2),hit.width,line,text,size,true,
-                primary ? new Color(1,.96f,.78f,.7f) : new Color(0,.04f,.08f,.75f));
             Label(hit.x,top,hit.width,line,text,size,true,
                 primary ? new Color32(62,45,23,255) : hot ? Gold : Cream);
             if(resume) Label(hit.x,top+36,hit.width,22,SavedValleyLabel,15,true,new Color32(62,45,23,255));
@@ -259,9 +257,8 @@ namespace Hills
                 PanelEmblem(x+6,y+5);
                 Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
             }
-            bool close=panel is Panel.Forge or Panel.Construct ? Dismiss(new Rect(x+width-46,y+1,44,44),"×") :
-                Button(x+width-46,y+4,44,"×",false,true,24);
-            if(close) { Back(); return; }
+            float closeY=y+(panel is Panel.Forge or Panel.Construct ? 1 : 4);
+            if(Dismiss(new Rect(x+width-46,closeY,44,44),"×")) { Back(); return; }
             Rule(x+6,y+52,width-12);
             x+=5; width-=10; y+=58;
             switch(panel)

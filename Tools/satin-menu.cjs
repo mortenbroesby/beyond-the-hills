@@ -9,26 +9,12 @@ const styles=`${satin}
 <style>
 body{margin:0}
 div{box-sizing:border-box;padding:12px}
-b{display:block;position:relative;width:216px;height:68px;border-radius:17px;
-  background:linear-gradient(153deg,#fff1bc,#a36024 22%,#ffd486 34%,#9a5521 64%,#ffc564 84%,#975927);
-  box-shadow:0 1px 0 1px #46260f,0 4px 0 #804822,0 7px 7px #07111b90}
-b:before{content:"";position:absolute;inset:2px;border-radius:15px;
-  background:linear-gradient(113deg,#ebba66,transparent 24%,#fff5ce80 37%,transparent 60%,#eabe70),linear-gradient(#fff5d5,#ffdb8d);
-  box-shadow:inset 0 2px 2px #fffada,inset 0 -3px 4px #bc7628}
-b:after{content:"";position:absolute;inset:6px;border-radius:11px;border:1px solid #a369293e}
+b{display:block;position:relative;width:216px;height:68px;border-radius:15px;background:#ffd48a}
 b svg{position:relative;fill:#97571d}
-.navy{height:48px;border-radius:13px;
-  background:linear-gradient(147deg,#aa8453,#ffe6ab 25%,#ac824c 51%,#e0bc81 85%,#8c612d);
-  box-shadow:0 1px 0 1px #172430,0 3px 0 #081621,0 5px 6px #02102385}
-.navy:before{inset:1.35px;border-radius:12px;
-  background:radial-gradient(ellipse at 48% -15%,#4a667b,transparent 77%),linear-gradient(#2c4254,#14283b);
-  box-shadow:inset 0 1px 1px #ffffff42,inset 0 -3px 4px #07172680}
-.navy:after{display:none}
+.navy{height:48px;border-radius:12px;background:#243e50}
 .row{display:flex}
 .row div{width:176px}
 .row b{width:152px;height:48px;border-radius:13px}
-.row b:before{border-radius:11px}
-.row b:after{display:none}
 .check{position:absolute;left:17px;top:17px;width:13px;height:7px;transform:rotate(-45deg);
  border:solid #644322;border-width:0 0 3px 3px}
 aside{position:relative;height:456px}
@@ -55,30 +41,21 @@ const html=`${styles}
 <aside class="satin"><section class="paths"><i></i><i></i></section></aside>`
 
 // Render the same finishes without text or icons for UI Toolkit nine-slicing.
-// Keep the relief inside the image so it never extends beyond a button's hit area.
+// Keep the clear insets used by SatinTarget and the focus and press cues.
 async function controls(page){
   await page.setContent(styles+`
   <style>
   #kit{position:absolute;inset:0;}
   #kit>*{display:block;position:relative;box-sizing:border-box;margin-bottom:16px}
   #kit section{width:156px;height:46px}
-  #kit b{position:absolute;inset:1px 2px 5px;width:auto;height:auto;border-radius:12px;
-   background:linear-gradient(#ffebad,#dba258);box-shadow:0 1px 0 #915e2f,0 2px 3px #04101c66}
-  #kit b.navy {background:linear-gradient(145deg,#dbc18f,#818e99 55%,#c2a371);box-shadow:0 1px 0 #061723,0 2px 3px #04101c66}
-  #kit b:before {border-radius:11px;inset:1px;background:linear-gradient(#ffe5ab,#f3c477);box-shadow:inset 0 1px 0 #ffefc3}
-  #kit b.navy:before {background:linear-gradient(#314e65,#192e43);box-shadow:inset 0 1px 0 #ffffff17}
-  #Quiet b.navy {background:linear-gradient(#476379,#293f51)}
-  #Quiet b.navy:before {box-shadow:none}
-  #kit b:after {display:none}
+  #kit b{position:absolute;inset:1px 2px 5px;width:auto;height:auto;border-radius:12px}
+  #Quiet b{background:#28465b}
   #Frame{width:200px;height:200px;border-radius:19px;border:1px solid transparent;
    background:linear-gradient(#223f54,#10283a 33%,#0b1c2b 82%,#183145) padding-box,
     linear-gradient(140deg,#9d703c,#ffe3a2 19%,#996638 46%,#f2cd84 72%,#92683e) border-box;
    box-shadow:inset 0 0 12px #030e1744}
-  #Dial{width:32px;height:32px;border-radius:50%;border:1px solid #633912;
-   background:radial-gradient(circle at 37% 23%,#fff5cd,#fdd487 50%,#bf7936 88%);
-   box-shadow:inset 0 1px 0 #fff8cc,inset 0 -2px 1px #88541f}
-  #Socket{width:86px;height:39px;border-radius:22px;border:1px solid #ae9061;
-   background:linear-gradient(#0b1c2b,#162e41);box-shadow:inset 0 1px 2px #07142277}
+  #Dial{width:32px;height:32px;border-radius:50%;background:#ffd48a}
+  #Socket{width:86px;height:39px;border-radius:22px;background:#081b2a}
   </style>
   <main id="kit">
     <article id="Frame"></article>
@@ -92,17 +69,14 @@ async function controls(page){
   }
 }
 
-// Inspector faces have a quieter rim than the outer menu frame.
+// Inspector keys retain their own slice margins and warning state.
 async function inspector(page){
   await page.setContent(`<style>
     body{margin:0}
     section{width:156px;height:46px;position:relative}
-    section:before{content:"";position:absolute;inset:1px 1px 3px;border-radius:12px;
-      background:linear-gradient(#2c4c61,#223c51 52%,#1b3347);
-      box-shadow:inset 0 0 0 1px #e6d3ac48,inset 0 2px 3px #ffffff18,0 2px 2px #030e1780}
-    #Gold:before{background:linear-gradient(#ffdf94,#f4c778 60%,#edb865);
-      box-shadow:inset 0 0 0 1px #fff3c788,inset 0 2px 3px #fff4bf66,0 2px 2px #030e1780}
-    #Red:before{background:linear-gradient(#784141,#633335 60%,#562d31)}
+    section:before{content:"";position:absolute;inset:1px 1px 3px;border-radius:11px;background:#243e50}
+    #Gold:before{background:#ffd48a}
+    #Red:before{background:#783c40}
   </style><section id="Blue"></section><section id="Gold"></section><section id="Red"></section>`)
   for(const name of ['Blue','Red','Gold']){
     await page.locator('#'+name).screenshot({path:'Assets/Resources/Inspector'+name+'.png',omitBackground:true})

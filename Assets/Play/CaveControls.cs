@@ -85,8 +85,8 @@ namespace Hills
             bool wide=W>=850;
             float width=wide ? Mathf.Min(510,W-460) : Mathf.Min(W-16,470),x=(W-width)/2,top=wide ? 6 : 71;
             Outline(new Rect(x,top,width,58),FjordInk,Brass,14,1);
-            if(Button(x+6,top+7,96,"Return home",size:14)) { EndExpedition(); return; }
-            if(Button(x+width-80,top+7,74,paused ? "Resume" : "Pause",size:15)) paused=!paused;
+            if(Button(SatinTarget(x+8,top+8,92,42),"Return home",size:14)) { EndExpedition(); return; }
+            if(Button(SatinTarget(x+width-78,top+8,70,42),paused ? "Resume" : "Pause",size:15)) paused=!paused;
             if(Time.unscaledTime<mineMessageUntil)
                 Label(x+106,top+4,width-190,50,mineMessage,15,true,Cream);
             else

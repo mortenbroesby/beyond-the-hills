@@ -30,10 +30,9 @@
 .satin .face.primary, .mail-plate.honey, .game-plate.honey { background-image: url("SatinHoney.png"); }
 .satin .face.primary > .caption { color: #3e2d17; }
 .satin .face:active { -unity-background-image-tint-color: #dbdbdb; }
-.satin .face:active > .caption { translate: 0 1px; }
-.still-controls .satin .face:active > .caption { translate: 0 0; }
+.satin .face.primary:hover > .caption, .satin .face.primary:focus > .caption { color: #0a1826; }
 
-/* Allow for the shadow below the face. Keep the same inset on short and wide keys.
+/* Account for the clear margins on short and wide keys.
    An immediate inner rim under pressure, then a short release on the same key.
    The inset ignores picking and is discarded with its owner on a page change. */
 .press-inset {
@@ -47,6 +46,17 @@
     transition-property: opacity;
     transition-duration: 110ms;
     transition-timing-function: ease-out;
+}
+.screen-action.dismiss > .press-inset {
+    left: 50%; top: 50%; right: auto; bottom: auto;
+    margin-left: -15px; margin-top: -15px;
+    width: 30px; height: 30px;
+    border-radius: 15px;
+}
+.screen-action.medallion > .press-inset {
+    left: 5px; right: 5px; top: 5px; bottom: 5px;
+    border-radius: 34px;
+    border-color: #543718;
 }
 .screen-action:active > .press-inset {
     opacity: 1;
@@ -69,7 +79,7 @@
     width: 26px;
     height: 26px;
     background-image: url("SatinDial.png");
-    -unity-background-image-tint-color: #739cbe;
+    -unity-background-image-tint-color: #779dff;
 }
 .satin .on .knob { -unity-background-image-tint-color: white; }
 
@@ -82,13 +92,12 @@
     width: 46px;
     height: 46px;
     border-radius: 23px;
-    border-width: 2px;
-    border-color: #c69b58;
-    background-color: #102639;
+    border-width: 0;
+    background-color: #243e50;
 }
 .satin .face.close:hover, .satin .face.close:focus {
     border-color: #ffe3a2;
-    background-color: #28465b;
+    background-color: #39576d;
 }
 .satin .face.close:active { background-color: #081b2a; }
 

@@ -68,9 +68,12 @@ namespace Hills
             return $"In · {input} ×{site.Stores[(int)input]}";
         }
 
+        // The cutaway tracks one operator. Schools and taverns can have a group.
+        bool GroupActivity => visit?.House.Kind is Kind.School or Kind.Tavern;
+
         string BuildingActivity()
         {
-            if(!ManagingBuilding) return world.RoomActivity;
+            if(!ManagingBuilding && !GroupActivity) return world.RoomActivity;
             var site=visit.House;
             var first=town.InsideAtWork(site);
             if(first==null) return null;

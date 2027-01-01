@@ -184,8 +184,8 @@ namespace Hills
 
         void KitMedallion(Rect hit,bool enabled)
         {
-            Outline(hit,Brass,Ink,39,2);
-            Outline(new Rect(hit.x+4,hit.y+4,69,69),!enabled ? Moss : hit.Contains(pointer) ? Cream : Gold,Walnut,35);
+            var face=new Rect(hit.x+3,hit.y+3,hit.width-6,hit.height-6);
+            Box(face,!enabled ? Pine : hit.Contains(pointer) ? Cream : new Color32(255,212,138,255),face.width/2);
         }
 
         void DockKey(Rect hit,MarkArt icon,string caption)
@@ -217,7 +217,7 @@ namespace Hills
             ActionIcon(cx-radius+3,cy-radius+3,size-6,art);
         }
 
-        // Expand a visible face to include the satin artwork's clear edges and lower shadow.
+        // Expand a visible face to include the satin artwork's clear margins.
         static Rect SatinTarget(float x,float y,float width,float height) =>
             new Rect(x-2,y-1,width+4,height+5);
 

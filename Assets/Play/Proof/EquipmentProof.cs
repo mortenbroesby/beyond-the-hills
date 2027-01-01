@@ -27,7 +27,7 @@ namespace Hills
                     if(PhoneField)
                     {
                         var bounds=cook.key.Item1;
-                        // Compact satin face excludes transparent sides and the lower shadow.
+                        // Compact satin face excludes transparent margins.
                         if(Mathf.Abs(bounds.xMin+2-DockLeft-8)>.1f ||
                             Mathf.Abs(DockLeft+DockWidth-bounds.xMax+2-8)>.1f ||
                             Mathf.Abs(bounds.yMin+1-(H-150)-8)>.1f ||
@@ -77,6 +77,12 @@ namespace Hills
                     break;
                 case 10: Shot("Pack"); break;
                 case 11:
+                    var closeKey=hitLayer.Q<ScreenAction>(className:"dismiss") ?? throw new Exception("Pack close key");
+                    var closeRim=closeKey.Q(className:"press-inset") ?? throw new Exception("Pack close feedback");
+                    var rimBounds=closeKey.WorldToLocal(closeRim.worldBound);
+                    if(Vector2.Distance(rimBounds.center,closeKey.layout.size/2)>1.5f ||
+                        Mathf.Abs(rimBounds.width-30)>1 || Mathf.Abs(rimBounds.height-30)>1)
+                        throw new Exception("Centre the circular press cue inside Pack close");
                     bool hasKey=false,hasCount=false;
                     if(!panelArt.ClassListContains("pack-arrival") || viewport.parent!=panelArt ||
                         hitLayer.Q<ScreenAction>("Split")!=null || hitLayer.Q<ScreenAction>("Move")==null)

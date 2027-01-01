@@ -262,7 +262,7 @@ namespace Hills
                 {
                     string issue=town.PickupIssue(good);
                     ItemPicture(new PackSlot {Good=good,Count=2},x+16,row+5,34);
-                    if(Button(x+58,row,266,"Offer "+Deal(good),true,issue=="",16) && town.OrderPickup(good))
+                    if(Button(x+58,row,266,"Offer "+Deal(good),false,issue=="",16) && town.OrderPickup(good))
                         postReceipt=Save() ? "" : "Ordered · Could not save";
                     Label(x+8,row+45,320,29,issue!="" ? issue : planning ? HallForecast(good) : "Available",15,true,Gold);
                 }
@@ -287,7 +287,7 @@ namespace Hills
                 GemIcon(i,x+31,row+24,44,found);
                 Label(x+53,row,132,27,found ? GemMine.GemNames[i] : "Level "+(i+1),17,true,Cream);
                 Label(x+53,row+23,132,24,found ? "Held "+town.Cave.Gems[i] : "Undiscovered",15,false,Gold);
-                if(Button(x+190,row,136,"Sell · "+GemMine.Prices[i]+(GemMine.Prices[i]==1 ? " coin" : " coins"),true,town.CanSellGem(i),15,47)
+                if(Button(x+190,row,136,"Sell · "+GemMine.Prices[i]+(GemMine.Prices[i]==1 ? " coin" : " coins"),false,town.CanSellGem(i),15,47)
                     && town.SellGem(i))
                 {
                     postReceipt=Save() ? GemMine.GemNames[i]+" sold · +"+GemMine.Prices[i]+(GemMine.Prices[i]==1 ? " coin" : " coins") : "Sold · Could not save";
@@ -330,7 +330,7 @@ namespace Hills
                 Picture(new Rect(x+8,row,44,44),world.BuildPortrait(kind));
                 Label(x+51,row,169,22,d+" · "+town.Exports[(int)d]+" sold",15,true,d==town.Leader ? Gold : Cream);
                 Label(x+51,row+21,169,22,(active ? "" : "Need ")+BuildingName(kind),14,false,active ? Cream : Gold);
-                if(Button(x+227,row,103,item+" ×"+stock+"\nSell +"+price,active && issue=="",true,14,pitch-4))
+                if(PriceKey(new Rect(x+227,row,103,pitch-4),item+" ×"+stock+"\nSell +"+price,active && issue=="",14))
                 {
                     if(!active) postReceipt="Build or resume "+BuildingName(kind);
                     else if(issue!="") postReceipt=issue;
@@ -346,6 +346,16 @@ namespace Hills
                 (town.FairPending ? town.Leader+" · Next free break" : town.FairHost==TradeDistrict.None ? "Ties keep the leader" :
                 town.FairAtFire ? "At the bonfire" : "In the square"),14);
             if(Button(x+218,y+height-56,110,"Back",size:16)) Back();
+        }
+
+        // Unavailable quotes are still tappable to explain the trade constraint.
+        bool PriceKey(Rect hit,string price,bool ready,int size)
+        {
+            if(ready) return Button(hit,price,size:size);
+            Box(new Rect(hit.x+2,hit.y+1,hit.width-4,hit.height-5),Ink,10);
+            Label(hit.x,hit.y,hit.width,hit.height-3,price,size,true,
+                hit.Contains(pointer) ? Gold : new Color32(171,190,201,255));
+            return ActionAt(hit,price);
         }
 
         void TradingPost()
@@ -426,7 +436,7 @@ namespace Hills
                     bool buy=side==1;
                     string issue=town.TradeIssue(good,buy);
                     string price=(buy ? "Buy " : "Sell ")+town.TradePrice(good,buy);
-                    if(Button(x+127+101*side,row,98,price,here && issue=="",true,16,pitch-4))
+                    if(PriceKey(new Rect(x+127+101*side,row,98,pitch-4),price,here && issue=="",16))
                     {
                         if(issue!="") postReceipt=issue;
                         else Exchange(good,buy);
