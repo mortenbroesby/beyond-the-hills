@@ -22,7 +22,7 @@ The outdoor personal interface SHALL keep steering and committing separate, keep
 - **AND** the stick base remains fixed at the lower-left safe edge while steering is valid and its knob returns to centre on release
 
 #### Scenario: One reachable subject
-- **WHEN** Runa is free and a single known, reachable, eligible fir, bank or ripe crop is in context
+- **WHEN** Runa is free and a single known, reachable, eligible fir or ripe crop is in context
 - **THEN** the player can see the exact subject, verb and outcome before starting work without opening a menu or equipping a tool manually
 - **AND** one explicit activation starts work on that exact subject without a separate selection step
 - **AND** manual fishing, reeling, long casting, harvesting and automatic work keep their existing separate eligibility and destination rules
