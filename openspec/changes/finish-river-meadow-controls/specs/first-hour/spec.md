@@ -14,3 +14,7 @@ The phone field SHALL keep the work command visually distinct from mail and pers
 #### Scenario: Choose an item
 - **WHEN** the solo player selects a slot on a phone
 - **THEN** the item state and guidance appear together before the actions and a pending transfer can be cancelled without a change
+
+#### Scenario: Consistent selected button padding
+- **WHEN** a player presses or focuses a narrow or wide button
+- **THEN** the press rim uses a fixed inset and the focus cue does not change content layout or cover a label
