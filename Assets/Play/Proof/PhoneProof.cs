@@ -67,14 +67,21 @@ namespace Hills
                         world.Refresh(.1f);
                         world.Focus(x,z);
                         Settle();
-                        if(hitLayer.Q<ScreenAction>("Fish")!=null) { Shot("ReadyBank"); return ProofAction.Hold; }
+                        if(hitLayer.Q<ScreenAction>("Fish")!=null) throw new Exception("Fishing offered on proximity");
+                        if(hitLayer.Q<ScreenAction>("Gather")==null || !InWorkView(x,z)) continue;
+                        if(!OfferResource(new Vector2Int(x,z))) continue;
+                        Settle();
+                        if(hitLayer.Q<ScreenAction>("Fish")==null || town.PersonalCast || markedWork.HasValue)
+                            throw new Exception("Expected unmarked shore preview");
+                        Shot("ReadyBank");
+                        return ProofAction.Hold;
                     }
                     throw new Exception("No clear bank");
                 case 8:
-                    var bank=suggestion.Value;
+                    var bank=resourceCell.Value;
                     GuestAction("Fish");
                     var w=town.Workers[town.Player];
-                    if(w.Task!=Work.Fishing || w.PickupX!=bank.X || w.PickupZ!=bank.Z) throw new Exception("Wrong bank");
+                    if(w.Task!=Work.Fishing || w.PickupX!=bank.x || w.PickupZ!=bank.y) throw new Exception("Wrong bank");
                     Shot("FirstCast");
                     break;
                 case 9:

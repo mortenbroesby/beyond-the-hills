@@ -330,8 +330,10 @@ namespace Hills
             choosingWork=false;
             neighbourPage=-1;
             resourceCell=cell;
-            world.ShowSpot(Town.Fine(cell.x),Town.Fine(cell.y),
-                rock ? PlotKind.Break : selectedTree==null ? PlotKind.Gather : PlotKind.Fell,selectedTree==null || selectedTree.Ripe);
+            if(rock || selectedTree!=null)
+                world.ShowSpot(Town.Fine(cell.x),Town.Fine(cell.y),
+                    rock ? PlotKind.Break : PlotKind.Fell,selectedTree==null || selectedTree.Ripe);
+            else world.HideGarden();
             return true;
         }
 

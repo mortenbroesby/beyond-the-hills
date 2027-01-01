@@ -46,6 +46,13 @@ namespace Hills
         // The hit element is replaced when its subject changes, even for two identical labels.
         bool WorkButton(Rect r,string title,NearbyActionTarget t,bool primary,string result=null)
         {
+            if(t.IsFish) DockKey(r,MarkArt.Fish,TouchControls ? title : title+"  [F]");
+            else WorkPlate(r,title,primary,result);
+            return ActionAt(r,title,subject:t) && !steering && !pinching && !dragging && stickInput==Vector2.zero;
+        }
+
+        void WorkPlate(Rect r,string title,bool primary,string result)
+        {
             ActionPlate(r,r.Contains(pointer),primary);
             string caption=primary && !fieldKit && !TouchControls ? title+"  [F]" : title;
             if(fieldKit && result!=null)
@@ -59,7 +66,6 @@ namespace Hills
                 Label(r.x,r.y+4,r.width,29,caption,18,true,Ink);
                 Label(r.x,r.y+30,r.width,24,result,14,true,Ink);
             }
-            return ActionAt(r,title,subject:t) && !steering && !pinching && !dragging && stickInput==Vector2.zero;
         }
 
         void ChooseWork(float x,float y,float width)
@@ -150,19 +156,13 @@ namespace Hills
             Outline(new Rect(hit.x+4,hit.y+4,69,69),!enabled ? Moss : hit.Contains(pointer) ? Cream : Gold,Walnut,35);
         }
 
-        bool GatherKey(Rect hit)
+        void DockKey(Rect hit,MarkArt icon,string caption)
         {
-            if(fieldKit)
-            {
-                KitMedallion(hit,true);
-                ActionIcon(hit.center.x-22,hit.y+5,44,MarkArt.Gather);
-                Label(hit.x,hit.y+45,hit.width,21,"Gather",15,true,Ink);
-                return ActionAt(hit,"Gather");
-            }
-            ActionPlate(hit,hit.Contains(pointer),true);
-            ActionIcon(hit.center.x-18,hit.y,36,MarkArt.Gather);
-            Label(hit.x,hit.y+34,hit.width,22,"Gather",14,true,Ink);
-            return ActionAt(hit,"Gather");
+            if(fieldKit) KitMedallion(hit,true);
+            else ActionPlate(hit,hit.Contains(pointer),true);
+            float size=fieldKit ? 44 : 36;
+            ActionIcon(hit.center.x-size/2,hit.y+(fieldKit ? 5 : 0),size,icon);
+            Label(hit.x,hit.y+(fieldKit ? 45 : 34),hit.width,22,caption,fieldKit ? 15 : 14,true,Ink);
         }
 
         void SelectionHeading(float x,float y,float width,MarkArt icon,string title,string note)
@@ -232,7 +232,7 @@ namespace Hills
                     if(!crowd) choosingTarget=false;
                     if(Time.unscaledTime-focusSince>=.15f) action=candidate;
                 }
-                if(action.HasValue) MarkWork(action.Value);
+                if(action.HasValue && !action.Value.IsFish) MarkWork(action.Value);
             }
             else ClearSuggestion();
 
@@ -315,8 +315,10 @@ namespace Hills
             {
                 if(Button(hit.x,hit.y,primary,"Choose",true,size:16,h:hit.height)) choosingTarget=!choosingTarget;
             }
-            else if(GatherKey(hit))
+            else
             {
+                DockKey(hit,MarkArt.Gather,"Gather");
+                if(!ActionAt(hit,"Gather")) return;
                 trailPage=TrailPage.Gather;
                 skyMenu=false;
             }

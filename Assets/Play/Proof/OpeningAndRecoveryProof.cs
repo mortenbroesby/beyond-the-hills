@@ -4633,7 +4633,7 @@ namespace Hills
                     saved.Build=current;
                     RefreshScreen();
                     if(hitLayer.Q<ScreenAction>("Actions")==null || hitLayer.Q<ScreenAction>("Journal")==null || hitLayer.Q<ScreenAction>("Pause")!=null ||
-                        (hitLayer.Q<ScreenAction>("Fish")!=null && suggestion?.IsFish!=true) || hitLayer.Q<ScreenAction>("Runa")!=null)
+                        hitLayer.Q<ScreenAction>("Fish")!=null || suggestion?.IsFish==true || hitLayer.Q<ScreenAction>("Runa")!=null)
                         throw new Exception("Expected a quiet trail header and folded actions");
                     if(hitLayer.Q<ScreenAction>("Shelter")!=null)
                         throw new Exception("Settlement belongs in Camp");

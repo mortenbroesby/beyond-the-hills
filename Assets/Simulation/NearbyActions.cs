@@ -94,28 +94,25 @@ namespace Hills
             return new NearbyActionTarget(w,x,z,null,SoloJourney,issue);
         }
 
-        public NearbyActionTarget? BankByWater(int x,int z,Func<int,int,bool> visible=null) =>
-            FreeRuna!=null && Known(x,z) && Water(x,z) ? LocalBank(x,z,true,visible) : null;
-
-        // A stretch of shoreline is one choice. Water taps prefer the bank nearest
-        // the tap, breaking ties towards Runa. Never search the entire travel radius.
-        NearbyActionTarget? LocalBank(int x,int z,bool waterTap,Func<int,int,bool> visible)
+        public NearbyActionTarget? BankByWater(int x,int z,Func<int,int,bool> visible=null)
         {
-            int radius=waterTap ? HalfWidth(z)+2 : 3;
+            if(FreeRuna==null || !Known(x,z) || !Water(x,z)) return null;
+            // Prefer the closest bank to the tap, breaking ties towards Runa.
+            int radius=HalfWidth(z)+2;
             NearbyActionTarget? best=null;
             float bestDistance=float.MaxValue, bestWalk=float.MaxValue;
             for(int j=z-radius;j<=z+radius;j++)
             for(int i=x-radius;i<=x+radius;i++)
             {
                 float walk=BuildingDistanceSquared(i,j);
-                float distance=waterTap ? (i-x)*(i-x)+(j-z)*(j-z) : walk;
-                if(distance>(waterTap ? radius*radius : BuildingReachSquared) ||
+                float distance=(i-x)*(i-x)+(j-z)*(j-z);
+                if(distance>radius*radius ||
                     !Known(i,j) || Water(i,j) || (RiverDistance(i,j)!=1 && SeaDistance(i,j)!=1) ||
                     AcrossRiver(i,j) || (visible!=null && !visible(i,j))) continue;
                 bool nearer=distance<bestDistance || (distance==bestDistance && walk<bestWalk);
-                if(!nearer && best?.Ready==true) continue;
+                if(!nearer) continue;
                 var candidate=PreviewBank(i,j);
-                if(!candidate.Ready && (waterTap || !nearer || best?.Ready==true)) continue;
+                if(!candidate.Ready) continue;
                 best=candidate;
                 bestDistance=distance;
                 bestWalk=walk;
@@ -126,8 +123,7 @@ namespace Hills
         public void NearbyActions(List<NearbyActionTarget> result,Func<int,int,bool> visible=null)
         {
             result.Clear();
-            var w=FreeRuna;
-            if(w==null) return;
+            if(FreeRuna==null) return;
             void Offer(NearbyActionTarget candidate)
             {
                 // A blocker explains recovery only when nothing here can be done.
@@ -150,8 +146,6 @@ namespace Hills
                 foreach(var patch in Finds)
                     if(InView(patch.X,patch.Z)) Offer(PreviewPatch(patch));
             }
-            var bank=LocalBank(Parent(Fine(w.X)),Parent(Fine(w.Z)),false,visible);
-            if(bank.HasValue) Offer(bank.Value);
         }
 
         public string StartNearbyAction(NearbyActionTarget target,bool explicitSelection,Func<int,int,bool> visible=null)
