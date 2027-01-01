@@ -21,3 +21,10 @@ Runa SHALL cross the closed doorway under a fade through black on Enter and Exit
 #### Scenario: Reverse view
 - **WHEN** a resident turns the camera to reveal the entrance wall of a home, windmill or hall
 - **THEN** a closed timber leaf fills the doorway behind the resident, leaving the cutaway view unobstructed when facing away
+
+### Requirement: Warm hall floor
+The village hall SHALL retain warm, distinct wood tones throughout the day.
+#### Scenario: Inspecting at different times
+- **WHEN** a player enters the hall at night or inspects it during the day
+- **THEN** the boards read as warm chestnut with visible grain up close, darker at night and distinct from the red runner
+- **AND** other room floors and placement feedback remain unchanged
