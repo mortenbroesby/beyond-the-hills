@@ -9,3 +9,7 @@ Use the original nine-slice generator for the common controls, opening, role and
 ## Risks
 
 A flat face can merge with its surroundings or hide focus. Check hover, selection, pressed and disabled states, especially gold captions, dense rows and small safe areas. Verify movement before and after founding and underground.
+
+## Room audit amendment
+
+The school test failed at “Three scholars inside”. A cutaway used the single worker status even when several people were present. Use the existing group label for schools and taverns. Count only arrived participants. Leave other room labels, work, models and staffing unchanged.
