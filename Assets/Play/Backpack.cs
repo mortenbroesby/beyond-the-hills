@@ -283,7 +283,8 @@ namespace Hills
             EndList();
             ScrollBar(area,limit,packOffset);
             y+=PackExtra;
-            var detail=new Rect(x,y+182,324,48);
+            bool soloTouch=town.SoloJourney && TouchControls;
+            var detail=new Rect(x,y+182,324,soloTouch ? 76 : 48);
             // Fade only the selected item's readout, never the moving list or hit areas.
             float feedback=reduced ? 0 : Clamp01(1-(Time.unscaledTime-packSelectionTime)/.18f);
             if(TouchControls) Outline(detail,Color.Lerp(Enamel,Selected,feedback),
@@ -293,10 +294,25 @@ namespace Hills
             string text=item.Empty ? !ShowSlotKeys ? "Empty slot" : town.SoloJourney ? $"Slot {w.Selected+1}  ·  empty" : w.Packed==0 ? "Pack a harvest or take hall supplies" : "Slots 1–6 appear on your quick bar" :
                 item.Tool!=Gear.None ? ItemName(item)+(w.Selected==w.Equipped ? "  ·  equipped" : "  ·  tap to equip") :
                 $"{ItemName(item)}  ·  {item.Count} / {item.Limit}"+(item.Fresh>0 ? $"  ·  {item.Fresh} with seed" : "");
-            if(movingSlot) text=splitSlot ? "Tap a slot for half the stack" : "Tap a slot to move, stack or swap";
-            if(!item.Empty) ItemPicture(item,x+1,y+185,44);
-            float inset=item.Empty ? 0 : 48;
-            Label(x+inset,y+184,324-inset,48,packResult!="" ? packResult : text,16,true,Gold);
+            if(soloTouch)
+            {
+                string help=movingSlot ? splitSlot ? "Choose an empty or matching slot." : "Tap a slot to move, stack or swap." :
+                    item.Empty ? "Choose an item above to use it." : item.Tool==Gear.Axe ? "For felling trees." :
+                    item.Count>1 ? "Move the stack or split it in half." : "Choose Move, then tap another slot.";
+                if(!item.Empty) ItemPicture(item,x+9,y+194,52);
+                float offset=item.Empty ? 6 : 66;
+                float labelWidth=318-offset;
+                Label(x+offset,y+186,labelWidth,34,text,17,true,Gold,titleFont);
+                Label(x+offset,y+218,labelWidth,36,packResult!="" ? packResult : help,15,true,Cream);
+                y+=36;
+            }
+            else
+            {
+                if(movingSlot) text=splitSlot ? "Tap a slot for half the stack" : "Tap a slot to move, stack or swap";
+                if(!item.Empty) ItemPicture(item,x+1,y+185,44);
+                float inset=item.Empty ? 0 : 48;
+                Label(x+inset,y+184,324-inset,48,packResult!="" ? packResult : text,16,true,Gold);
+            }
             if(movingSlot)
             {
                 if(Button(x,y+234,324,"Cancel",size:16)) { movingSlot=false; packResult=""; }
@@ -309,9 +325,8 @@ namespace Hills
 
             if(town.SoloJourney)
             {
-                string hint=item.Tool==Gear.Axe ? "For felling trees." : ShowSlotKeys ? "Slots 1–6 are your shortcuts." :
-                    item.Empty ? "Tap an item to select it." :
-                    item.Count>1 ? "Move the stack or split it in half." : "Choose Move, then tap another slot.";
+                if(soloTouch) return;
+                string hint=item.Tool==Gear.Axe ? "For felling trees." : "Slots 1–6 are your shortcuts.";
                 Label(x,y+280,324,44,hint,15,true,Cream,titleFont);
                 return;
             }

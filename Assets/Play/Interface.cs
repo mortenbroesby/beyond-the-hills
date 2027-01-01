@@ -258,11 +258,12 @@ namespace Hills
             bool hot=enabled && r.Contains(pointer);
             bool clicked=enabled && ActionAt(r,s);
             bool primary=active && enabled && !destructive;
-            if(!enabled) Outline(r,Ink,new Color32(68,91,109,255),Min(11,h/2));
+            // Match the visible face of the satin artwork, excluding the lower shadow.
+            if(!enabled) Outline(new Rect(x+2,y+1,w-4,h-5),Ink,new Color32(68,91,109,255),Min(10,h/2));
             else if(destructive) Outline(r,Warning,new Color32(222,143,122,255),Min(24,h/2));
             else ActionPlate(r,hot,primary);
             Color text=!enabled ? new Color32(171,190,201,255) : primary ? Ink : hot ? Gold : Cream;
-            Label(x,y,w,h,s,size,true,text);
+            Label(x,y,w,destructive ? h : h-3,s,size,true,text);
             return clicked;
         }
         void ComposeScreen()

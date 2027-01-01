@@ -33,27 +33,26 @@
 .satin .face:active > .caption { translate: 0 1px; }
 .still-controls .satin .face:active > .caption { translate: 0 0; }
 
-/* An immediate inner rim under pressure, then a short release on the same key.
+/* Allow for the shadow below the face. Keep the same inset on short and wide keys.
+   An immediate inner rim under pressure, then a short release on the same key.
    The inset ignores picking and is discarded with its owner on a page change. */
 .press-inset {
     position: absolute;
-    left: 3px; right: 3px; top: 3px; bottom: 4px;
+    left: 4px; right: 4px; top: 3px; bottom: 6px;
     background-color: rgba(3, 17, 26, 0.13);
     border-width: 2px;
     border-radius: 9px;
     border-color: #ffe4a8;
     opacity: 0;
-    transition-property: opacity, scale;
+    transition-property: opacity;
     transition-duration: 110ms;
     transition-timing-function: ease-out;
 }
 .screen-action:active > .press-inset {
     opacity: 1;
-    scale: 0.97 0.94;
     transition-duration: 0s;
 }
 .still-controls .screen-action > .press-inset {
-    scale: 1 1;
     transition-duration: 0s;
 }
 .satin .track {

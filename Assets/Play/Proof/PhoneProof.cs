@@ -87,6 +87,14 @@ namespace Hills
                         if(PhoneField && (hitLayer.Q<ScreenAction>("Pack").key.Item1!=pack ||
                             hitLayer.Q<ScreenAction>("Fish").key.Item1.yMax>pack.y))
                             throw new Exception("Fishing moved or covered the navigation row");
+                        if(PhoneField)
+                        {
+                            var later=hitLayer.Q<ScreenAction>("Later");
+                            var today=hitLayer.Q<ScreenAction>("Today");
+                            if(later==null || today==null || today.key.Item1.yMax>72+70 ||
+                                later.key.Item1.Overlaps(today.key.Item1) || later.key.Item1.height<44 ||
+                                today.key.Item1.height<44) throw new Exception("Keep the letter in one row above fishing");
+                        }
                         Shot("ReadyBank");
                         return ProofAction.Hold;
                     }

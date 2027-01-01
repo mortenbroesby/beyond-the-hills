@@ -24,6 +24,9 @@ namespace Hills
                 case 4:
                 case 6:
                     var cook=hitLayer.Q<ScreenAction>("Cook") ?? throw new Exception("Cook absent");
+                    if(PhoneField && (cook.key.Item1.xMin-DockLeft!=6 ||
+                        DockLeft+DockWidth-cook.key.Item1.xMax!=6))
+                        throw new Exception("Keep equal side gutters around Cook");
                     var r=cook.worldBound;
                     var point=r.center;
                     foreach(float fraction in new[]{.08f,.5f,.92f})
@@ -46,6 +49,13 @@ namespace Hills
                     if(cue==null || cue.pickingMode!=PickingMode.Ignore || cue.resolvedStyle.opacity<.9f ||
                         held.key.Item1.center!=kitPress.Value || trailPage==TrailPage.Cook)
                         throw new Exception("Expected stationary Cook pressure before release");
+                    if(!held.panel.visualTree.ClassListContains("pointer-focus"))
+                        throw new Exception("Pointer must not draw a second focus outline");
+                    var inset=held.WorldToLocal(cue.worldBound);
+                    float right=held.layout.width-inset.xMax;
+                    if(Mathf.Abs(inset.xMin-4)>1 || Mathf.Abs(right-4)>1 ||
+                        Mathf.Abs(inset.xMin-right)>1)
+                        throw new Exception($"Uneven Cook inset {inset} inside {held.layout}");
                     Shot("Held");
                     break;
                 case 7:
@@ -87,6 +97,16 @@ namespace Hills
                     if(owner.Slots[owner.Selected].Count!=4 || !screen.parent.ClassListContains("still-controls") ||
                         !panelArt.ClassListContains("instant") || movingSlot)
                         throw new Exception("Pack cancellation or motion preference");
+                    var done=hitLayer.Q<ScreenAction>("Done");
+                    done.Focus();
+                    using(var key=KeyDownEvent.GetPooled('x',KeyCode.X,EventModifiers.None))
+                    {
+                        key.target=done;
+                        done.SendEvent(key);
+                    }
+                    if(done.panel.visualTree.ClassListContains("pointer-focus") ||
+                        done.panel.focusController.focusedElement!=done)
+                        throw new Exception("Keyboard should restore the focus outline");
                     Shot("StillPack");
                     break;
             }

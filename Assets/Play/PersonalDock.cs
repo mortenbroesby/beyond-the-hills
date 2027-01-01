@@ -43,10 +43,42 @@ namespace Hills
             t.IsFish ? "Fish" : t.CropPlot!=null ? "Harvest" : t.Patch!=null ? "Pick seeds" :
             "Cut "+t.Tree.Species.ToString().ToLowerInvariant();
 
+        void FieldSubject(float x,float y,MarkArt art,Crop crop)
+        {
+            if(crop!=Crop.None && crop!=Crop.Wheat)
+            {
+                for(int i=0;i<GemMine.Levels;i++)
+                {
+                    if(Town.RootCrop(i)!=crop) continue;
+                    rootDrawers??=Illustration("RootDrawers",t=>rootDrawers=t);
+                    if(rootDrawers)
+                    {
+                        ProduceArt(i,new Rect(x,y+3,40,34));
+                        return;
+                    }
+                    break;
+                }
+                art=MarkArt.Gather;
+            }
+            ActionIcon(x,y,40,art);
+        }
+
         // The hit element is replaced when its subject changes, even for two identical labels.
         bool WorkButton(Rect r,string title,NearbyActionTarget t,bool primary,string result=null)
         {
-            if(t.IsFish && !PhoneField) DockKey(r,MarkArt.Fish,TouchControls ? title : title+"  [F]");
+            if(PhoneField && primary && result!=null)
+            {
+                var art=t.IsFish ? MarkArt.Fish : t.CropPlot!=null ? MarkArt.Wheat :
+                    t.Patch!=null ? MarkArt.Seed : MarkArt.Axe;
+                ActionPlate(r,r.Contains(pointer),true);
+                float left=r.x+54, available=r.width-62;
+                bool fits=Measure(title,18,available).y<=25 && Measure(result,14,available).y<=21;
+                if(fits) FieldSubject(r.x+10,r.center.y-22,art,t.CropPlot?.Crop ?? Crop.None);
+                else { left=r.x+4; available=r.width-8; }
+                Label(left,r.y+3,available,26,title,18,true,Ink,titleFont);
+                Label(left,r.y+27,available,21,result,14,true,Ink);
+            }
+            else if(t.IsFish && !PhoneField) DockKey(r,MarkArt.Fish,TouchControls ? title : title+"  [F]");
             else WorkPlate(r,title,primary,result);
             return ActionAt(r,title,subject:t) && !steering && !pinching && !dragging && stickInput==Vector2.zero;
         }
@@ -165,13 +197,13 @@ namespace Hills
             Label(hit.x,hit.y+(fieldKit ? 45 : 34),hit.width,22,caption,fieldKit ? 15 : 14,true,Ink);
         }
 
-        void SelectionHeading(float x,float y,float width,MarkArt icon,string title,string note)
+        void SelectionHeading(float x,float y,float width,MarkArt icon,string title,string note,Crop crop=Crop.None)
         {
             // Leave room for the curve under the left shoulder of the portrait header.
             float span=Min(width-84,156);
             float left=x+(width-span+62)/2;
             Outline(new Rect(left-58,y+4,46,46),Pine,Brass,23);
-            ActionIcon(left-55,y+7,40,icon);
+            FieldSubject(left-55,y+7,icon,crop);
             Label(left,y,span,25,title,18,true,Gold,titleFont);
             Label(left,y+23,span,32,note,14,true,Cream);
         }
@@ -185,6 +217,7 @@ namespace Hills
             ActionIcon(cx-radius+3,cy-radius+3,size-6,art);
         }
 
+        const float FieldGutter=6;
         bool PhoneField => TouchControls && panel==Panel.Map && MeadowControls;
         string FieldBook => !PhoneField ? "Actions" : town.SoloJourney ? "Overview" : "Ledger";
 
@@ -196,10 +229,9 @@ namespace Hills
             bool Key(int index,MarkArt art,string name)
             {
                 var hit=new Rect(x+5+pitch*index,H-75,pitch-2,62);
-                bool hot=hit.Contains(pointer);
-                ActionPlate(hit,hot,quiet:true);
-                FieldIcon(hit.center.x,hit.y+21,40,art);
-                Label(hit.x,hit.y+39,hit.width,22,name,14,true,hot ? Gold : Cream,titleFont);
+                if(index>0) Box(new Rect(hit.x-1,hit.y+10,1,42),Moss,0);
+                FieldIcon(hit.center.x,hit.y+20,39,art);
+                Label(hit.x,hit.y+39,hit.width,21,name,14,true,Cream,titleFont);
                 return ActionAt(hit,name);
             }
             if(Key(0,MarkArt.Pack,"Pack")) { Open(Panel.Pack); return true; }
@@ -214,11 +246,11 @@ namespace Hills
         }
 
         // Leave movement and work as separate choices, even for an unreachable target.
-        Rect FieldSelection(MarkArt icon,string title,string note,bool landing=false)
+        Rect FieldSelection(MarkArt icon,string title,string note,bool landing=false,Crop crop=Crop.None)
         {
             float x=DockLeft,w=DockWidth,y=H-256;
             HudPanel(x,landing ? y-52 : y,w,landing ? 228 : 176);
-            SelectionHeading(x,y+3,w,icon,title,note);
+            SelectionHeading(x,y+3,w,icon,title,note,crop);
             if(landing && Button(x+6,y-46,w-12,"Harbour",size:16,h:46))
             {
                 ClearWorldChoice();
@@ -331,7 +363,7 @@ namespace Hills
                         (MarkArt.Axe,target.Tree.Species.ToString());
                     if(PhoneField)
                     {
-                        hit=FieldSelection(icon,name,detail ?? result,landing);
+                        hit=FieldSelection(icon,name,detail ?? result,landing,target.CropPlot?.Crop ?? Crop.None);
                         if(!resourceCell.HasValue) return;
                     }
                     else SelectionHeading(x,H-201,width,icon,name,detail ?? result);
