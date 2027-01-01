@@ -1,0 +1,16 @@
+## ADDED Requirements
+
+### Requirement: Prioritise the current task on touch
+The phone field SHALL keep the work command visually distinct from mail and persistent navigation.
+
+#### Scenario: An unread letter during work
+- **WHEN** Signe’s arrival is visible with a nearby action on the phone
+- **THEN** the notification uses at most 70 layout units with separate Later and Today controls, leaving the action and shortcut row available
+
+#### Scenario: Choose work
+- **WHEN** an available nearby task has a result
+- **THEN** the player sees the subject, verb and outcome above the fixed shortcuts and can still open Pack independently
+
+#### Scenario: Choose an item
+- **WHEN** the solo player selects a slot on a phone
+- **THEN** the item state and guidance appear together before the actions and a pending transfer can be cancelled without a change
