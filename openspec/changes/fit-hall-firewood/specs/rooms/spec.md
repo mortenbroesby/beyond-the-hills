@@ -9,3 +9,12 @@ The hall SHALL represent shared timber with outdoor-sized logs in open four-post
 - **WHEN** Runa walks past the hall hearth
 - **THEN** flames rise behind burning timber over coals within stonework and the hearth and stack footprints stay blocked
 - **AND** the central aisle remains open
+
+### Requirement: Closed thresholds
+Runa SHALL cross the closed doorway under a fade through black on Enter and Exit.
+#### Scenario: Explicit return
+- **WHEN** Runa enters from nearby
+- **THEN** the scene fades out, switches to the indoor threshold at black and fades back in
+- **WHEN** Runa exits from anywhere inside
+- **THEN** the same transition returns her to the matching outdoor gate
+- **AND** the hall shows closed leaves and reduced motion skips the transition
