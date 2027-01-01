@@ -577,15 +577,10 @@ namespace Hills
                 Label(dock+4,hintY,hintWidth-8,48,status,15,true,Gold);
             }
             // The panel still shields its full width. Inset the row, including its press rim.
-            if(PhoneField)
-            {
-                dock+=FieldGutter;
-                span-=2*FieldGutter;
-            }
+            var service=PhoneField ? FieldRow(dock,y,span) : new Rect(dock,y+8,span,54);
             if(primary=="Cook")
             {
-                bool framed=fieldKit || PhoneField;
-                var hit=new Rect(framed ? dock : DockLeft,y+8,framed ? span : DockWidth,54);
+                var hit=fieldKit || PhoneField ? service : new Rect(DockLeft,y+8,DockWidth,54);
                 bool ready=town.CanArrangePack;
                 ActionPlate(hit,ready && hit.Contains(pointer),quiet:true);
                 string caption=hit.width<220 ? primary : place+"  ·  "+primary;
@@ -604,8 +599,8 @@ namespace Hills
                 "Meet the growers" or "Meet the scribe" or "Visit cabin" or "Lantern Inn"=>MarkArt.Door, "Walk to camp"=>CampMark,
                 "Meet the Netters"=>MarkArt.Fish,
                 "Inspect span" or "Inspect pass" or "Read carving" or "Inspect herbs"=>MarkArt.Compass, _=>null };
-            if(!NearbyAction(dock,y+8,span,place,primary,primary,enabled:town.CanArrangePack,
-                mark:symbol,speaker:primary=="Talk to Signe" ? "Signe" : null)) return;
+            if(!NearbyAction(service.x,service.y,service.width,place,primary,primary,enabled:town.CanArrangePack,
+                rowHeight:service.height,mark:symbol,speaker:primary=="Talk to Signe" ? "Signe" : null)) return;
             skyMenu=false;
             switch(primary)
             {

@@ -75,8 +75,8 @@ namespace Hills
                 bool fits=Measure(title,18,available).y<=25 && Measure(result,14,available).y<=21;
                 if(fits) FieldSubject(r.x+10,r.center.y-22,art,t.CropPlot?.Crop ?? Crop.None);
                 else { left=r.x+4; available=r.width-8; }
-                Label(left,r.y+3,available,26,title,18,true,Ink,titleFont);
-                Label(left,r.y+27,available,21,result,14,true,Ink);
+                Label(left,r.y+5,available,26,title,18,true,Ink,titleFont);
+                Label(left,r.y+29,available,21,result,14,true,Ink);
             }
             else if(t.IsFish && !PhoneField) DockKey(r,MarkArt.Fish,TouchControls ? title : title+"  [F]");
             else WorkPlate(r,title,primary,result);
@@ -217,7 +217,13 @@ namespace Hills
             ActionIcon(cx-radius+3,cy-radius+3,size-6,art);
         }
 
-        const float FieldGutter=6;
+        // Expand a visible face to include the satin artwork's clear edges and lower shadow.
+        static Rect SatinTarget(float x,float y,float width,float height) =>
+            new Rect(x-2,y-1,width+4,height+5);
+
+        static Rect FieldRow(float x,float y,float width,float height=70) =>
+            SatinTarget(x+8,y+8,width-16,height-16);
+
         bool PhoneField => TouchControls && panel==Panel.Map && MeadowControls;
         string FieldBook => !PhoneField ? "Actions" : town.SoloJourney ? "Overview" : "Ledger";
 
@@ -230,8 +236,8 @@ namespace Hills
             {
                 var hit=new Rect(x+5+pitch*index,H-75,pitch-2,62);
                 if(index>0) Box(new Rect(hit.x-1,hit.y+10,1,42),Moss,0);
-                FieldIcon(hit.center.x,hit.y+20,39,art);
-                Label(hit.x,hit.y+39,hit.width,21,name,14,true,Cream,titleFont);
+                FieldIcon(hit.center.x,hit.y+22,39,art);
+                Label(hit.x,hit.y+41,hit.width,21,name,14,true,Cream,titleFont);
                 return ActionAt(hit,name);
             }
             if(Key(0,MarkArt.Pack,"Pack")) { Open(Panel.Pack); return true; }
@@ -251,7 +257,7 @@ namespace Hills
             float x=DockLeft,w=DockWidth,y=H-256;
             HudPanel(x,landing ? y-52 : y,w,landing ? 228 : 176);
             SelectionHeading(x,y+3,w,icon,title,note,crop);
-            if(landing && Button(x+6,y-46,w-12,"Harbour",size:16,h:46))
+            if(landing && Button(x+6,y-45,w-12,"Harbour",size:16,h:46))
             {
                 ClearWorldChoice();
                 OpenHarbour();
@@ -262,7 +268,7 @@ namespace Hills
                 Notice(town.MoveTo(cell.x,cell.y));
             }
             if(Button(x+w/2+2,y+61,w/2-8,"Cancel",size:15,h:48)) ClearWorldChoice();
-            return new Rect(x+6,y+114,w-12,56);
+            return SatinTarget(x+8,y+113,w-16,55);
         }
 
         bool DockCommands(out Rect hit)
@@ -392,7 +398,7 @@ namespace Hills
                     HudPanel(x+inset,top-activityHeight,width-inset,activityHeight);
                     if(!string.IsNullOrEmpty(detail))
                         Label(x+inset+5,top-activityHeight,width-inset-10,44,detail,14,true,Gold);
-                    hit=new Rect(x+inset+6,top-63,width-inset-12,56);
+                    hit=FieldRow(x+inset,top-70,width-inset);
                     if(crowd && choosingTarget) ChooseWork(x,top-activityHeight,width);
                 }
             }

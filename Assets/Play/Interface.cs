@@ -252,6 +252,9 @@ namespace Hills
 
         void Card(float x,float y,float w,float h) => HudPanel(x,y,w,h);
 
+        bool Button(Rect hit,string s,bool active=false,bool enabled=true,int size=18) =>
+            Button(hit.x,hit.y,hit.width,s,active,enabled,size,hit.height);
+
         bool Button(float x,float y,float w,string s,bool active=false,bool enabled=true,int size=18,float h=44,bool destructive=false)
         {
             var r=new Rect(x,y,w,h);
