@@ -81,7 +81,7 @@ namespace Hills
         }
 
         static (Color floor,Color trim) RoomColours(RoomVisit room) =>
-            room.House.IsHome ? HomeColours(room) : VillageHall(room) ? (Dye(0xc89359),Red) :
+            room.House.IsHome ? HomeColours(room) : VillageHall(room) ? (Dye(0xb96636),Red) :
             (Dye(0xae764b),room.House.Kind==Kind.Windmill ? Dye(0xa37741) : ServicePaint(room.House.Kind));
 
         internal Mesh RoomStation(RoomVisit room)
