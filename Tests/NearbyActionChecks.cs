@@ -79,7 +79,7 @@ static class NearbyActionChecks
         w.X=bank.X; w.Z=bank.Z;
         var choices=new List<NearbyActionTarget>();
         t.NearbyActions(choices);
-        Check(choices.Single(c=>c.IsFish)==t.PreviewBank(bank.X,bank.Z),"One local bank along a shoreline");
+        Check(!choices.Any(c=>c.IsFish),"Standing on a bank does not suggest fishing");
         int waterX=bank.X+1;
         Check(t.Water(waterX,bank.Z) && t.BankByWater(waterX,bank.Z)==t.PreviewBank(bank.X,bank.Z) &&
             t.BankByWater(waterX,bank.Z,(x,z)=>false)==null,"Water previews only a visible legal bank");
@@ -90,8 +90,9 @@ static class NearbyActionChecks
         Check(t.SetFocus(ResidentFocus.Fish) && t.StartNearbyAction(selected,true)!="" && t.Independent,
             "An automatic focus takes precedence");
         t.Hold();
-        Check(t.StartNearbyAction(selected,false)=="" && t.PersonalCast && t.StopFishing(),
-            "One local press casts then permits cancellation");
+        Check(t.StartNearbyAction(selected,false)!="" && !t.PersonalCast,"No implicit bank press");
+        Check(t.StartNearbyAction(selected,true)=="" && t.PersonalCast && t.StopFishing(),
+            "An explicit bank press casts then permits cancellation");
         w.X-=15;
         Check(!t.PreviewBank(bank.X,bank.Z).Ready && !t.FishFromShore(bank.X,bank.Z),"Keep the shore range");
         w.X=bank.X;
