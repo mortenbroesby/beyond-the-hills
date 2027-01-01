@@ -16,3 +16,8 @@
 - [x] 5. Warm the hall boards and compare matching daylight and night views in the packaged player.
 
 Mac Proof player, 1 January 2027. The `chest-scale` scenario passed at 390×844, 844×390 and 1280×720. Inspected four bearings and a 32° turn. Compared [day before](../../../captures/HallFir/Council.jpg) and [day after](../../../captures/HallFloor/Council.png), [night before](../../../captures/HallFir/StockedHall.jpg) and [night after](../../../captures/HallFloor/StockedHall.png). Checked [close grain](../../../captures/HallFloor/Hearth.png) and the [portrait entry](../../../captures/HallFloor/Resting.png). Only the hall boards and their night tint changed. No physical phone or WebGL run.
+
+## Fireplace and rack detailing
+- [ ] 6. Fit the oak sheets, retain stock and check empty, first and full views.
+- [ ] 7. Replace the hall flame plane with moving geometry, light and embers. Verify motion, cutaway and reduced motion.
+- [ ] 8. Check packaged views in both orientations, replay coverage and review.

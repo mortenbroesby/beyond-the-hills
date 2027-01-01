@@ -6,3 +6,6 @@ The home and windmill models have open wall apertures. Fill them with timber lea
 
 ## Hall floor
 Use richer chestnut boards, warm bevels and lengthwise grain at close range. Preserve the runner, window light, hearth and visible difference between day and night. Compare matched player angles with the previous hall. No geometry, fire, rack, UI or gameplay changes.
+
+## Hearth depth and rack bases
+Model separate rising tongues at different depths inside the hearth and a few small sparks, sharing one mesh and a presentation-time shader. Vary their motion and warm light on nearby boards. Keep the existing animation clock so reduced motion holds the fire still. Keep the other fires unchanged. Put a thin oak sheet under each stack inside its existing floor reservation and lift the wood and stakes together. Check empty, partial and full rack views and compare moving flame silhouettes through a camera turn.
