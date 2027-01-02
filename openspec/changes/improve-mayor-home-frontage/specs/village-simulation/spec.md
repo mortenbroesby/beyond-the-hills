@@ -25,3 +25,7 @@ The mayor SHALL consider a second bakery for a large growing village short of fo
 - **WHEN** a village growing to 32 has at least 24 residents, spare beds, flour, one working bakery, insufficient stored supper for the target and an affordable legal yard
 - **THEN** the mayor may order a second bakery through normal construction without bypassing admission or paused orders
 - **AND** the seed 7 growth replay reaches 32 residents and recovers from interrupted baking
+
+#### Scenario: Player-led comparison
+- **WHEN** a player builds and prioritizes bread for the final arrivals
+- **THEN** the manual replay reaches 32 by day 40 using ordinary production and passes the same shortage and recovery checks
