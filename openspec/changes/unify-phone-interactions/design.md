@@ -13,3 +13,9 @@ Never infer understanding from captures. Reduced cell size must not introduce un
 ## Owner choice · 2 January 2027
 
 B, five columns with four on smaller screens. At the regular touch scale, fit five rows of 56-unit cells and five-unit gaps in the 300-unit viewport. Leave four larger columns where five rows cannot fit or the scaled cells would be smaller than 50 pixels. Keep desktop shortcut numbers. Derive drawing and gesture positions from the same geometry. For solo touch, keep the neutral Done near the thumb, remove the redundant top close, preserve Smith and disable both while choosing a move destination. Keep the equipped underline distinct from selection.
+
+## Hierarchy and motion review
+
+The packaged mill offers two gold destinations even when the story asks for Signe. At the start give the requested visit priority. During repair prefer the missing supply. Keep optional trips and transfers secondary. In a neighbour visit give a nearby first greeting priority over suggesting a walk. Keep every available action in place. Use the existing disabled label ink for inactive field captions. Apply the same neutral Done and single touch exit after founding as in the solo Pack. Preserve the desktop close key, current touch targets, Smith, crafting and storage routes.
+
+Trial press compression, context entry, item travel and completion light in the browser study. Keep the existing in-game pressure inset, selection fade and reduced-motion behaviour pending review of the trial. A static receipt must carry the same information. Check all 24 occupied cells in the packaged player. No gameplay or artwork changes to the opening.

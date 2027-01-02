@@ -33,3 +33,7 @@ The [ten-area review](../../../interface-review.md) links player captures and re
 Unity ProofMac passed 13 Guide checks with simulated phone insets. Ran mine-header at all four sizes, gem-mine, dock and touch-kit in both regular phone orientations, red-door in portrait and phone at 390 and 1280. Reviewed Guide and its return path. No hardware phone or WebGL acceptance implied.
 
 Layout B passed ProofMac with simulated insets. Ran kit-ui at 320×568, 390×844, 844×390 and 1280×720. Ran touch-kit in both regular phone orientations and on desktop, storage-ui and smith-order at 390, recovery at 1280. Verified all 24 positions without scrolling in regular portrait, last-slot gestures, split and rejoin, cancel, Smith and return, keyboard focus, reduced motion and same-build recovery with foreign-build rejection. See [visual guide](../../../art-direction.md). A full 24-item player check remains for integrated replay.
+
+## Follow-up checks
+- [ ] 4.3 Verify the mill and neighbour each have a single lead choice. Check the founded Pack and disabled captions.
+- [ ] 5.3 Verify repeated collection and interruption in both motion settings.
