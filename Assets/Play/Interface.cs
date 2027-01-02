@@ -252,6 +252,8 @@ namespace Hills
 
         void Card(float x,float y,float w,float h) => HudPanel(x,y,w,h);
 
+        static readonly Color InactiveText=new Color32(171,190,201,255);
+
         bool Button(Rect hit,string s,bool active=false,bool enabled=true,int size=18) =>
             Button(hit.x,hit.y,hit.width,s,active,enabled,size,hit.height);
 
@@ -265,7 +267,7 @@ namespace Hills
             if(!enabled) Outline(new Rect(x+2,y+1,w-4,h-5),Ink,new Color32(68,91,109,255),Min(10,h/2));
             else if(destructive) Box(new Rect(x+2,y+1,w-4,h-5),Warning,Min(10,h/2));
             else ActionPlate(r,hot,primary);
-            Color text=!enabled ? new Color32(171,190,201,255) : primary ? Ink : hot ? Gold : Cream;
+            Color text=!enabled ? InactiveText : primary ? Ink : hot ? Gold : Cream;
             Label(x,y,w,h-3,s,size,true,text);
             return clicked;
         }

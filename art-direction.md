@@ -1,5 +1,7 @@
 # Beyond the Hills · Nordic art direction
 
+**One lead choice · 2 January 2027.** At [Nils’s mill](captures/MeadowControls/Mill.png), highlight the next story destination. With a [neighbour](captures/MeadowControls/Greeting.png), lead with the first greeting before an invitation. On a [full phone Pack](captures/MeadowControls/FullPack.png) underline the active page and leave gold for a valid transfer. Check [hall confirmation](captures/MeadowControls/HallTransfer.png) separately. Keep the pressure cue and keyboard focus distinct.
+
 **Pack layout B · 2 January 2027.** The owner selected [five columns](captures/MeadowControls/Pack.png) with [four on smaller screens](captures/MeadowControls/SmallPack.png). Retain the teal equipment mark when selecting a [stack](captures/MeadowControls/Stack.png) or the [last slot](captures/MeadowControls/LastSlot.png). Keep Done near the thumb in the solo phone Pack. Compare the [previous layout](captures/MeadowControls/BeforePack.png).
 
 **Opening and field actions · 2 January 2027.** Preserve the [opening](captures/MeadowControls/Title.png) with its champagne Play or Continue key, shaded navy choices and original press motion. In the field, put the verb first. Place the [location](captures/MeadowControls/Rest.png) or [result](captures/MeadowControls/ReadyCrop.png) below it. Use lit gold for a ready action and enamel behind the painted shortcuts. Keep the subject in the heading when it is already visible there, as at the [river](captures/MeadowControls/ReadyBank.png).

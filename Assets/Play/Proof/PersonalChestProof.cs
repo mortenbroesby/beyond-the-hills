@@ -1,6 +1,7 @@
 #if VALLEY_PROOF
 using System;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
@@ -101,6 +102,27 @@ namespace Hills
                     if(town.Workers[0].Room(Good.Log)!=0 || town.Available(Good.Log)!=3)
                         throw new Exception("Full pack");
                     Shot("Full");
+                    break;
+                case 12:
+                    if(narrow) GuestAction("Pack");
+                    RefreshScreen();
+                    if(town.Workers[0].Packed!=Town.PackSize || hitLayer.Q<ScreenAction>("Done")==null ||
+                        TouchControls && hitLayer.Q<ScreenAction>(className:"dismiss")!=null)
+                        throw new Exception("Full Pack and touch exit");
+                    if(TouchControls && narrow) CheckLeadChoice("Give 10");
+                    Shot("FullPack");
+                    break;
+                case 13:
+                    if(narrow)
+                    {
+                        GuestAction("Hall stores");
+                        GuestAction("Pack");
+                        if(town.Available(Good.Log)!=3 || town.Workers[0].Count(Good.Log)!=10)
+                            throw new Exception("Switching tabs transferred goods");
+                    }
+                    GuestAction("Done");
+                    if(panel!=Panel.Map || town.Workers[0].Packed!=Town.PackSize)
+                        throw new Exception("Leave a full Pack without losing goods");
                     break;
             }
             return ProofAction.Hold;
