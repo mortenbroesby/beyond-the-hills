@@ -9,3 +9,7 @@ Decisions 04, 08 and 26–29. Extend the existing shared shortcuts and field com
 
 ## Risks
 Never infer understanding from captures. Reduced cell size must not introduce unreachable slots. Keep trial interactions local. Verify actual player routes separately on narrow, wide and desktop layouts.
+
+## Owner choice · 2 January 2027
+
+B, five columns with four on smaller screens. At the regular touch scale, fit five rows of 56-unit cells and five-unit gaps in the 300-unit viewport. Leave four larger columns where five rows cannot fit or the scaled cells would be smaller than 50 pixels. Keep desktop shortcut numbers. Derive drawing and gesture positions from the same geometry. For solo touch, keep the neutral Done near the thumb, remove the redundant top close, preserve Smith and disable both while choosing a move destination. Keep the equipped underline distinct from selection.

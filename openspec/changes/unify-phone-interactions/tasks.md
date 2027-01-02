@@ -1,7 +1,7 @@
 ## 1. Audit and trial
 - [ ] 1.1 Audit ten areas using player captures and handlers.
 - [ ] 1.2 Compare two interactive alternatives and current controls. Verify navigation, feedback and reset.
-- [ ] 1.3 Record visual selection and constraints.
+- [x] 1.3 Record visual selection and constraints.
 
 ## 2. Shared controls
 - [ ] 2.1 Clarify mine guidance and verify destinations and return.
