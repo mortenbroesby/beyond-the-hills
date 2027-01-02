@@ -45,7 +45,7 @@ static class SettlementChecks
         Check(t.Place(Kind.Woodcutter,0,6,1) && t.Sites[^1].Facing==1,"Keep manual rotation");
     }
 
-    static void CheckNeighbourhoods()
+    internal static void CheckNeighbourhoods()
     {
         var t=Town.NewSettlement(7,Valley.Meadow,Difficulty.Easy);
         t.Trees.Clear();
@@ -73,6 +73,13 @@ static class SettlementChecks
         Check(t.BuildRoad(-7,8,-5,8) &&
             planner.FindYard(Kind.Cottage,6,t.Sites,Options,neighbourhood:t.NeighbourhoodCost)==(-6,6),
             "Use the existing street");
+        Check(t.StewardFacing(Kind.Cottage,-6,6)==0 &&
+            BreadRouteChecks.Copy(t).StewardFacing(Kind.Cottage,-6,6)==0,"Keep the street entrance after restore");
+        // The extra column of a south-facing cottage now covers the corner of a second lane.
+        Check(t.BuildRoad(-8,5,-7,5) && !t.CanPlace(Kind.Cottage,-6,6,0) &&
+            t.StewardFacing(Kind.Cottage,-6,6)>0,"Another rotation still fits");
+        Check(t.NeighbourhoodCost(Kind.Cottage,-6,6)==t.NeighbourhoodCost(Kind.Cottage,6,6),
+            "A street behind a blocked cottage entrance earns no preference");
     }
 
     // No Town or running clock is needed to challenge the decision rules.
