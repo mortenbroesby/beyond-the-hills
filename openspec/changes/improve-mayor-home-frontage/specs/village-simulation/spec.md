@@ -17,3 +17,11 @@ The simulation SHALL exercise ordinary delegated expansion from inhabited River 
 #### Scenario: Occupied Runa
 - **WHEN** a Normal village grows under its mayor with Runa occupied and a checkpoint during expansion
 - **THEN** it completes the starter frame and reaches 32 beds using ordinary supplies, with valid housing, served suppers and repeatable recovery
+
+### Requirement: Feed planned housing
+The mayor SHALL consider a second bakery for a large growing village short of food for its target.
+
+#### Scenario: Spare beds and flour
+- **WHEN** a village growing to 32 has at least 24 residents, spare beds, flour, one working bakery, insufficient stored supper for the target and an affordable legal yard
+- **THEN** the mayor may order a second bakery through normal construction without bypassing admission or paused orders
+- **AND** the seed 7 growth replay reaches 32 residents and recovers from interrupted baking
