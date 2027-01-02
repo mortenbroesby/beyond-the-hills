@@ -26,7 +26,7 @@
 
 ## 7. Acceptance
 - [ ] 7.1 Reconcile A–J of #717 on integrated main and record remaining platform limits.
-
+- [ ] 7.2 Exercise the four home inspectors and demolition cancellation with valid proof placements.
 ## Evidence
 The [ten-area review](../../../interface-review.md) links player captures and records owner choice B. The isolated browser study passed selection, invalid split, cancel, split, move to slot 24, Smith, Back, shortcuts and reset in Chromium at 320×568, 390×844, 844×390 and 1280×720. The current view is a static baseline.
 

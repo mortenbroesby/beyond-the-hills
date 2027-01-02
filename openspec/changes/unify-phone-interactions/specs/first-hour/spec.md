@@ -44,3 +44,7 @@ The game SHALL keep Pack in a stable slot and describe the nearby action and nav
 - **WHEN** a player views a full stack on the phone Pack page next to My chest and Hall stores
 - **THEN** the current page is marked independently from the gold transfer action
 - **AND** choosing another page leaves the selected stack and village stock unchanged
+
+#### Scenario: Cancel demolition in the building inspector
+- **WHEN** a player opens removal for a furnished home and goes back
+- **THEN** the same home remains in the village and its orders are still accessible
