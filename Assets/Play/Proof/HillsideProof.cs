@@ -144,7 +144,8 @@ namespace Hills
                 StartValley(null,village);
                 SeedStudy(Study.Sawing);
                 SeedStudy(Study.Joinery);
-                if(!town.Place(kind,-5,0) || !town.Place(Kind.Carpenter,0,-6))
+                int homeX=kind==Kind.Longhouse ? -6 : -5;
+                if(!town.Place(kind,homeX,0) || !town.Place(Kind.Carpenter,0,-6))
                     throw new Exception("Place "+kind+" and carpenter");
                 nature=true;
                 reduced=false;

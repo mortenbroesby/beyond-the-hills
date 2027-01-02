@@ -26,7 +26,7 @@
 
 ## 7. Acceptance
 - [ ] 7.1 Reconcile A–J of #717 on integrated main and record remaining platform limits.
-- [ ] 7.2 Exercise the four home inspectors and demolition cancellation with valid proof placements.
+- [x] 7.2 Exercise the four home inspectors and demolition cancellation with valid proof placements.
 ## Evidence
 The [ten-area review](../../../interface-review.md) links player captures and records owner choice B. The isolated browser study passed selection, invalid split, cancel, split, move to slot 24, Smith, Back, shortcuts and reset in Chromium at 320×568, 390×844, 844×390 and 1280×720. The current view is a static baseline.
 
@@ -46,3 +46,7 @@ The follow-up on d6a8e0b8 ran 13 packaged checks covering building-taps, friends
 Reviewed the clock and notice regions with a pending letter, role switch, hints, chapter tabs, settlement reports and mine menus. Compared SkyDawn, SkyNoon, SkySunset and SkyNight from daylight, mine arrival and held Cook. The joystick remained anchored at the lower left through dock rest, drag and release before and after founding in portrait and short landscape. The shared Cook proof checks stationary bounds, keyboard focus and reduced motion. The phone fixture rejects stale work presses. The colour pair checks and remaining label questions are in the [review](../../../interface-review.md).
 
 The isolated motion trial passed Chromium at 390×844, 320×568 and 844×390. Verified initial reduced motion, toggling, leaving and re-entering range, rapid collection, a count of 20 and a disabled full stack. Selection feedback is in the Pack trial. Extra motion remains outside production.
+
+## Demolition verification
+
+The bacc6665 gameplay tree passed 28 runs. The additional home-fittings fixture failed at the original seed 9 longhouse position, reproduced with the b2b9a45d simulation. The one-tile proof-only repair passed home-fittings at 390×844, including [confirmation](../../../captures/MeadowControls/Demolish.png) and Back for the longhouse, loft house, cottage and family cottage. Replayed adventure-ui for the [protected hall](../../../captures/MeadowControls/ProtectedHall.png), interface-motion for reduced motion, and dialogs for the inspector command, stale target, Back and recovery. No placement rules changed.
