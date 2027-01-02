@@ -21,3 +21,7 @@ The packaged mill offers two gold destinations even when the story asks for Sign
 Trial press compression, context entry, item travel and completion light in the browser study. Keep the existing in-game pressure inset, selection fade and reduced-motion behaviour pending review of the trial. A static receipt must carry the same information. Check all 24 occupied cells in the packaged player. No gameplay or artwork changes to the opening.
 
 The full Pack capture exposed a second competing gold surface on the active tab. Mark the current phone inventory page with an underline. Retain the tab hit bounds and reserve filled gold for a valid command.
+
+## Demolition replay setup
+
+The home-fittings replay failed before showing the inspector. A standalone simulation probe at the pre-epic b2b9a45d rejected the longhouse at (−5, 0) and accepted (−6, 0) for all four house types. Keep the existing locations for smaller homes and use the adjacent valid longhouse location. Change only the proof setup. Retain the constructor, furniture, inspector, confirmation, cancellation and save assertions.
