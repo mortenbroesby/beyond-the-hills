@@ -218,6 +218,8 @@ Compare [both cottages at four bearings](captures/Architecture/README.md) with t
 
 Use the outside silhouette as a guide to usable floor space. A broad barn should give Runa more walking room than a forager’s hut. The table or machinery occupies three squares across and two deep. Leave a route behind it. The near walls and everything attached to them cut away together as they turn toward the camera. Keep public chests blue and private chests red so they remain distinct from the scenery.
 
+The [building layout](Assets/Simulation/BuildingLayout.cs) distinguishes the outdoor plot from the room grid. The hall reserves a 5×6 plot, including its front lane. The turf cottage uses 2×3, the family cottage 3×4 and the longhouse 5×3. Check all four rotations with [the building rules](Tests/BuildingRuleChecks.cs).
+
 | Floor | Mac player captures | Identifying details |
 | --- | --- | --- |
 | 7×7 | [Forager](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Interiors/Forager.png) | Herbs and mortar |
@@ -227,14 +229,13 @@ Use the outside silhouette as a guide to usable floor space. A broad barn should
 | 11×9 | [Carpenter](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Interiors/Carpenter.png) | Joiner’s vise |
 | 11×9 | [Bakery](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Interiors/Bakery.png) · [School](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Interiors/School.png) · [Trading post](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Interiors/Post.png) | Oven and mixing bowl, chalkboard and desk, striped awning and counter |
 | 15×13 | [Warehouse](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Architecture/Industry/Landscape/Stores.png) | Winch and six shared chests |
-| 11×9 | [Blacksmith](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Interiors/Blacksmith.png) | Hearth and anvil |
 | 13×9 | [Family cottage](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Architecture/Landscape/FamilyRoom.png) | Four beds beside a central aisle |
 | 13×9 | [Farm](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Interiors/Farm.png) · [Tavern](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Interiors/Tavern.png) | Barrow and sheaf, counter and stools |
 | 11×9 | [Loft house](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Architecture/Portrait/Level1.png) | Three floors with their own chests and two beds each |
 | 19×9 | [Longhouse](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Architecture/Landscape/VerandaRoom.png) | Six beds and three veranda mats |
-| 13×11 | [Hall](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Interiors/Hall.png) | Survey table, village colours and two aisles of stores |
+| 17×16 | [Hall](captures/HallFir/Council.jpg) | Six blue chests, a hearth and a clear aisle between the timber racks |
 
-Keep the [sawmill](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Sawmill/Loading.png), woodcutter, hauling post, quarry, forester’s lodge and fishery outdoors. Keep delivered logs and boards visible in the yard. Inside the bakery and windmill use a high receiving board and lower collection shelf.
+Keep the [sawmill](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Sawmill/Loading.png), woodcutter, hauling post, quarry, blacksmith, forester’s lodge and fishery outdoors. Keep delivered logs and boards visible in the yard. Inside the bakery and windmill use a high receiving board and lower collection shelf.
 
 At a [cooking stop](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Hearth/CookingStop.png) or shelter, keep the red and amber coals visible between the logs. Let low flames curl slowly over them and a few sparks fade inside the ring. At [night](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Hearth/Night.png) warm the inward faces of the stones and the nearest grass. The [motion comparison](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Hearth/Comparison.mp4) shows the former fire on the left and the current one on the right. Confine workshop flames to the opening.
 
