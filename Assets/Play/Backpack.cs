@@ -150,13 +150,16 @@ namespace Hills
 
         float packOffset;
         float PackExtra => Min(124,Max(0,H-550));
-        const int PackColumns=4;
-        const float PackPitch=76;
+        // Five rows fit exactly at full height. Keep the larger slots when space is tight.
+        bool CompactPack => TouchControls && PackExtra>=124 && 56*scale>=50;
+        int PackColumns => CompactPack ? 5 : 4;
+        float PackPitch => CompactPack ? 61 : 76;
+        float PackCell => CompactPack ? 56 : 70;
 
         // The last 50 units stay clear for the panel's own close control.
-        void FieldHeading(float x,float y,float width,Vista scene,string title,string detail)
+        void FieldHeading(float x,float y,float width,Vista scene,string title,string detail,bool close=true)
         {
-            float span=width-50;
+            float span=close ? width-50 : width;
             Panorama(scene,new Rect(x,y,span,46));
             float centre=x+span/2;
             Box(new Rect(centre-92,y,184,46),Binding,14);
@@ -166,7 +169,7 @@ namespace Hills
 
         void PackHeading(Worker w,float x,float y,float width)
         {
-            FieldHeading(x,y,width,Vista.Meadow,w.Name+"’s pack",$"{w.Packed} of {Town.PackSize} slots");
+            FieldHeading(x,y,width,Vista.Meadow,w.Name+"’s pack",$"{w.Packed} of {Town.PackSize} slots",!town.SoloJourney || !TouchControls);
             ActionIcon(x+3,y,46,MarkArt.Pack);
         }
 
@@ -179,7 +182,7 @@ namespace Hills
                 float left=(W-344)/2,packTop=(H-492-PackExtra)/2;
                 PanelSurface(new Rect(left,packTop,344,492+PackExtra));
                 PackHeading(w,left,packTop,344);
-                if(Dismiss(new Rect(left+292,packTop+3,46,46))) { ReturnToWalk(); return; }
+                if(!TouchControls && Dismiss(new Rect(left+292,packTop+3,46,46))) { ReturnToWalk(); return; }
                 void Supply(int column,MarkArt art,string value)
                 {
                     float start=left+8+column*110;
@@ -193,8 +196,9 @@ namespace Hills
                 PackGrid(w,left+10,packTop+99);
                 Rect Footer(float offset) => TouchControls ? SatinTarget(left+offset,packTop+426+PackExtra,158,53) :
                     new Rect(left+offset,packTop+434+PackExtra,158,44);
-                if(Button(Footer(10),SmithButton,town.SmithReady)) ShowSmith();
-                if(Button(Footer(176),"Done",true)) ReturnToWalk();
+                bool canLeave=!TouchControls || !movingSlot;
+                if(Button(Footer(10),SmithButton,town.SmithReady,canLeave)) ShowSmith();
+                if(Button(Footer(176),"Done",!TouchControls,canLeave)) ReturnToWalk();
                 return;
             }
             float width=narrow ? 344 : 650;
@@ -259,7 +263,7 @@ namespace Hills
             {
                 var p=point-listArea.position+Vector2.up*packOffset;
                 int col=FloorToInt(p.x/PackPitch);
-                if(col>=PackColumns || p.x%PackPitch>=70 || p.y%PackPitch>=70) return -1;
+                if(col>=PackColumns || p.x%PackPitch>=PackCell || p.y%PackPitch>=PackCell) return -1;
                 return FloorToInt(p.y/PackPitch)*PackColumns+col;
             }
             int i=Slot(gesture.mousePosition);
@@ -268,17 +272,18 @@ namespace Hills
 
         void PackGrid(Worker w,float x,float y)
         {
-            var area=new Rect(x,y,324,176+PackExtra);
-            float limit=CeilToInt((float)Town.PackSize/PackColumns)*PackPitch-area.height;
-            if(packOffset<0) packOffset=w.Selected/PackColumns*PackPitch+70-area.height;
+            var area=new Rect(x+(CompactPack ? 12 : 0),y,CompactPack ? 300 : 324,176+PackExtra);
+            int lastRow=(Town.PackSize-1)/PackColumns;
+            float limit=Max(0,lastRow*PackPitch+PackCell-area.height);
+            if(packOffset<0) packOffset=w.Selected/PackColumns*PackPitch+PackCell-area.height;
             packOffset=Clamp(packOffset,0,limit);
             BeginList(area,limit);
             for(int i=0;i<Town.PackSize;i++)
             {
-                var r=new Rect(i%PackColumns*PackPitch,i/PackColumns*PackPitch-packOffset,70,70);
+                var r=new Rect(i%PackColumns*PackPitch,i/PackColumns*PackPitch-packOffset,PackCell,PackCell);
                 if(r.yMax<=0 || r.y>=area.height) continue;
                 DrawSlot(w.Slots[i],i,r,i==w.Selected,i==w.Equipped,true,false);
-                var visible=new Rect(x+r.x,y+Max(0,r.y),70,Min(area.height,r.yMax)-Max(0,r.y));
+                var visible=new Rect(area.x+r.x,y+Max(0,r.y),PackCell,Min(area.height,r.yMax)-Max(0,r.y));
                 if(ActionAt(visible,"Slot "+SlotNumber(i+1))) PickPackSlot(w,i);
                 hitLayer[actionIndex-1].pickingMode=UnityEngine.UIElements.PickingMode.Ignore;
             }

@@ -81,7 +81,7 @@ namespace Hills
                     Box(new Rect(r.xMax-20,r.y+2,18,18),Ink,5);
                     Label(r.xMax-20,r.y+1,18,18,item.Copper ? "Cu" : "Fe",13,true,Gold);
                 }
-                if(equipped) Box(new Rect(r.x+8,r.yMax-8,r.width-16,4),Gold,2);
+                if(equipped) Box(new Rect(r.x+8,r.yMax-8,r.width-16,4),TouchControls && panel==Panel.Pack ? new Color32(116,233,207,255) : Gold,2);
             }
             else if(!item.Empty)
             {

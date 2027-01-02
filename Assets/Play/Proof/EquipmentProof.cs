@@ -81,12 +81,16 @@ namespace Hills
                     break;
                 case 10: Shot("Pack"); break;
                 case 11:
-                    var closeKey=hitLayer.Q<ScreenAction>(className:"dismiss") ?? throw new Exception("Pack close key");
-                    var closeRim=closeKey.Q(className:"press-inset") ?? throw new Exception("Pack close feedback");
-                    var rimBounds=closeKey.WorldToLocal(closeRim.worldBound);
-                    if(Vector2.Distance(rimBounds.center,closeKey.layout.size/2)>1.5f ||
-                        Mathf.Abs(rimBounds.width-30)>1 || Mathf.Abs(rimBounds.height-30)>1)
-                        throw new Exception("Centre the circular press cue inside Pack close");
+                    var closeKey=hitLayer.Q<ScreenAction>(className:"dismiss");
+                    if((closeKey!=null)==TouchControls) throw new Exception("Solo phone Pack needs one exit");
+                    if(!TouchControls)
+                    {
+                        var closeRim=closeKey.Q(className:"press-inset") ?? throw new Exception("Pack close feedback");
+                        var rimBounds=closeKey.WorldToLocal(closeRim.worldBound);
+                        if(Vector2.Distance(rimBounds.center,closeKey.layout.size/2)>1.5f ||
+                            Mathf.Abs(rimBounds.width-30)>1 || Mathf.Abs(rimBounds.height-30)>1)
+                            throw new Exception("Centre the circular press cue inside Pack close");
+                    }
                     bool hasKey=false,hasCount=false;
                     if(!panelArt.ClassListContains("pack-arrival") || viewport.parent!=panelArt ||
                         hitLayer.Q<ScreenAction>("Split")!=null || hitLayer.Q<ScreenAction>("Move")==null)
@@ -108,6 +112,8 @@ namespace Hills
                     break;
                 case 12:
                     GuestAction("Split");
+                    if(TouchControls && (hitLayer.Q<ScreenAction>("Done")!=null || hitLayer.Q<ScreenAction>("Smith")!=null))
+                        throw new Exception("Finish or cancel a split before leaving");
                     GuestAction("Cancel");
                     reduced=true;
                     RefreshScreen();
@@ -160,7 +166,12 @@ namespace Hills
                     Open(Panel.Pack);
                     break;
                 case 6:
-                    if(listOwner!=Panel.Pack || listLimit<=0 || viewport.panel.Pick(viewport.worldBound.center)!=viewport)
+                    if(InsetFixture && Screen.width==390 && Screen.height==844 &&
+                        (PackColumns!=5 || listLimit!=0 || hitLayer.Q<ScreenAction>("Slot 24")==null))
+                        throw new Exception("Regular portrait must show all 24 slots");
+                    if(InsetFixture && (Screen.width==320 || Screen.height==390) && (PackColumns!=4 || listLimit<=0))
+                        throw new Exception("Compact Pack needs larger scrolling slots");
+                    if(listOwner!=Panel.Pack || viewport.panel.Pick(viewport.worldBound.center)!=viewport)
                         throw new Exception("Missing pack scroll surface");
                     Shot("Pack");
                     break;
@@ -174,7 +185,7 @@ namespace Hills
                     if(packOffset!=listLimit || worker.Selected!=selected) throw new Exception("Drag must only scroll");
                     break;
                 case 8:
-                    var last=new Vector2(listArea.x+260,listArea.yMax-38);
+                    var last=new Vector2(listArea.x+(PackColumns==5 ? 220 : 260),listArea.yMax-38);
                     Touch(GestureType.MouseDown,last);
                     Touch(GestureType.MouseUp,last);
                     if(town.Workers[town.Controlled].Selected!=Town.PackSize-1) throw new Exception("Last pack slot");
@@ -186,6 +197,22 @@ namespace Hills
                 case 9:
                     PackInput(new ListGesture {type=GestureType.ScrollWheel,mousePosition=listArea.center,delta=Vector2.down*40});
                     if(packOffset!=0) throw new Exception("Wheel to first row");
+                    RefreshScreen();
+                    var pack=town.Workers[town.Controlled];
+                    int source=Array.FindIndex(pack.Slots,item=>item.Count==4);
+                    int empty=Array.FindIndex(pack.Slots,item=>item.Empty);
+                    GuestAction("Slot "+SlotNumber(source+1));
+                    GuestAction("Split");
+                    GuestAction("Slot "+SlotNumber(empty+1));
+                    if(pack.Slots[source].Count!=2 || pack.Slots[empty].Count!=2) throw new Exception("Split stone");
+                    GuestAction("Move");
+                    GuestAction("Slot "+SlotNumber(source+1));
+                    if(pack.Slots[source].Count!=4 || !pack.Slots[empty].Empty) throw new Exception("Rejoin stack");
+                    GuestAction("Smith");
+                    GuestAction("Dismiss");
+                    if(panel!=Panel.Pack || smithChoice!=Kit.None) throw new Exception("Smith must return to Pack");
+                    GuestAction("Done");
+                    if(panel!=Panel.Map) throw new Exception("Done must return to the field");
                     break;
                 case 10:
                     StartSettlementProof();

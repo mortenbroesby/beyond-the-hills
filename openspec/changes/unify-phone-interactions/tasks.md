@@ -8,8 +8,8 @@
 - [ ] 2.2 Verify work, interruptions, safe movement and unavailable states.
 
 ## 3. Pack
-- [ ] 3.1 Apply selected density and selection hierarchy.
-- [ ] 3.2 Clarify contextual operations, Smith and dismissal.
+- [x] 3.1 Apply selected density and selection hierarchy.
+- [x] 3.2 Clarify contextual operations, Smith and dismissal.
 - [ ] 3.3 Verify all slot and recovery paths in #717.
 
 ## 4. Button hierarchy
@@ -31,3 +31,5 @@
 The [ten-area review](../../../interface-review.md) links player captures and records owner choice B. The isolated browser study passed selection, invalid split, cancel, split, move to slot 24, Smith, Back, shortcuts and reset in Chromium at 320×568, 390×844, 844×390 and 1280×720. The current view is a static baseline.
 
 Unity ProofMac passed 13 Guide checks with simulated phone insets. Ran mine-header at all four sizes, gem-mine, dock and touch-kit in both regular phone orientations, red-door in portrait and phone at 390 and 1280. Reviewed Guide and its return path. No hardware phone or WebGL acceptance implied.
+
+Layout B passed ProofMac with simulated insets. Ran kit-ui at 320×568, 390×844, 844×390 and 1280×720. Ran touch-kit in both regular phone orientations and on desktop, storage-ui and smith-order at 390, recovery at 1280. Verified all 24 positions without scrolling in regular portrait, last-slot gestures, split and rejoin, cancel, Smith and return, keyboard focus, reduced motion and same-build recovery with foreign-build rejection. See [visual guide](../../../art-direction.md). A full 24-item player check remains for integrated replay.
