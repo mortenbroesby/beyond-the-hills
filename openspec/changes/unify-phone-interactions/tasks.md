@@ -1,10 +1,10 @@
 ## 1. Audit and trial
-- [ ] 1.1 Audit ten areas using player captures and handlers.
-- [ ] 1.2 Compare two interactive alternatives and current controls. Verify navigation, feedback and reset.
+- [x] 1.1 Audit ten areas using player captures and handlers.
+- [x] 1.2 Compare two interactive alternatives and current controls. Verify navigation, feedback and reset.
 - [x] 1.3 Record visual selection and constraints.
 
 ## 2. Shared controls
-- [ ] 2.1 Clarify mine guidance and verify destinations and return.
+- [x] 2.1 Clarify mine guidance and verify destinations and return.
 - [ ] 2.2 Verify work, interruptions, safe movement and unavailable states.
 
 ## 3. Pack
@@ -26,3 +26,8 @@
 
 ## 7. Acceptance
 - [ ] 7.1 Reconcile A–J of #717 on integrated main and record remaining platform limits.
+
+## Evidence
+The [ten-area review](../../../interface-review.md) links player captures and records owner choice B. The isolated browser study passed selection, invalid split, cancel, split, move to slot 24, Smith, Back, shortcuts and reset in Chromium at 320×568, 390×844, 844×390 and 1280×720. The current view is a static baseline.
+
+Unity ProofMac passed 13 Guide checks with simulated phone insets. Ran mine-header at all four sizes, gem-mine, dock and touch-kit in both regular phone orientations, red-door in portrait and phone at 390 and 1280. Reviewed Guide and its return path. No hardware phone or WebGL acceptance implied.

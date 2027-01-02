@@ -1,5 +1,30 @@
 # What can I do here?
 
+## Phone review · 2 January 2027
+
+[Issue #717](https://github.com/mortenbroesby/beyond-the-hills/issues/717) · Decisions 04, 08 and 26–29. This is a sample of playable routes against b2b9a45d with the Guide amendment. The earlier Ledger capture illustrates the destination. These observations come from packaged screens and handlers. They do not measure unaided discovery.
+
+| Area and evidence | What a tap does and how to leave | Priority and next check |
+|---|---|---|
+| A · [River Meadow](captures/MeadowControls/MeadowArrival.png) | WalkControls moves the dial thumb. Release stops steering. Pack stays first. | Preserve the lower-left base. Compare rest, drag and release before and after founding. |
+| B · [Bank](captures/MeadowControls/ReadyBank.png), [crop](captures/MeadowControls/ReadyCrop.png), [fir](captures/MeadowControls/ReadyFir.png) | FieldSelection separates walking and Cancel from work. WorkButton names the yield or destination. | Safety. Walk and cancel must leave the tree and crop intact. Check a target change during a press. |
+| C · [Campfire](captures/MeadowControls/Recipes.png) | Cook opens recipes. Grill fish and Make porridge perform work. Back leaves the recipe list. Craft opens the forge from the village Pack. | Legibility. Keep ingredient counts and the reason a recipe is unavailable visible at the smallest size. |
+| D · [Original Pack](captures/MeadowControls/BeforePack.png) | Backpack sends both × and Done to ReturnToWalk. PickPackSlot uses a second tap for Move and Split. Cancel clears the operation. | High friction. Gold Done outranks the stack. Compare one reachable exit, a teal equipment mark and a five-column grid. |
+| E · [Mine](captures/MeadowControls/MineArrival.png) and [Guide](captures/MeadowControls/MineGuide.png) | The previous Actions key opened instructions. Guide describes that page. Chart opens directions directly. Back pops mineHistory. | Misleading label corrected. Keep a seam command independent of navigation. |
+| F · [Workshop](captures/MeadowControls/Workshop.png) | Build opens plans. Demolish opens Panel.Remove. Go back cancels, while private belongings can require Visit chest. | Safety. Preserve the explicit confirmation and keep blocked demolition inert. |
+| G · [Village Ledger](captures/MeadowControls/Ledger.png) | FieldShortcuts opens a hub labelled Ledger. Reports opens Panel.Ledger. Back exits a selected report before returning to walking. | Misleading destination. Test a direct report route without losing People, Supplies or Tools. |
+| H · [Shop](captures/MeadowControls/Offer.png) | SeedDrawer previews. PurchasePanel charges only on Pay. Cancel returns to browsing. | Safety. Check price, quantity, insufficient coins and receipt. Preserve one charge per purchase. |
+| I · [Neighbour](captures/MeadowControls/Picked.png) and [letter](captures/MeadowControls/ReadyBank.png) | View opens the resident, Cancel clears the pick. Later acknowledges mail. Today opens the journal through OpenToday. | Misleading label. Today can sound like accepting a task. Test a destination label. |
+| J · [Gem journal](captures/MeadowControls/Gems.png) and [Settings](captures/MeadowControls/Settings.png) | Map opens the gallery. Journal opens discoveries, then Pack and Back retrace the route. Settings preserves the expedition. | Clutter. Check clock, pause and map controls together in short landscape. |
+
+### Visual checks
+
+Using the solid colours in Controls.cs and Interface.cs, relative luminance gives 10.55∶1 for cream on navy, 9.34∶1 for disabled button text on ink, 7.87∶1 for cream on warning red and 6.37∶1 for gold on selected blue. The muted Line colour on navy gives 3.07∶1. Avoid it for small explanatory text. These are colour pairs, not measurements of translucent overlays on scenery.
+
+The [Pack study](Tools/PhoneStudy/index.html) runs locally in a browser from a checkout. Choose a density, Split, then a destination. Done previews shortcuts. Select Enter mine, Guide, Chart and Back. The study has no save access. The owner selected five columns with four on smaller screens.
+
+## Earlier review
+
 A gameplay interface review of Beyond the Hills, 26 December 2026
 
 **Drawer revision.** After founding, [Tools](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Drawers/Tools.png) keeps single actions and [More](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Drawers/More.png) keeps research and the mayor. The other destinations take one additional press. Test whether a first-time player can find the inn under Village life or the trading post under Explore and trade without prompting.

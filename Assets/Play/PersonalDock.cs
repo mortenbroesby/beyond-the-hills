@@ -285,7 +285,7 @@ namespace Hills
             if(panel==Panel.Cave)
             {
                 if(Key(0,MarkArt.Pack,"Pack")) InspectMine(MinePage.Runa);
-                else if(Key(1,MarkArt.Tools,"Actions")) InspectMine(MinePage.Actions);
+                else if(Key(1,MarkArt.Journal,"Guide")) InspectMine(MinePage.Guide);
                 else if(Key(2,MarkArt.Compass,"Chart")) InspectMine(MinePage.Chart);
                 else return false;
                 return true;

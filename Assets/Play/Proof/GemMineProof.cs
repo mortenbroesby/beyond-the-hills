@@ -346,10 +346,10 @@ namespace Hills
                     GuestAction("Chart");
                     if(minePage!=MinePage.Chart) throw new Exception("Mine chart");
                     GuestAction("Back");
-                    GuestAction("Actions"); GuestAction("Gemstones"); GuestAction("Runa’s pack");
+                    GuestAction("Guide"); GuestAction("Gemstones"); GuestAction("Runa’s pack");
                     GuestAction("Back"); GuestAction("Back");
-                    if(panel!=Panel.CaveBook || minePage!=MinePage.Actions) throw new Exception("Lost mine actions");
-                    Shot("Actions"); break;
+                    if(panel!=Panel.CaveBook || minePage!=MinePage.Guide) throw new Exception("Lost mine guide");
+                    Shot("Guide"); break;
                 case 2:
                     GuestAction("Back");
                     if(panel!=Panel.Cave || !town.Cave.AtArrival || !town.Cave.Ready) throw new Exception("Dock moved Runa");
@@ -363,7 +363,7 @@ namespace Hills
                     }
                     int slot=0;
                     float pitch=(DockWidth-8)/3;
-                    foreach(string name in new[]{"Pack","Actions","Chart"})
+                    foreach(string name in new[]{"Pack","Guide","Chart"})
                     {
                         var shortcut=hitLayer.Q<ScreenAction>(name);
                         if(shortcut==null || shortcut.key.Item1!=new Rect(DockLeft+5+pitch*slot++,H-75,pitch-2,62))
