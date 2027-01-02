@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field feedback · Beyond the Hills</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:grid;place-items:center;min-height:100dvh;background:#061623;color:#fff9e6;font:16px system-ui}
+main{width:min(100%,390px);position:relative;overflow:hidden}
+img{display:block;width:100%;height:min(100dvh,844px);object-fit:cover;object-position:bottom}
+section{position:absolute;top:24%;left:4%;right:4%;border:1px solid #dcb875;border-radius:16px;padding:12px;background:#0c2438ed;text-align:center}
+h1{font:bold 20px Georgia;margin:0;color:#ffdf9a}
+p{margin:6px 0;font-size:14px}
+button{color:inherit;min-height:44px;background:#234356;border:none;padding:7px 10px;border-radius:9px;cursor:pointer;font:inherit;touch-action:manipulation}
+button:focus-visible{outline:3px solid white}
+button:active{filter:brightness(.85)}
+#row{position:absolute;bottom:min(21.54vw,84px);right:9px;width:61%;padding:7px;background:#0c2438;border-radius:12px}
+#action{display:flex;align-items:center;width:100%;height:55px;gap:6px;background:linear-gradient(#fff0b7,#ffda88,#edaf54);color:#0a1826;border:2px solid #daae68;box-shadow:inset 0 0 0 2px #ffecad;font:bold 18px Georgia;overflow:hidden;position:relative}
+#action span{flex:1}
+small{font:14px system-ui;display:block}
+i{display:block;background:url('../../Assets/Resources/PackTools.png') 100% 100% /400% 400%;width:39px;height:39px;pointer-events:none}
+#action i{background-color:#113747;border-radius:50%;border:1px solid #a47731}
+#pack{position:absolute;bottom:min(7.18vw,28px);right:48%;pointer-events:none}
+#status{font-weight:bold;color:#ffdb8d}
+#row[hidden]{display:none}
+body.motion #action:active>*{transform:scale(.94)}
+body.motion #row{animation:appear .16s ease-out}
+body.motion #action.complete:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff8,transparent 65%);animation:sheen .38s ease-out both}
+@keyframes appear{from{opacity:.15;transform:translateY(4px)}}
+@keyframes sheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(max-width:370px){#action{font-size:15px;padding:4px;gap:3px}small{font-size:13px}}@media(max-height:500px){section{top:3%;padding:6px}}
+</style>
+<main><img src="../../captures/MeadowControls/MeadowArrival.png" alt="River Meadow">
+<section><h1>Field feedback trial</h1><p>Tap Gather stone. Compare with motion off.</p>
+<button id="motion"></button> <button id="near">Step away</button>
+<p id="status" role="status">4 stone in Pack</p></section>
+<div id="row"><button id="action"><i></i><span>Gather stone<small>1 stone to pack</small></span></button></div><div id="pack"></div></main>
+<script>
+const $=id=>document.getElementById(id)
+let total=4, moving=!matchMedia('(prefers-reduced-motion: reduce)').matches
+function update(){
+document.body.classList.toggle('motion',moving)
+$('motion').textContent=moving?'Motion on':'Motion off'
+document.querySelectorAll('main>i').forEach(el=>el.remove())
+}
+update()
+$('motion').onclick=()=>{moving=!moving;update()}
+$('near').onclick=()=>{
+$('row').hidden=!$('row').hidden
+$('near').textContent=$('row').hidden?'Step closer':'Step away'
+update()
+}
+$('action').onclick=()=>{
+if(total===20)return
+$('status').textContent=++total+' stone in Pack'
+if(total===20){$('action').disabled=true;$('action').querySelector('span').textContent='Stack full'}
+if(!moving)return
+const a=$('action'), icon=a.querySelector('i'), root=document.querySelector('main')
+const from=icon.getBoundingClientRect(),to=$('pack').getBoundingClientRect(),origin=root.getBoundingClientRect()
+const copy=icon.cloneNode()
+update()
+Object.assign(copy.style,{position:'absolute',top:from.y-origin.y+'px',left:from.x-origin.x+'px'})
+root.append(copy)
+copy.animate([{transform:'translate(0,0)'},{transform:'translate('+(to.x-from.x-20)+'px,'+(to.y-from.y-20)+'px) scale(.5)',opacity:0}],{duration:340,easing:'ease-in'}).onfinish=()=>copy.remove()
+a.classList.remove('complete')
+void a.offsetWidth
+a.classList.add('complete')
+}
+</script></html>

@@ -38,21 +38,21 @@ namespace Hills
                 BookHeading(new Rect(x+10,y+6,350,34),BookScene.Village,title);
                 Label(x+10,y+41,350,73,body,16,true,Cream);
             }
-            bool Key(int row,string text,bool enabled=true) =>
-                Button(x+10,y+118+row*50,350,text,true,enabled && ready,16);
+            bool Key(int row,string text,bool enabled=true,bool primary=true) =>
+                Button(x+10,y+118+row*50,350,text,primary,enabled && ready,16);
             void Walk(int dx,int dz)
             {
                 CloseTrail();
                 framingResident=true;
                 Notice(town.MoveTo(dx,dz));
             }
-            void VisitMill()
+            void VisitMill(bool primary=true)
             {
-                if(Key(0,"Walk to the mill")) Walk(town.MillX,town.MillZ+1);
+                if(Key(0,"Walk to the mill",primary:primary)) Walk(town.MillX,town.MillZ+1);
             }
-            void VisitSigne(int row)
+            void VisitSigne(int row,bool primary=true)
             {
-                if(Key(row,"Walk to Signe")) Walk(town.PostX,Town.PostZ+1);
+                if(Key(row,"Walk to Signe",primary:primary)) Walk(town.PostX,Town.PostZ+1);
             }
             if(Button(x+10,y+221+extra,96,"Back",size:16)) { CloseTrail(); return; }
             Label(x+108,y+221+extra,253,44,$"Logs {pack.Count(Good.Log)}    Grain {pack.Count(Good.Grain)}    Flour {pack.Count(Good.Flour)}",15,true,Cream);
@@ -62,7 +62,7 @@ namespace Hills
                 town.SetMillRounds(!town.MillRounds);
                 return;
             }
-            if(exchange && Key(2,"Store 1 flour and pack 1 grain",town.CanExchangeMillLoad))
+            if(exchange && Key(2,"Store 1 flour and pack 1 grain",town.CanExchangeMillLoad,primary:false))
             {
                 town.ExchangeMillLoad();
                 return;
@@ -74,7 +74,7 @@ namespace Hills
                     if(!town.SupperShared)
                     {
                         Story("Nils’s mill","Nils keeps glancing towards the road.\nPerhaps his daughter Signe knows why.\nAsk about supper at the trading post.");
-                        if(!town.AtMill) VisitMill();
+                        if(!town.AtMill) VisitMill(false);
                         if(!town.AtPost) VisitSigne(town.AtMill ? 0 : 1);
                         else if(Key(1,"Talk to Signe")) trailPage=TrailPage.Neighbour;
                     }
@@ -100,7 +100,7 @@ namespace Hills
                     break;
                 case MillStage.Hub:
                     Story("A new wheel","Bring the iron hub and one log to Nils.\nThe log will make a new rim.\nKeep another if you still need a shelter.");
-                    if(!town.AtMill) VisitMill();
+                    if(!town.AtMill) VisitMill(pack.Count(Good.Log)>0);
                     else if(Key(0,"Fit the wheel · 1 log",pack.Count(Good.Log)>0)) town.RepairMill();
                     var yard=town.Sites.Find(s=>s.Kind==Kind.Woodcutter && s.Complete && s.Logs>0);
                     if(yard!=null && pack.Count(Good.Log)==0)
@@ -118,7 +118,7 @@ namespace Hills
                         else if(Button(x+158,y+168,202,"Walk to woodcutter",true,ready,16))
                             Walk(yard.GateX,yard.GateZ);
                     }
-                    else if(Key(1,"Cut a fir")) { CloseTrail(); Notice(town.ChopNearestFir()); }
+                    else if(Key(1,"Cut a fir",primary:pack.Count(Good.Log)==0)) { CloseTrail(); Notice(town.ChopNearestFir()); }
                     break;
                 default:
                     bool room=pack.Room(Good.Flour)>0;
@@ -170,32 +170,32 @@ namespace Hills
                     }
                     if(town.AtPost && !town.MillNews)
                     {
-                        if(Key(1,"Tell Signe")) town.TellSigne();
+                        if(Key(1,"Tell Signe",primary:false)) town.TellSigne();
                     }
                     else if(rounds && town.AtHall)
                     {
-                        if(Button(x+10,y+168,172,"Store 1 flour",true,ready && town.CanTransfer(Good.Flour,false),16))
+                        if(Button(x+10,y+168,172,"Store 1 flour",false,ready && town.CanTransfer(Good.Flour,false),16))
                             town.Transfer(Good.Flour,false);
-                        else if(Button(x+188,y+168,172,"Pack 1 grain",true,ready && town.CanTransfer(Good.Grain,true),16))
+                        else if(Button(x+188,y+168,172,"Pack 1 grain",false,ready && town.CanTransfer(Good.Grain,true),16))
                             town.Transfer(Good.Grain,true);
                     }
                     else if(town.AtHall && town.HallReady)
                     {
                         bool deposit=pack.Count(Good.Flour)>0;
                         Good good=deposit ? Good.Flour : Good.Grain;
-                        if(Key(1,deposit ? "Store 1 flour" : "Pack 1 grain",town.CanTransfer(good,!deposit)))
+                        if(Key(1,deposit ? "Store 1 flour" : "Pack 1 grain",town.CanTransfer(good,!deposit),primary:false))
                             town.Transfer(good,!deposit);
                     }
                     else if(town.HallReady && !town.MillNews)
                     {
-                        if(Button(x+10,y+168,172,"Walk to Signe",true,ready,16)) Walk(town.PostX,Town.PostZ+1);
-                        else if(Button(x+188,y+168,172,"Walk to hall",true,ready,16)) Walk(town.HomeX,town.HomeZ);
+                        if(Button(x+10,y+168,172,"Walk to Signe",false,ready,16)) Walk(town.PostX,Town.PostZ+1);
+                        else if(Button(x+188,y+168,172,"Walk to hall",false,ready,16)) Walk(town.HomeX,town.HomeZ);
                     }
                     else if(town.HallReady)
                     {
-                        if(Key(1,"Walk to hall")) Walk(town.HomeX,town.HomeZ);
+                        if(Key(1,"Walk to hall",primary:false)) Walk(town.HomeX,town.HomeZ);
                     }
-                    else if(!town.AtPost) VisitSigne(1);
+                    else if(!town.AtPost) VisitSigne(1,false);
                     break;
             }
         }

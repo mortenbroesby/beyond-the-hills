@@ -157,7 +157,7 @@ namespace Hills
             Line(319,56,available ?
                 $"With {outing.Friend.Name} · {BuildingName(outing.Place.Kind)}\nBoth take a break from work." :
                 outing.Issue,16,available);
-            if(Button(x+10,y+378,350,"Suggest a walk",true,available,17) && town.InviteWalk(w))
+            if(Button(x+10,y+378,350,"Suggest a walk",spoken || !here,available,17) && town.InviteWalk(w))
             {
                 SelectWorker(bookIndex);
                 zoom=PersonalZoom;

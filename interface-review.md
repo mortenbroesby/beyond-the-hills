@@ -23,6 +23,12 @@ Using the solid colours in Controls.cs and Interface.cs, relative luminance give
 
 The [Pack study](Tools/PhoneStudy/index.html) runs locally in a browser from a checkout. Choose a density, Split, then a destination. Done previews shortcuts. Select Enter mine, Guide, Chart and Back. The study has no save access. The owner selected five columns with four on smaller screens.
 
+### Follow-up on the lead choice
+
+The first mill visit and Erik’s invitation each offered two simultaneous gold choices in the initial replay. [Updated player captures](art-direction.md) show one lead on each. Both routes remain available. On a small touch Pack, the active tab now uses an underline and Done is a neutral exit. A full-pack replay switches tabs and verifies the ten carried logs and three available logs stay where they were. An inactive Cook uses the shared disabled text colour.
+
+The [field feedback study](Tools/PhoneStudy/motion.html) is a browser trial. Tap Gather stone, step away, step closer and repeat with motion off. The study caps the stack at twenty. An item travelling to the shortcut and a passing highlight are trial effects only. The visible receipt remains available without motion. The game retains its stationary inset and selected-item readout fade.
+
 ## Earlier review
 
 A gameplay interface review of Beyond the Hills, 26 December 2026

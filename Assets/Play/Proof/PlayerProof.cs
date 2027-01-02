@@ -2979,7 +2979,7 @@ namespace Hills
                 "shingles" => (0,40),
                 "trail-family" => (0,21),
                 "solo-trails" => (0,12),
-                "storage-ui" => (0,11),
+                "storage-ui" => (0,13),
                 "chest-scale" => (0,89),
                 "kit-ui" => (0,16), "touch-kit" => (0,12),
                 "field-kit" => (0,15),

@@ -1899,6 +1899,17 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        void CheckLeadChoice(string name)
+        {
+            RefreshScreen();
+            var choice=hitLayer.Q<ScreenAction>(name) ?? throw new Exception("Missing lead "+name);
+            var plates=artLayer.Query<GamePlate>(className:"honey").ToList();
+            plates.AddRange(panelArt.Query<GamePlate>(className:"honey").ToList());
+            if(plates.Count!=1 || plates[0].style.top.value.value!=choice.key.Item1.y ||
+                plates[0].style.left.value.value!=choice.key.Item1.x)
+                throw new Exception($"Expected one lead choice for {name}, found {plates.Count}");
+        }
+
         ProofAction CheckFriends(int step)
         {
             if(step<=16) return CheckMeadow(step);
@@ -1956,6 +1967,7 @@ namespace Hills
                     break;
                 case 18:
                     Press("Next");
+                    CheckLeadChoice("Say hello");
                     Shot("Erik");
                     break;
                 case 19:
@@ -2910,6 +2922,7 @@ namespace Hills
                         Expect(trailPage==TrailPage.Mill && town.Mill==MillStage.Quiet,"Mill");
                         if(i<3) Back();
                     }
+                    CheckLeadChoice("Walk to Signe");
                     Shot("InspectMill");
                     break;
                 case 5:

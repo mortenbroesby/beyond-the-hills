@@ -586,7 +586,7 @@ namespace Hills
                 else
                 {
                     ActionPlate(hit,false,quiet:true);
-                    Label(hit.x,hit.y,hit.width,hit.height-3,primary,17,true,Line);
+                    Label(hit.x,hit.y,hit.width,hit.height-3,primary,17,true,InactiveText);
                 }
                 if(ready && ActionAt(hit,primary))
                 {

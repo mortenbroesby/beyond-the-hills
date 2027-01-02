@@ -169,7 +169,7 @@ namespace Hills
 
         void PackHeading(Worker w,float x,float y,float width)
         {
-            FieldHeading(x,y,width,Vista.Meadow,w.Name+"’s pack",$"{w.Packed} of {Town.PackSize} slots",!town.SoloJourney || !TouchControls);
+            FieldHeading(x,y,width,Vista.Meadow,w.Name+"’s pack",$"{w.Packed} of {Town.PackSize} slots",!TouchControls);
             ActionIcon(x+3,y,46,MarkArt.Pack);
         }
 
@@ -208,14 +208,15 @@ namespace Hills
             PackHeading(w,x,y,width);
             if(w.Adventurer) Label(x+74,y+46,width-122,20,
                 "Gems "+town.Cave.FoundCount+" / "+GemMine.Levels+(town.HasCompass ? " · Sight 12 tiles" : " · See journal"),14,true,Cream);
-            if(Dismiss(new Rect(x+width-52,y+3,46,46))) { ReturnToWalk(); return; }
+            if(!TouchControls && Dismiss(new Rect(x+width-52,y+3,46,46))) { ReturnToWalk(); return; }
             x+=10;
             y+=52+info;
             if(narrow)
             {
-                if(Button(x,y,102,"Pack",!hallPage, size:16)) ResetPack();
+                if(Button(x,y,102,"Pack",!TouchControls && !hallPage,size:16)) ResetPack();
                 if(Button(x+108,y,108,"My chest",size:16)) { Open(Panel.Chest); return; }
-                if(Button(x+222,y,102,"Hall stores",hallPage,size:15)) { ResetPack(); hallPage=true; }
+                if(Button(x+222,y,102,"Hall stores",!TouchControls && hallPage,size:15)) { ResetPack(); hallPage=true; }
+                if(TouchControls) Box(new Rect(x+(hallPage ? 222 : 0)+14,y+35,74,3),Gold,2);
             }
             else
             {
@@ -240,7 +241,7 @@ namespace Hills
                 neighbour=town.Controlled;
                 Open(Panel.Trades);
             }
-            if(Button(x+2*pitch,top,pitch-6,"Done",true,size:16)) ReturnToWalk();
+            if(Button(x+2*pitch,top,pitch-6,"Done",!TouchControls,size:16)) ReturnToWalk();
         }
 
         void PickPackSlot(Worker w,int i)
