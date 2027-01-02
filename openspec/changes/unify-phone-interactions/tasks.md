@@ -37,3 +37,4 @@ Layout B passed ProofMac with simulated insets. Ran kit-ui at 320×568, 390×844
 ## Follow-up checks
 - [ ] 4.3 Verify the mill and neighbour each have a single lead choice. Check the founded Pack and disabled captions.
 - [ ] 5.3 Verify repeated collection and interruption in both motion settings.
+- [ ] 4.4 Distinguish the active Pack tab from an available transfer.

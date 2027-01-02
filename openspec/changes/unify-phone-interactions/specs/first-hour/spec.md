@@ -39,3 +39,8 @@ The game SHALL keep Pack in a stable slot and describe the nearby action and nav
 #### Scenario: Compare reduced field feedback
 - **WHEN** a reviewer presses the illustrated collection trial repeatedly with motion off
 - **THEN** the count updates once per valid action up to capacity without an animated item or a moving hit area
+
+#### Scenario: Know which inventory is open
+- **WHEN** a player views a full stack on the phone Pack page next to My chest and Hall stores
+- **THEN** the current page is marked independently from the gold transfer action
+- **AND** choosing another page leaves the selected stack and village stock unchanged
