@@ -224,6 +224,8 @@ MilestoneChecks.Costs();
 if(args.Contains("--milestones")) { MilestoneChecks.Run(); return; }
 GrowthChecks.Rules();
 GrowthChecks.Inhabited();
+GrowthChecks.Run(true);
+GrowthChecks.Run(false);
 if(args.Contains("--family-growth")) { FamilyChecks.CompareGrowth(); return; }
 HomeAllocationChecks.Run();
 FamilyChecks.Run();
