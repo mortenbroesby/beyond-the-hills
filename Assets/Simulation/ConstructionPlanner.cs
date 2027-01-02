@@ -97,6 +97,10 @@ namespace Hills
                 else if(forestry && !ManualLearning && !Learned(Study.Nursery) && SchoolIndex>=0 &&
                     SparePlanks<new BuildingCost(Kind.Longhouse).Planks+new BuildingCost(Kind.Forester).Planks)
                     return (Kind.Forester,-1,0,0,false,"Saving a plank for the forester");
+                else if(choice.Project==Kind.Hall && NeedsSecondBakery() &&
+                    planner.Propose(Kind.Bakery,"Feed the next household").Ready &&
+                    planner.FindYard(Kind.Bakery,Definition.Spacing+1,Sites,ClearForSteward,null,NeighbourhoodCost) is { } bakery)
+                    return (Kind.Bakery,-1,bakery.X,bakery.Z,true,"Feed the next household · Bakery");
                 else if(delegated && CanExpand && Beds<=Villagers && RebuildAfter[(int)Kind.Cottage]<=VillageTime)
                 {
                     foreach(var home in new[]{Kind.Longhouse,Kind.FamilyCottage})
@@ -136,6 +140,16 @@ namespace Hills
             if (noYard)
                 return (choice.Project,-1,0,0,false,$"No clear yard for a {choice.Project}. Choose a site manually.");
             return (choice.Project,-1,yard.Value.X,yard.Value.Z,true,$"{choice.Detail} · {choice.Project}");
+        }
+
+        // Match the second oven used in the player-led growth run. A single
+        // bakery can feed today's residents yet leave no food for arrivals.
+        bool NeedsSecondBakery()
+        {
+            if(BedGoal!=32 || Villagers<24 || Villagers>=Beds || RebuildAfter[(int)Kind.Bakery]>VillageTime ||
+                Available(Good.Flour)<ProductionCatalog.Batch(Good.Bread).Amount || GoalSuppers>0) return false;
+            int oven=Sites.FindIndex(s=>s.Kind==Kind.Bakery);
+            return oven>=0 && Sites[oven].StockTarget==0 && oven==Sites.FindLastIndex(s=>s.Kind==Kind.Bakery);
         }
 
         // A later review may still fit the bakery. Only defer forestry when this
@@ -236,7 +250,8 @@ namespace Hills
             for(int f=0;f<4;f++)
             {
                 int gx=GateX(x,f,kind), gz=GateZ(z,f,kind);
-                if(Road(gx,gz) || Road(GateX(gx,f),GateZ(gz,f))) return Math.Max(0,near+noise-12);
+                if(!Road(gx,gz) && !Road(GateX(gx,f),GateZ(gz,f))) continue;
+                if(!home || StewardFacing(kind,x,z)==f) return Math.Max(0,near+noise-12);
             }
             return near+noise;
         }

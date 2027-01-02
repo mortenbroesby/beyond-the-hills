@@ -33,6 +33,35 @@ static class GrowthChecks
         return t;
     }
 
+    internal static void Inhabited()
+    {
+        var t=Town.RiverMeadow(9,Difficulty.Normal,true);
+        Check(t.SetPlanning(true) && t.TakeControl(t.Player) && !t.StressTest &&
+            t.Villagers==6 && t.Beds==6 && t.PlannedBeds()==2,"Start with the inhabited meadow and frame");
+        var fields=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
+        for(int day=1;day<=40;day++)
+        {
+            int remaining=Town.DaySeconds-t.DayTick/20;
+            if(day==12)
+            {
+                var copy=BreadRouteChecks.Copy(t);
+                Check(SettlementCheckpoint.Accepts(copy,false),"Accept occupied Runa checkpoint");
+                copy.Tick(remaining,busy:true);
+                t.Tick(remaining,busy:true);
+                Check(JsonSerializer.Serialize(copy,fields)==JsonSerializer.Serialize(t,fields),"Replay day 12 housing");
+                t=copy;
+            }
+            else t.Tick(remaining,busy:true);
+            Check(t.Day==day+1 && t.DayTick==0 && t.GuidingHero && t.Planning &&
+                t.Yesterday.Diners>0 && t.Yesterday.Fed==t.Yesterday.Diners &&
+                t.ValidHomes() && t.ValidSquare() && t.Beds>=t.Villagers &&
+                t.Beds+t.PlannedBeds()<=32,$"Meadow day {day}, {t.Villagers} residents, {t.Beds} beds");
+            if(day==1) Check(t.Beds>=8 && t.Sites.Count(s=>s.Kind==Kind.Cottage && s.Complete)>=2,"Finish the starter frame");
+        }
+        Check(t.Beds==32 && t.Villagers==32 && t.ValidEconomy(),"Grow through ordinary delegated orders");
+        Console.WriteLine($"Meadow after 40 days: {t.Villagers} residents, {t.Beds} beds");
+    }
+
     public static void Rules()
     {
         var t=Start(false);
@@ -163,7 +192,7 @@ static class GrowthChecks
         for(int i=1;i<t.Sites.Count;i++) if(t.Sites[i].Kind==Kind.Bakery) t.Suspend(i);
     }
 
-    public static void Run(bool delegated)
+    public static void Run(bool delegated,bool verbose=false)
     {
         var t=Start(delegated);
         var fields=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
@@ -171,12 +200,12 @@ static class GrowthChecks
         for(int day=1;day<=40;day++)
         {
             t.WelcomeVisitor(false);
-            Console.WriteLine($"{delegated} day {day} {t.Villagers}/{t.Beds} bread {t.Available(Good.Bread)} planks {t.Available(Good.Plank)} meals {t.FullSuppers()} last {t.LastSupper}/{t.LastDiners} {t.NextOrder().Detail} sites {t.Sites.Count}");
+            if(verbose) Console.WriteLine($"{delegated} day {day} {t.Villagers}/{t.Beds} bread {t.Available(Good.Bread)} planks {t.Available(Good.Plank)} meals {t.FullSuppers()} last {t.LastSupper}/{t.LastDiners} {t.NextOrder().Detail} sites {t.Sites.Count}");
             if(t.Villagers==new[]{12,16,24,32}[milestones])
             {
                 milestones++;
                 var bytes=JsonSerializer.SerializeToUtf8Bytes(t,fields);
-                Console.WriteLine($"Save {bytes.Length}");
+                if(verbose) Console.WriteLine($"Save {bytes.Length}");
                 var copy=JsonSerializer.Deserialize<Town>(bytes,fields);
                 copy.Tick(1);
                 t.Tick(1);
@@ -184,6 +213,8 @@ static class GrowthChecks
                 t=JsonSerializer.Deserialize<Town>(bytes,fields);
                 Check(t.ValidEconomy() && t.ValidHomes() && t.ValidSquare() && !t.StressTest && t.BedGoal==32,"Restore");
             }
+            if(!delegated && t.Villagers>=24 && t.Priority==0)
+                t.Prioritize(t.Sites.FindIndex(s=>s.Kind==Kind.Bakery && s.Complete));
             if(t.Villagers==31)
             {
                 var stalled=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,fields),fields);
@@ -197,6 +228,8 @@ static class GrowthChecks
             {
                 Check(milestones==4 && !t.VisitorWaiting && t.Workers.Select(w=>w.Name).Distinct().Count()==33 &&
                     t.Player==32 && t.Workers[t.Player].Adventurer,"Full ordinary roster");
+                Check(t.Sites.Count(s=>s.Kind==Kind.Bakery && s.Complete)==2,"Two working bakeries at capacity");
+                Console.WriteLine($"Delegated {delegated}, full village on day {t.Day}");
                 ToggleBakeries(t);
                 for(int d=0;d<5 && t.LastSupper==t.LastDiners;d++) t.Tick(Town.DaySeconds);
                 Console.WriteLine($"Paused day {t.Day} {t.LastSupper}/{t.LastDiners}");

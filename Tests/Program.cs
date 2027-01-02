@@ -3,6 +3,9 @@ using System.Linq;
 using System.Text.Json;
 using Hills;
 
+if(args.Contains("--growth")) { GrowthChecks.Run(true,verbose:true); GrowthChecks.Run(false,verbose:true); return; }
+if(args.Contains("--hall-spacing")) { GrowthChecks.Spacing(); return; }
+if(args.Contains("--mayor-housing")) { SettlementChecks.CheckNeighbourhoods(); GrowthChecks.Inhabited(); return; }
 if(args.Contains("--runa-pace")) { RunaPaceChecks.Run(); return; }
 if(args.Contains("--calendar")) { CalendarChecks.Run(); return; }
 if(args.Contains("--market-day")) { MarketDayChecks.Run(); return; }
@@ -219,9 +222,10 @@ if(args.Contains("--winter-year")) { WinterChecks.Year(); return; }
 if(args.Contains("--winter")) return;
 MilestoneChecks.Costs();
 if(args.Contains("--milestones")) { MilestoneChecks.Run(); return; }
-if(args.Contains("--hall-spacing")) { GrowthChecks.Spacing(); return; }
 GrowthChecks.Rules();
-if(args.Contains("--growth")) { GrowthChecks.Run(true); GrowthChecks.Run(false); return; }
+GrowthChecks.Inhabited();
+GrowthChecks.Run(true);
+GrowthChecks.Run(false);
 if(args.Contains("--family-growth")) { FamilyChecks.CompareGrowth(); return; }
 HomeAllocationChecks.Run();
 FamilyChecks.Run();

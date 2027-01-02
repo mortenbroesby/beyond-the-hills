@@ -755,7 +755,7 @@ A [crossing](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964
 
 Place cottages yourself or delegate planning. Once the current residents have homes and the essential workshops are ready, the mayor can plan more cottages if food covers the next household. **Clear goal** leaves current orders intact. You still welcome visitors individually. Births are a separate choice.
 
-Watch the bread report as you grow. In one Easy valley, a single bakery fed 31 but left too little at dawn to invite another neighbour. Adding a second bakery at 24 got that layout to 32. Check flour delivery before copying that choice.
+The mayor favours homes whose chosen entrance opens onto a street or sits one step back. With a 32-bed goal, at least 24 residents and a spare bed, the mayor can order a second bakery if flour is available and stored food falls short of a full supper for 32. Setting a stock target on the first bakery prevents that order. If you plan by hand, check flour deliveries and give the bakery priority when bread runs short.
 
 ### Family growth
 
@@ -1226,6 +1226,8 @@ Each valley keeps two local checkpoints. If the newest is unreadable, the game t
 ## Build and check
 
 Use [Village Lab](Tools/VillageLab/README.md) to compare seeded villages, trace missed meals, try a recipe in isolation and replay results without opening Unity.
+
+Run `dotnet run --project Tests -c Release -- --mayor-housing` to check street access and 40 days of Normal River Meadow with Runa occupied. Use `--growth` for the older Easy comparison with player invitations and a bakery shutdown, or `--hall-spacing` for arrivals at the full hall. The default suite includes both growth routes and the inhabited start.
 
 Run `DOTNET_TieredCompilation=0 dotnet run --project Tests -c Release -- --crowd-profile` to time one simulated day in an opening village and the playable 32-resident test. Compare the state digests on the same runtime before comparing timings. See [measurements and remaining costs](openspec/changes/profile-crowded-simulation/tasks.md). These timings exclude rendering.
 
