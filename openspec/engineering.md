@@ -40,6 +40,10 @@ The village now [reuses visit routes](https://github.com/mortenbroesby/beyond-th
 
 [Simulation task 8](changes/streamline-village-simulation/tasks.md#future-work-outside-this-implementation) tracks the remaining decision. Measure direct row access during actual crossings before considering packages. Use the [packaged baseline](changes/measure-valley-runtime/baseline.md) with 32 residents, matched camera paths and restarts. Include frame tails, memory, build costs, replay and visual checks. Keep [route allocations](changes/measure-valley-capacity/tasks.md#follow-up-evidence) separate until the counter is calibrated.
 
+## Mayor and housing
+
+The [January housing checks](changes/archive/2027-01-02-improve-mayor-home-frontage/tasks.md#opening-matrix) cover the inhabited start with the larger hall and current clock. All 12 extended River Meadow runs filled 32 beds by the end of day 36. The [simulation requirements](specs/village-simulation/spec.md#requirement-usable-residential-frontage) cover street access, delegated growth and food for new arrivals.
+
 ## Earlier engineering work
 
 [Current P0–P2 consolidation roadmap](changes/consolidate-valley/tasks.md) covers the playable River Meadow openings, autonomy, code boundaries and packaged measurements.
