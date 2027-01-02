@@ -1,5 +1,7 @@
 # Beyond the Hills · Nordic art direction
 
+**Pack layout B · 2 January 2027.** The owner selected [five columns](captures/MeadowControls/Pack.png) with [four on smaller screens](captures/MeadowControls/SmallPack.png). Retain the teal equipment mark when selecting a [stack](captures/MeadowControls/Stack.png) or the [last slot](captures/MeadowControls/LastSlot.png). Keep Done near the thumb in the solo phone Pack. Compare the [previous layout](captures/MeadowControls/BeforePack.png).
+
 **Opening and field actions · 2 January 2027.** Preserve the [opening](captures/MeadowControls/Title.png) with its champagne Play or Continue key, shaded navy choices and original press motion. In the field, put the verb first. Place the [location](captures/MeadowControls/Rest.png) or [result](captures/MeadowControls/ReadyCrop.png) below it. Use lit gold for a ready action and enamel behind the painted shortcuts. Keep the subject in the heading when it is already visible there, as at the [river](captures/MeadowControls/ReadyBank.png).
 
 **Light buttons · 2 January 2027.** The owner selected the lighter [Pack](captures/MeadowControls/Stack.png) study. Use flat midnight blue for related choices and honey for the leading action. Keep brass on the surrounding panels, the original illustrated icons and a clear red warning for [demolition](captures/MeadowControls/Workshop.png). Keep switch position and labels visible in [Settings](captures/MeadowControls/Settings.png). This flat finish applies to menu panels. The opening and ready field actions have their own treatment.
